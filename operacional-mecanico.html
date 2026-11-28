@@ -54,22 +54,7 @@
     filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.4));
   }
   
-  header h1{
-    font-size:1rem; 
-    display:flex; 
-    align-items:center; 
-    gap:0.5rem; 
-    font-weight: 700; 
-    letter-spacing: 0.05em;
-  }
-  
-  header .badge{
-    background: rgba(14, 165, 233, 0.15); 
-    color: #38bdf8;
-    border: 1px solid rgba(14, 165, 233, 0.5);
-    padding:.2rem .5rem; border-radius: 4px; font-size:.65rem; font-family: var(--font-mono);
-  }
-  
+  /* Textos do header removidos, mantendo apenas o relógio à direita */
   .header-right{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
   
   #clock{
@@ -222,7 +207,6 @@
     main{padding:0.8rem}
     header{padding:.3rem .8rem}
     .header-left img.logo{ height: 70px; margin: -10px 0; }
-    header h1{display:none}
     .counters{gap: 1rem;}
   }
 </style>
@@ -232,7 +216,7 @@
 <header>
   <div class="header-left">
     <img src="innova.png" alt="Innova" class="logo" onerror="this.style.display='none'">
-    <h1>🔧 Op. Mecânico <span class="badge">Montenegro RS</span></h1>
+    <!-- Textos removidos conforme solicitado -->
   </div>
   <div class="header-right">
     <div id="clock"></div>
@@ -259,21 +243,23 @@ setInterval(tick, 1000); tick();
 
 /* 
   LISTA DE ÁREAS ATUALIZADA
-  O botão agora se chama "Recorte S1DT".
+  Adicionada a propriedade "searchIn" para definir onde a contagem vai buscar:
+  'setor' = Coluna B (Setor)
+  'local' = Coluna C (Local)
 */
 const AREAS = [
-  { key: 'BMS1',        label: 'BMS1',          pdf: 'BMS 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'BMS2',        label: 'BMS2',          pdf: 'BMS 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'BMS3',        label: 'BMS3',          pdf: 'BMS 3- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECICLAGEM1', label: 'Reciclagem 1',  pdf: 'RECICLAGEM 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECICLAGEM2', label: 'Reciclagem 2',  pdf: 'RECICLAGEM 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER1',    label: 'Slitter 1',     pdf: 'SLITTER 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER2',    label: 'Slitter 2',     pdf: 'SLITTER 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER3',    label: 'Slitter 3',     pdf: 'SLITTER 3- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECORTE',     label: 'Recorte S1DT',  pdf: 'Recorte S1DT- Diagnóstico detalhado dos Alarmados.pdf' }, // Nome alterado
-  { key: 'UTILIDADES',  label: 'Utilidades',    pdf: 'UTILIDADES- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'APPLIED1',    label: 'Applied 1',     pdf: 'METALIZADORA APPLIED 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'APPLIED2',    label: 'Applied 2',     pdf: 'METALIZADORA APPLIED 2- Diagnóstico detalhado dos Alarmados.pdf' }
+  { key: 'BMS1',        label: 'BMS1',          pdf: 'BMS 1- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'setor' },
+  { key: 'BMS2',        label: 'BMS2',          pdf: 'BMS 2- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'setor' },
+  { key: 'BMS3',        label: 'BMS3',          pdf: 'BMS 3- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'setor' },
+  { key: 'RECICLAGEM1', label: 'Reciclagem 1',  pdf: 'RECICLAGEM 1- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'RECICLAGEM2', label: 'Reciclagem 2',  pdf: 'RECICLAGEM 2- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'SLITTER1',    label: 'Slitter 1',     pdf: 'SLITTER 1- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'SLITTER2',    label: 'Slitter 2',     pdf: 'SLITTER 2- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'SLITTER3',    label: 'Slitter 3',     pdf: 'SLITTER 3- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'RECORTE',     label: 'Recorte S1DT',  pdf: 'Recorte S1DT- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'setor' },
+  { key: 'UTILIDADES',  label: 'Utilidades',    pdf: 'UTILIDADES- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'setor' },
+  { key: 'APPLIED1',    label: 'Applied 1',     pdf: 'METALIZADORA APPLIED 1- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' },
+  { key: 'APPLIED2',    label: 'Applied 2',     pdf: 'METALIZADORA APPLIED 2- Diagnóstico detalhado dos Alarmados.pdf', searchIn: 'local' }
 ];
 
 function norm(s){
@@ -283,27 +269,31 @@ function norm(s){
     .toUpperCase();
 }
 
-/* MAPEAMENTO DO SETOR NA PLANILHA PARA O BOTÃO */
-function setorMatchesArea(setor, areaKey){
-  const s = norm(setor);
+/* MAPEAMENTO INTELIGENTE: Verifica a coluna correta (Setor ou Local) */
+function setorOrLocalMatchesArea(x, area){
+  const targetString = area.searchIn === 'local' ? x.local : x.setor;
+  const s = norm(targetString);
   if (!s) return false;
-  if (areaKey === 'BMS1') return s === 'BMS1';
-  if (areaKey === 'BMS2') return s === 'BMS2';
-  if (areaKey === 'BMS3') return s === 'BMS3';
   
-  if (areaKey === 'RECICLAGEM1') return s.includes('RECICLAGEM1') || s === 'RECICLAGEM 1' || s === 'RECICLAGEM';
-  if (areaKey === 'RECICLAGEM2') return s.includes('RECICLAGEM2') || s === 'RECICLAGEM 2';
+  const key = area.key;
+
+  if (key === 'BMS1') return s === 'BMS1';
+  if (key === 'BMS2') return s === 'BMS2';
+  if (key === 'BMS3') return s === 'BMS3';
   
-  if (areaKey === 'SLITTER1') return s.includes('SLITTER1') || s === 'SLITTER 1' || s === 'SLITTER';
-  if (areaKey === 'SLITTER2') return s.includes('SLITTER2') || s === 'SLITTER 2';
-  if (areaKey === 'SLITTER3') return s.includes('SLITTER3') || s === 'SLITTER 3';
+  // Como agora é 'local', procura no texto do local
+  if (key === 'RECICLAGEM1') return s.includes('RECICLAGEM1') || s.includes('RECICLAGEM 1') || s === 'RECICLAGEM';
+  if (key === 'RECICLAGEM2') return s.includes('RECICLAGEM2') || s.includes('RECICLAGEM 2');
   
-  // Mapeamento ajustado para a planilha caso o setor seja "RECORTE" ou "S1DT"
-  if (areaKey === 'RECORTE') return s.includes('RECORTE') || s.includes('S1DT');
-  if (areaKey === 'UTILIDADES') return s.includes('UTILIDADE');
+  if (key === 'SLITTER1') return s.includes('SLITTER1') || s.includes('SLITTER 1') || s === 'SLITTER';
+  if (key === 'SLITTER2') return s.includes('SLITTER2') || s.includes('SLITTER 2');
+  if (key === 'SLITTER3') return s.includes('SLITTER3') || s.includes('SLITTER 3');
   
-  if (areaKey === 'APPLIED1') return s.includes('APPLIED1') || s === 'APPLIED 1' || s === 'METALIZADORA APPLIED 1';
-  if (areaKey === 'APPLIED2') return s.includes('APPLIED2') || s === 'APPLIED 2' || s === 'METALIZADORA APPLIED 2';
+  if (key === 'RECORTE') return s.includes('RECORTE') || s.includes('S1DT');
+  if (key === 'UTILIDADES') return s.includes('UTILIDADE');
+  
+  if (key === 'APPLIED1') return s.includes('APPLIED1') || s.includes('APPLIED 1') || s.includes('METALIZADORA APPLIED 1');
+  if (key === 'APPLIED2') return s.includes('APPLIED2') || s.includes('APPLIED 2') || s.includes('METALIZADORA APPLIED 2');
   
   return false;
 }
@@ -374,9 +364,11 @@ function contarPorArea(){
       const st = x.s0;
       if (!['N','A1','A2','M'].includes(st)) return;
       let areaKey = null;
+      
       for (const a of AREAS){
-        if (setorMatchesArea(x.setor, a.key)) { areaKey = a.key; break; }
+        if (setorOrLocalMatchesArea(x, a)) { areaKey = a.key; break; }
       }
+      
       if (!areaKey) return;
       resultado[areaKey][st]++;
       resultado[areaKey].total++;
@@ -389,7 +381,6 @@ async function renderAreas(){
   const grid = document.getElementById('areasGrid');
   const contagens = contarPorArea();
 
-  // Cria a estrutura dos botões
   grid.innerHTML = AREAS.map(a => {
     const c = contagens[a.key];
     return `
@@ -404,7 +395,6 @@ async function renderAreas(){
       </button>`;
   }).join('');
 
-  // Verifica a existência do PDF e adiciona o evento de clique apenas se existir
   grid.querySelectorAll('.area-btn').forEach(async btn => {
     const pdfUrl = btn.getAttribute('data-pdf');
     const areaKey = btn.getAttribute('data-area');
@@ -413,11 +403,9 @@ async function renderAreas(){
       const resp = await fetch(pdfUrl, { method: 'HEAD' });
       
       if (!resp.ok) {
-        // Arquivo não encontrado (erro 404)
         btn.setAttribute('disabled', 'true');
         btn.title = 'Arquivo PDF não encontrado no repositório.';
       } else {
-        // Arquivo existe
         btn.addEventListener('click', () => {
           const win = window.open(pdfUrl, '_blank');
           if (!win){
@@ -428,7 +416,6 @@ async function renderAreas(){
         });
       }
     } catch (e) {
-      // Fallback caso o servidor bloqueie a requisição HEAD
       btn.setAttribute('disabled', 'true');
       btn.title = 'Erro ao verificar arquivo';
     }
@@ -446,7 +433,6 @@ function setStatus(msg, tipo){
   setStatus('⏳ Buscando dados atualizados no servidor...');
   await carregarArquivoAutomatico();
   
-  // Atualização automática silenciosa (60s)
   setInterval(async () => {
     try {
       const resp = await fetch(`./Pasta1.xlsx?t=${new Date().getTime()}`, { cache: 'no-store' });
