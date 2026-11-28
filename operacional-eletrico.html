@@ -220,7 +220,8 @@
 <div id="statusBar"></div>
 
 <main>
-  <div class="page-title">Relatórios Operacionais</div>
+  <!-- Título atualizado com o símbolo de eletricidade no final -->
+  <div class="page-title">Relatórios Operacionais Elétricos ⚡</div>
   <div class="page-sub">clique em um período para abrir o diagnóstico detalhado dos alarmados (PDF).</div>
 
   <div class="areas-grid" id="areasGrid">
@@ -236,9 +237,6 @@ function tick(){
 }
 setInterval(tick, 1000); tick();
 
-/* ============================================================
-   ARQUIVOS ATUALIZADOS CONFORME REPOSITÓRIO
-   ============================================================ */
 const PERIODOS = [
   { key: 'ANUAL',      label: 'ANUAL',      pdf: 'ALARMADOS ANUAL TERMOG..pdf',      searchIn: 'setor' },
   { key: 'BIMESTRAL',  label: 'BIMESTRAL',  pdf: 'ALARMADOS BIMESTRAL TERMOG..pdf',  searchIn: 'setor' },
@@ -328,7 +326,6 @@ function contarPorPeriodo(){
   Object.values(DB.diagnostico).forEach(arr => {
     arr.forEach(x => {
       const st = x.s0;
-      // Verifica se a coluna de status (s0) possui os novos valores
       if (!['N','A3','A4','M'].includes(st)) return;
       let periodoKey = null;
       
