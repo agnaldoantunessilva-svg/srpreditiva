@@ -98,7 +98,7 @@
 
   main{padding:1rem;max-width:1200px;margin:0 auto}
 
-  /* TÍTULO REDUZIDO 50% */
+  /* TÍTULO */
   .page-title{
     font-size: 1.1rem; 
     font-weight: 800; 
@@ -126,7 +126,7 @@
   /* GRID DE BOTÕES */
   .areas-grid{
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 colunas para caber mais botões */
+    grid-template-columns: repeat(3, 1fr); 
     gap: 0.8rem;
   }
   @media(max-width: 900px){
@@ -136,7 +136,7 @@
     .areas-grid{ grid-template-columns: 1fr; }
   }
 
-  /* BOTÕES MENORES 50% */
+  /* BOTÕES */
   .area-btn{
     position: relative;
     background: var(--panel);
@@ -171,7 +171,7 @@
   }
   .area-btn[disabled] .area-name { text-decoration: line-through; color: #64748b; }
 
-  /* NOME DA ÁREA REDUZIDO */
+  /* NOME DA ÁREA */
   .area-name{
     font-size: 1.2rem; 
     font-weight: 800; 
@@ -198,7 +198,6 @@
     gap: 0.1rem;
   }
 
-  /* LETRAS REDUZIDAS */
   .counter .lbl{
     font-size: 0.7rem; 
     font-weight: 700;
@@ -206,7 +205,6 @@
     color: #ffffff;
   }
 
-  /* NÚMEROS REDUZIDOS */
   .counter .val{
     font-family: var(--font-mono); 
     font-size: 0.9rem; 
@@ -215,10 +213,10 @@
   }
   
   /* Cores dos números */
-  .counter.c-N .val  { color: #22c55e; } /* Verde */
-  .counter.c-A1 .val { color: #eab308; } /* Amarelo */
-  .counter.c-A2 .val { color: #f97316; } /* Laranja */
-  .counter.c-M .val  { color: #38bdf8; } /* Azul Claro */
+  .counter.c-N .val  { color: #22c55e; } 
+  .counter.c-A1 .val { color: #eab308; } 
+  .counter.c-A2 .val { color: #f97316; } 
+  .counter.c-M .val  { color: #38bdf8; } 
 
   @media(max-width:768px){
     main{padding:0.8rem}
@@ -259,20 +257,23 @@ function tick(){
 }
 setInterval(tick, 1000); tick();
 
-/* LISTA DE ÁREAS ATUALIZADA CONFORME SOLICITADO */
+/* 
+  LISTA DE ÁREAS ATUALIZADA
+  O botão agora se chama "Recorte S1DT".
+*/
 const AREAS = [
-  { key: 'BMS1',        label: 'BMS1',        pdf: 'BMS 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'BMS2',        label: 'BMS2',        pdf: 'BMS 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'BMS3',        label: 'BMS3',        pdf: 'BMS 3- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECICLAGEM1', label: 'Reciclagem 1',pdf: 'Reciclagem 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECICLAGEM2', label: 'Reciclagem 2',pdf: 'Reciclagem 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER1',    label: 'Slitter 1',   pdf: 'Slitter 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER2',    label: 'Slitter 2',   pdf: 'Slitter 2- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'SLITTER3',    label: 'Slitter 3',   pdf: 'Slitter 3- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'RECORTES',    label: 'Recortes',    pdf: 'Recortes- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'UTILIDADES',  label: 'Utilidades',  pdf: 'Utilidades- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'APPLIED1',    label: 'Applied 1',   pdf: 'Applied 1- Diagnóstico detalhado dos Alarmados.pdf' },
-  { key: 'APPLIED2',    label: 'Applied 2',   pdf: 'Applied 2- Diagnóstico detalhado dos Alarmados.pdf' }
+  { key: 'BMS1',        label: 'BMS1',          pdf: 'BMS 1- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'BMS2',        label: 'BMS2',          pdf: 'BMS 2- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'BMS3',        label: 'BMS3',          pdf: 'BMS 3- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'RECICLAGEM1', label: 'Reciclagem 1',  pdf: 'RECICLAGEM 1- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'RECICLAGEM2', label: 'Reciclagem 2',  pdf: 'RECICLAGEM 2- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'SLITTER1',    label: 'Slitter 1',     pdf: 'SLITTER 1- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'SLITTER2',    label: 'Slitter 2',     pdf: 'SLITTER 2- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'SLITTER3',    label: 'Slitter 3',     pdf: 'SLITTER 3- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'RECORTE',     label: 'Recorte S1DT',  pdf: 'Recorte S1DT- Diagnóstico detalhado dos Alarmados.pdf' }, // Nome alterado
+  { key: 'UTILIDADES',  label: 'Utilidades',    pdf: 'UTILIDADES- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'APPLIED1',    label: 'Applied 1',     pdf: 'METALIZADORA APPLIED 1- Diagnóstico detalhado dos Alarmados.pdf' },
+  { key: 'APPLIED2',    label: 'Applied 2',     pdf: 'METALIZADORA APPLIED 2- Diagnóstico detalhado dos Alarmados.pdf' }
 ];
 
 function norm(s){
@@ -290,18 +291,19 @@ function setorMatchesArea(setor, areaKey){
   if (areaKey === 'BMS2') return s === 'BMS2';
   if (areaKey === 'BMS3') return s === 'BMS3';
   
-  if (areaKey === 'RECICLAGEM1') return s.includes('RECICLAGEM1') || s === 'RECICLAGEM 1';
+  if (areaKey === 'RECICLAGEM1') return s.includes('RECICLAGEM1') || s === 'RECICLAGEM 1' || s === 'RECICLAGEM';
   if (areaKey === 'RECICLAGEM2') return s.includes('RECICLAGEM2') || s === 'RECICLAGEM 2';
   
-  if (areaKey === 'SLITTER1') return s.includes('SLITTER1') || s === 'SLITTER 1';
+  if (areaKey === 'SLITTER1') return s.includes('SLITTER1') || s === 'SLITTER 1' || s === 'SLITTER';
   if (areaKey === 'SLITTER2') return s.includes('SLITTER2') || s === 'SLITTER 2';
   if (areaKey === 'SLITTER3') return s.includes('SLITTER3') || s === 'SLITTER 3';
   
-  if (areaKey === 'RECORTES') return s.includes('RECORTE');
+  // Mapeamento ajustado para a planilha caso o setor seja "RECORTE" ou "S1DT"
+  if (areaKey === 'RECORTE') return s.includes('RECORTE') || s.includes('S1DT');
   if (areaKey === 'UTILIDADES') return s.includes('UTILIDADE');
   
-  if (areaKey === 'APPLIED1') return s.includes('APPLIED1') || s === 'APPLIED 1';
-  if (areaKey === 'APPLIED2') return s.includes('APPLIED2') || s === 'APPLIED 2';
+  if (areaKey === 'APPLIED1') return s.includes('APPLIED1') || s === 'APPLIED 1' || s === 'METALIZADORA APPLIED 1';
+  if (areaKey === 'APPLIED2') return s.includes('APPLIED2') || s === 'APPLIED 2' || s === 'METALIZADORA APPLIED 2';
   
   return false;
 }
@@ -387,7 +389,7 @@ async function renderAreas(){
   const grid = document.getElementById('areasGrid');
   const contagens = contarPorArea();
 
-  // Cria a estrutura dos botões primeiro
+  // Cria a estrutura dos botões
   grid.innerHTML = AREAS.map(a => {
     const c = contagens[a.key];
     return `
@@ -408,15 +410,14 @@ async function renderAreas(){
     const areaKey = btn.getAttribute('data-area');
     
     try {
-      // Faz um HEAD request para ver se o arquivo PDF existe no diretório
       const resp = await fetch(pdfUrl, { method: 'HEAD' });
       
       if (!resp.ok) {
-        // Arquivo não encontrado (ex: erro 404)
+        // Arquivo não encontrado (erro 404)
         btn.setAttribute('disabled', 'true');
-        btn.title = 'Arquivo PDF não encontrado no diretório';
+        btn.title = 'Arquivo PDF não encontrado no repositório.';
       } else {
-        // Arquivo existe, permite o clique
+        // Arquivo existe
         btn.addEventListener('click', () => {
           const win = window.open(pdfUrl, '_blank');
           if (!win){
@@ -427,7 +428,7 @@ async function renderAreas(){
         });
       }
     } catch (e) {
-      // Se der erro no fetch (ex: bloqueio CORS), deixa inativo por segurança
+      // Fallback caso o servidor bloqueie a requisição HEAD
       btn.setAttribute('disabled', 'true');
       btn.title = 'Erro ao verificar arquivo';
     }
