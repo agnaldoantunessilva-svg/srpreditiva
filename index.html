@@ -16,6 +16,7 @@
     --green: #10b981;
     --amber: #f59e0b;
     --red: #ef4444;
+    --purple: #a855f7; /* Adicionado para o A4 */
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
   }
 
@@ -111,7 +112,7 @@
   .status-box {
     background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 8px; padding: 14px 20px; margin-bottom: 32px;
-    display: flex; justify-content: center; align-items: center; /* Centralizado */
+    display: flex; justify-content: center; align-items: center;
     font-family: var(--font-mono); font-size: 0.85rem;
     transition: opacity 0.4s ease, transform 0.4s ease;
   }
@@ -193,13 +194,10 @@
     border: 1px solid rgba(255, 255, 255, 0.03); display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; transition: all 0.2s;
   }
-  .total-item.clickable { cursor: pointer; }
-  .total-item.clickable:hover {
-    background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.3);
-  }
   .total-item span.k {
     font-size: 0.75rem; color: var(--muted); text-transform: uppercase;
     font-family: var(--font-mono); font-weight: 700; margin-bottom: 8px;
+    transition: color 0.2s ease;
   }
   .total-item strong.v {
     font-family: var(--font-mono); font-size: 1.8rem; color: var(--txt); line-height: 1; margin-bottom: 12px;
@@ -208,6 +206,25 @@
     font-size: 0.75rem; color: var(--muted); font-family: var(--font-mono); line-height: 1.5;
   }
   .total-item .details b { color: var(--txt); }
+
+  /* --- HOVER PERSONALIZADO POR CATEGORIA --- */
+  .total-item.clickable { cursor: pointer; }
+  
+  /* N = Verde */
+  .total-item.hover-N:hover { background: rgba(16, 185, 129, 0.1); border-color: var(--green); box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+  .total-item.hover-N:hover span.k { color: #34d399; }
+  
+  /* A1 = Amarelo */
+  .total-item.hover-A1:hover { background: rgba(245, 158, 11, 0.1); border-color: var(--amber); box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); }
+  .total-item.hover-A1:hover span.k { color: #fbbf24; }
+  
+  /* A2 e A3 = Vermelho */
+  .total-item.hover-A2:hover, .total-item.hover-A3:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--red); box-shadow: 0 0 15px rgba(239, 68, 68, 0.2); }
+  .total-item.hover-A2:hover span.k, .total-item.hover-A3:hover span.k { color: #f87171; }
+  
+  /* A4 = Lilás */
+  .total-item.hover-A4:hover { background: rgba(168, 85, 247, 0.1); border-color: var(--purple); box-shadow: 0 0 15px rgba(168, 85, 247, 0.2); }
+  .total-item.hover-A4:hover span.k { color: #d8b4fe; }
 
   @media(max-width: 768px) {
     body { padding: 20px 12px; }
@@ -395,6 +412,12 @@
 
       const div = document.createElement('div');
       div.className = 'total-item';
+      
+      // Adiciona a classe de hover baseada na categoria
+      if (['N', 'A1', 'A2', 'A3', 'A4'].includes(key)) {
+        div.classList.add(`hover-${key}`);
+      }
+
       let detailsHtml = '';
       if (key === 'N') {
         detailsHtml = `<div class="details">Sem alertas gerados</div>`;
@@ -402,6 +425,7 @@
         detailsHtml = `<div class="details"><b>${dataObj.comSap}</b> Prog. / <b>${dataObj.semSap}</b> Não Prog.</div>`;
       }
       div.innerHTML = `<span class="k">${LABELS[key] || key}</span><strong class="v">${dataObj.total}</strong>${detailsHtml}`;
+      
       if (CLICKABLE.includes(key)) {
         div.classList.add('clickable');
         div.title = `Acessar Lista de Alarmes: ${key}`;
