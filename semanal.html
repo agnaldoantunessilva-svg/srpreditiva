@@ -183,32 +183,28 @@
   let rawDataRanhurado = [];
   let rawDataMotor = [];
   
+  // Configuração das seções (O motor foi ajustado para ter seu próprio layout)
   const sections = [
-    { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png', hasProduct: true },
-    { id: 'bms2', title: 'BMS2 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms2.png', hasProduct: true },
-    { id: 'bms3', title: 'BMS3 - Rolos MDO', equipmentList: ['Acion. 5', 'Acion. 6', 'Acion. 7', 'Acion. 8', 'Acion. 9', 'Acion. 10'], imgSrc: 'croqui_mdobms3.png', hasProduct: true },
-    { id: 'motor', title: 'Motor Coextrusora N.3 (BMS2)', equipmentList: ['Motor Coex. 3'], imgSrc: 'motor_coex3.png', hasProduct: true },
-    { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png', hasProduct: false }
+    { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png', hasProduct: true, layout: 'standard' },
+    { id: 'bms2', title: 'BMS2 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms2.png', hasProduct: true, layout: 'standard' },
+    { id: 'bms3', title: 'BMS3 - Rolos MDO', equipmentList: ['Acion. 5', 'Acion. 6', 'Acion. 7', 'Acion. 8', 'Acion. 9', 'Acion. 10'], imgSrc: 'croqui_mdobms3.png', hasProduct: true, layout: 'standard' },
+    { id: 'motor', title: 'Motor Coextrusora N.3 (BMS2)', equipmentList: ['Coextrusora 3'], imgSrc: 'motor_coex3.png', hasProduct: true, layout: 'motor' },
+    { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png', hasProduct: false, layout: 'standard' }
   ];
 
   // --- FUNÇÃO DE DATA BLINDADA ---
-  // Aceita Date Object, Número de Série do Excel ou String (BR ou ISO)
   function formatDateISO(val) {
     if (!val) return '';
-    
     if (val instanceof Date) {
         const offset = val.getTimezoneOffset() * 60000;
         return new Date(val.getTime() - offset).toISOString().split('T')[0];
     }
-    
     if (typeof val === 'number') {
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
         const offset = date.getTimezoneOffset() * 60000;
         return new Date(date.getTime() - offset).toISOString().split('T')[0];
     }
-    
     const strVal = String(val).trim();
-    
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
         if(parts.length === 3) {
@@ -219,7 +215,6 @@
             return `${year}-${month}-${day}`;
         }
     }
-    
     if (strVal.includes('-')) {
         const parts = strVal.split('T')[0].split('-');
         if (parts.length === 3) {
@@ -229,17 +224,14 @@
             return `${year}-${month}-${day}`;
         }
     }
-
     const d = new Date(strVal);
     if(!isNaN(d.getTime())) {
         const offset = d.getTimezoneOffset() * 60000;
         return new Date(d.getTime() - offset).toISOString().split('T')[0];
     }
-    
     return strVal;
   }
 
-  // Exibe DD/MM/AA
   function displayDateBR(isoDateStr) {
       if (!isoDateStr) return '';
       const parts = isoDateStr.split('-');
@@ -250,25 +242,20 @@
       return isoDateStr;
   }
 
-  // --- LÓGICA DE CORES ---
   function getBgClass(cell) {
     if (!cell || !cell.s) return '';
     let color = cell.s.fgColor || cell.s.bgColor;
     if (!color) return '';
-    
     let rgb = (color.rgb || '').toUpperCase();
     if (rgb.length === 8) rgb = rgb.substring(2); 
-    
     if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'bg-c-green';
     if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'bg-c-yellow';
     if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red';
     if (rgb === 'FFC000' || rgb === 'F79646') return 'bg-c-orange';
     if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey';
-    
     if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
     if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
     if (rgb.endsWith('FF0000')) return 'bg-c-red';
-    
     return '';
   }
 
@@ -284,7 +271,7 @@
         const ws = wb.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
         
-        // FORÇANDO O CABEÇALHO A SER LIDO DA LINHA 7 (índice 6)
+        // Força o cabeçalho na linha 7 (índice 6)
         let headerIdx = 6; 
         
         for (let i = headerIdx + 1; i < rows.length; i++) {
@@ -294,7 +281,6 @@
            const sheetNameUpper = sheetName.toUpperCase();
            
            if (sheetNameUpper.includes('MDO BMS1')) {
-               // BMS1 pode ter o nome do equipamento mesclado, então varremos as primeiras colunas
                let equipName = '';
                for (let c=1; c<5; c++) {
                    if (row[c] && String(row[c]).toUpperCase().includes('ESTIRO')) { equipName = String(row[c]).trim(); break; }
@@ -369,15 +355,23 @@
            else if (sheetNameUpper.includes('COEX')) {
                const equip = String(row[2] || '').trim();
                if (equip.includes('Coex')) {
-                   // COEX3 BMS2 (1H=7,8,9 / 2H=11,12,13)
+                   // LAYOUT EXATO DO MOTOR COEX (1H, 2H, 2A)
+                   // Data na col 1, Equip na col 2, Vel Linha na col 3
+                   // 1H (7,8,9) - 2H (11,12,13) - 2A (15) - Obs (16)
                    rawDataMotor.push({
                        date: formatDateISO(row[1]), equip: equip,
                        velLinha: row[3] || '-', produto: row[4] || '-',
                        lm_vel: row[7] || '-', lm_acc: row[8] || '-', lm_env: row[9] || '-',
                        lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', 
-                       obs: row[15] || row[16] || '',
-                       bgLM_Vel: '', bgLM_Acc: '', bgLM_Env: '',
-                       bgLO_Vel: '', bgLO_Acc: '', bgLO_Env: ''
+                       extra_vel: row[15] || '-', // 2A
+                       obs: row[16] || '',
+                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
+                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 8})]),
+                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
+                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})]),
+                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 12})]),
+                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 13})]),
+                       bgExtra_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 15})])
                    });
                }
            }
@@ -403,7 +397,6 @@
       else if (sec.id === 'motor') dataSource = rawDataMotor;
       else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
-      // Ordenação rigorosa
       const uniqueDates = [...new Set(dataSource.map(d => d.date))]
                             .filter(d => d !== '') 
                             .sort((a,b) => b.localeCompare(a)); 
@@ -420,19 +413,21 @@
             </div>
       ` : '';
 
-      // Cabeçalho específico para o Motor
+      // CRIAÇÃO DO CABEÇALHO DA TABELA BASEADO NO LAYOUT
       let tableHeaderHtml = '';
-      if (sec.id === 'motor') {
+      if (sec.layout === 'motor') {
           tableHeaderHtml = `
             <tr>
                 <th rowspan="2">Equipamento</th>
-                <th colspan="3">1H (Lado Motor)</th>
-                <th colspan="3">2H (Lado Operador)</th>
+                <th colspan="3">1H</th>
+                <th colspan="3">2H</th>
+                <th colspan="1">2A</th>
                 <th rowspan="2" style="width: 30%;">Observações / Diagnóstico</th>
             </tr>
             <tr>
                 <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
                 <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+                <th>Vel (mm/s)</th>
             </tr>
           `;
       } else {
@@ -520,26 +515,47 @@
         if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
         if (rowData.produto && rowData.produto !== '-') currentProduct = rowData.produto;
 
-        const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
-        const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
+        if (secConfig.layout === 'motor') {
+            // LAYOUT DO MOTOR (1H, 2H, 2A)
+            tr.innerHTML = `
+              <td class="col-equip">${equipName}</td>
+              
+              <td class="${rowData.bgLM_Vel}">${rowData.lm_vel}</td>
+              <td class="${rowData.bgLM_Acc}">${rowData.lm_acc}</td>
+              <td class="${rowData.bgLM_Env}">${rowData.lm_env}</td>
+              
+              <td class="${rowData.bgLO_Vel}">${rowData.lo_vel}</td>
+              <td class="${rowData.bgLO_Acc}">${rowData.lo_acc}</td>
+              <td class="${rowData.bgLO_Env}">${rowData.lo_env}</td>
 
-        tr.innerHTML = `
-          <td class="col-equip">${equipName}</td>
-          <td class="${cLM_V}">${rowData.lm_vel}</td>
-          <td class="${cLM_A}">${rowData.lm_acc}</td>
-          <td class="${cLM_E}">${rowData.lm_env}</td>
-          
-          <td class="${cLO_V}">${rowData.lo_vel}</td>
-          <td class="${cLO_A}">${rowData.lo_acc}</td>
-          <td class="${cLO_E}">${rowData.lo_env}</td>
-          
-          <td class="col-obs">${rowData.obs}</td>
-        `;
+              <td class="${rowData.bgExtra_Vel}">${rowData.extra_vel}</td>
+              
+              <td class="col-obs">${rowData.obs}</td>
+            `;
+        } else {
+            // LAYOUT PADRÃO (LM, LO)
+            const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
+            const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
+            
+            tr.innerHTML = `
+              <td class="col-equip">${equipName}</td>
+              <td class="${cLM_V}">${rowData.lm_vel}</td>
+              <td class="${cLM_A}">${rowData.lm_acc}</td>
+              <td class="${cLM_E}">${rowData.lm_env}</td>
+              
+              <td class="${cLO_V}">${rowData.lo_vel}</td>
+              <td class="${cLO_A}">${rowData.lo_acc}</td>
+              <td class="${cLO_E}">${rowData.lo_env}</td>
+              
+              <td class="col-obs">${rowData.obs}</td>
+            `;
+        }
       } else {
         tr.innerHTML = `
           <td class="col-equip">${equipName}</td>
           <td>-</td><td>-</td><td>-</td>
           <td>-</td><td>-</td><td>-</td>
+          ${secConfig.layout === 'motor' ? '<td>-</td>' : ''}
           <td class="col-obs" style="color: #94a3b8; text-align: center;">Sem coleta.</td>
         `;
       }
