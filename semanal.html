@@ -23,7 +23,7 @@
       linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
       linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
     background-size: 40px 40px, 40px 40px;
-    color: #e2e8f0; /* Texto claro para o header */
+    color: #e2e8f0;
     min-height: 100vh;
     padding: 20px 10px;
   }
@@ -186,30 +186,41 @@
   let rawDataMotor = [];
   
   const sections = [
-    { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png' },
-    { id: 'bms2', title: 'BMS2 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms2.png' },
-    { id: 'bms3', title: 'BMS3 - Rolos MDO', equipmentList: ['Acion. 5', 'Acion. 6', 'Acion. 7', 'Acion. 8', 'Acion. 9', 'Acion. 10'], imgSrc: 'croqui_mdobms3.png' },
-    { id: 'motor', title: 'Motor Coextrusora N.3 (BMS2)', equipmentList: ['Motor Coex. 3'], imgSrc: 'motor_coex3.png' },
-    { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png' }
+    { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png', hasProduct: true },
+    { id: 'bms2', title: 'BMS2 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms2.png', hasProduct: true },
+    { id: 'bms3', title: 'BMS3 - Rolos MDO', equipmentList: ['Acion. 5', 'Acion. 6', 'Acion. 7', 'Acion. 8', 'Acion. 9', 'Acion. 10'], imgSrc: 'croqui_mdobms3.png', hasProduct: true },
+    { id: 'motor', title: 'Motor Coextrusora N.3 (BMS2)', equipmentList: ['Motor Coex. 3'], imgSrc: 'motor_coex3.png', hasProduct: true },
+    { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png', hasProduct: false } // Sem produto
   ];
 
-  // Função para formatar a data para YYYY-MM-DD (formato que o input select usa internamente)
-  function formatDateISO(dateStr) {
-    if(!dateStr) return '';
-    if (typeof dateStr === 'string' && dateStr.includes('/')) {
-        const parts = dateStr.split('/');
+  // Função melhorada para lidar com datas (resolve o erro de datas bagunçadas)
+  function formatDateISO(val) {
+    if (!val) return '';
+    
+    // Se o Excel já leu como data real
+    if (val instanceof Date) {
+        return val.toISOString().split('T')[0];
+    }
+    
+    // Se veio como string (ex: "27/11/2026")
+    const strVal = String(val).trim();
+    if (strVal.includes('/')) {
+        const parts = strVal.split('/');
         if(parts.length === 3) {
             let year = parts[2];
-            if (year.length === 2) year = '20' + year;
+            if (year.length === 2) year = '20' + year; // Se o ano tiver 2 dígitos
             return `${year}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
         }
     }
-    const d = new Date(dateStr);
-    if(isNaN(d.getTime())) return dateStr;
-    return d.toISOString().split('T')[0];
+
+    // Fallback usando objeto Date
+    const d = new Date(strVal);
+    if(!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+    
+    return strVal;
   }
 
-  // Função para formatar a data para exibição (DD/MM/AA)
+  // Exibe DD/MM/AA
   function displayDateBR(isoDateStr) {
       if (!isoDateStr) return '';
       const parts = isoDateStr.split('-');
@@ -220,32 +231,23 @@
       return isoDateStr;
   }
 
-  // LÓGICA DE CORES MELHORADA
+  // Lógica de Cores (Melhorada para pegar fgColor)
   function getBgClass(cell) {
     if (!cell || !cell.s) return '';
-    
-    let color = null;
-    // O Excel geralmente salva a cor de fundo em fgColor (ForegroundColor)
-    if (cell.s.fgColor) color = cell.s.fgColor;
-    else if (cell.s.bgColor) color = cell.s.bgColor;
-    
+    let color = cell.s.fgColor || cell.s.bgColor;
     if (!color) return '';
-
     let rgb = (color.rgb || '').toUpperCase();
-    if (rgb.length === 8) rgb = rgb.substring(2); // Remove alpha
+    if (rgb.length === 8) rgb = rgb.substring(2); 
     
-    // Mapeamento de cores do Excel
     if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'bg-c-green';
     if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'bg-c-yellow';
     if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red';
     if (rgb === 'FFC000' || rgb === 'F79646') return 'bg-c-orange';
     if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey';
-
-    // Fallback caso venha sem o alpha
+    
     if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
     if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
     if (rgb.endsWith('FF0000')) return 'bg-c-red';
-
     return '';
   }
 
@@ -257,12 +259,11 @@
       const buffer = await resp.arrayBuffer();
       const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
 
-      // Processa cada aba
       wb.SheetNames.forEach(sheetName => {
         const ws = wb.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
         
-        // Encontra a linha de cabeçalho para cada tipo de aba
+        // Encontra a linha de cabeçalho
         let headerIdx = -1;
         for (let i=0; i<rows.length; i++) {
             if (!rows[i]) continue;
@@ -271,22 +272,25 @@
                 headerIdx = i; break;
             }
         }
-        if (headerIdx === -1) return; // Se não achou cabeçalho, pula
+        if (headerIdx === -1) return; 
 
         for (let i = headerIdx + 1; i < rows.length; i++) {
            const row = rows[i];
-           if (!row || !row[1] || row[1] === '') continue; // Pula linhas vazias
+           if (!row || !row[1] || row[1] === '') continue; 
 
            const sheetNameUpper = sheetName.toUpperCase();
            
-           // --- LÓGICA DE MAPEAMENTO POR ABA ---
-           // Cada aba tem uma organização de colunas diferente
-           
+           // Mapeamento por Aba
            if (sheetNameUpper.includes('MDO BMS1')) {
-               const equip = String(row[2] || '').trim();
-               if (equip.includes('Estiro')) {
+               // No BMS1, a coluna C tem equipamento mesclado, as vezes a D ou E puxam os dados.
+               // Vamos varrer a linha em busca de "Estiro"
+               let equipName = '';
+               for (let c=1; c<5; c++) {
+                   if (row[c] && String(row[c]).toUpperCase().includes('ESTIRO')) { equipName = String(row[c]).trim(); break; }
+               }
+               if (equipName) {
                    rawDataBMS1.push({
-                       date: formatDateISO(row[1]), equip: equip, 
+                       date: formatDateISO(row[1]), equip: equipName, 
                        velLinha: row[3] || '-', produto: row[4] || '-',
                        lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
                        lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
@@ -337,10 +341,10 @@
                }
            }
            else if (sheetNameUpper.includes('RANHURADO')) {
-               // Ranhurado tem colunas diferentes (baseado no print)
+               // Estrutura específica do Ranhurado (Sem produto, Data na C, Vel na D, LO na F, LM na J)
                rawDataRanhurado.push({
                    date: formatDateISO(row[2]), equip: 'Slitter 1', 
-                   velLinha: row[3] || '-', produto: row[4] || '-',
+                   velLinha: row[3] || '-', 
                    lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
                    lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
                    obs: row[14] || '',
@@ -353,16 +357,14 @@
                });
            }
            else if (sheetNameUpper.includes('COEX')) {
-               // O COEX tem uma estrutura complexa no print. Vou tentar ler as colunas principais.
                const equip = String(row[2] || '').trim();
                if (equip.includes('Coex')) {
                    rawDataMotor.push({
                        date: formatDateISO(row[1]), equip: equip,
-                       velLinha: row[3] || '-', produto: row[4] || '-', // Assumindo que produto está aqui
+                       velLinha: row[3] || '-', produto: row[4] || '-',
                        lm_vel: row[7] || '-', lm_acc: row[8] || '-', lm_env: row[9] || '-',
-                       lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', // Valores aprox.
+                       lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', 
                        obs: row[16] || '',
-                       // No COEX, a cor costuma estar pintada em blocos, não individualmente, mas tentaremos ler
                        bgLM_Vel: '', bgLM_Acc: '', bgLM_Env: '',
                        bgLO_Vel: '', bgLO_Acc: '', bgLO_Env: ''
                    });
@@ -384,19 +386,31 @@
 
     sections.forEach(sec => {
       let dataSource = [];
-      // Seleciona a fonte de dados correta
       if (sec.id === 'bms1') dataSource = rawDataBMS1;
       else if (sec.id === 'bms2') dataSource = rawDataBMS2;
       else if (sec.id === 'bms3') dataSource = rawDataBMS3;
       else if (sec.id === 'motor') dataSource = rawDataMotor;
       else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
-      const uniqueDates = [...new Set(dataSource.map(d => d.date))].sort((a,b) => b.localeCompare(a));
+      // CORREÇÃO DE ORDENAÇÃO E DATAS
+      // Filtra arrays vazios e ordena estritamente pela string da data (YYYY-MM-DD)
+      const uniqueDates = [...new Set(dataSource.map(d => d.date))]
+                            .filter(d => d !== '') 
+                            .sort((a,b) => b.localeCompare(a)); // Descendente (mais recente primeiro)
+      
       const latestDate = uniqueDates[0] || formatDateISO(new Date());
 
       const secEl = document.createElement('div');
       secEl.className = 'section-block';
       
+      // Se for Ranhurado, não mostra o input de produto
+      const productHtml = sec.hasProduct ? `
+            <div class="control-group">
+              <label>Produto</label>
+              <input type="text" id="prod-input-${sec.id}" value="-" readonly>
+            </div>
+      ` : '';
+
       secEl.innerHTML = `
         <div class="section-header">
           <div class="title-area">
@@ -413,10 +427,7 @@
               <label>Vel. (Mts/min)</label>
               <input type="text" id="rpm-input-${sec.id}" value="-" readonly>
             </div>
-            <div class="control-group">
-              <label>Produto</label>
-              <input type="text" id="prod-input-${sec.id}" value="-" readonly>
-            </div>
+            ${productHtml}
             <div class="croqui-box">
               <img src="${sec.imgSrc}" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>${sec.imgSrc}';">
             </div>
@@ -448,6 +459,7 @@
       container.appendChild(secEl);
     });
 
+    // Chama a atualização para preencher os dados da data mais recente de cada seção
     sections.forEach(sec => updateTable(sec.id));
   }
 
@@ -460,16 +472,20 @@
     else if (secId === 'motor') dataSource = rawDataMotor;
     else if (secId === 'slitter') dataSource = rawDataRanhurado;
 
-    const selectedDate = document.getElementById(`date-select-${secId}`).value;
+    const dateSelect = document.getElementById(`date-select-${secId}`);
+    if (!dateSelect) return; // Evita erro se o elemento não existir
+    
+    const selectedDate = dateSelect.value;
     const tbody = document.getElementById(`tbody-${secId}`);
     const rpmInput = document.getElementById(`rpm-input-${secId}`);
-    const prodInput = document.getElementById(`prod-input-${secId}`);
+    const prodInput = document.getElementById(`prod-input-${secId}`); // Pode ser null para Ranhurado
     
     tbody.innerHTML = '';
     let currentVelocity = '-';
     let currentProduct = '-';
 
     secConfig.equipmentList.forEach(equipName => {
+      // Encontra os dados da data e equipamento específicos
       const rowData = dataSource.find(d => 
         d.date === selectedDate && d.equip.toUpperCase().includes(equipName.toUpperCase())
       );
@@ -478,7 +494,8 @@
       
       if (rowData) {
         if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
-        if (rowData.produto !== '-') currentProduct = rowData.produto;
+        // Só tenta puxar produto se existir e não for vazio
+        if (rowData.produto && rowData.produto !== '-') currentProduct = rowData.produto;
 
         const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
         const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
@@ -507,7 +524,7 @@
     });
 
     rpmInput.value = currentVelocity;
-    prodInput.value = currentProduct;
+    if (prodInput) prodInput.value = currentProduct;
   }
 
   loadAndRenderData();
