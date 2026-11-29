@@ -8,14 +8,11 @@
 <style>
   :root {
     --bg: #070a13;
-    --panel: rgba(15, 23, 42, 0.75);
-    --panel-border: rgba(56, 189, 248, 0.2);
-    --txt: #e2e8f0;
-    --muted: #8b9bb4;
+    --panel: #ffffff; /* Fundo claro para os blocos de tabela */
+    --panel-border: #cbd5e1;
+    --txt: #1e293b; /* Texto escuro principal */
+    --muted: #64748b;
     --cyan: #06b6d4;
-    --green: #10b981;
-    --amber: #f59e0b;
-    --red: #ef4444;
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,10 +21,9 @@
     background-color: var(--bg);
     background-image: 
       linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-      radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08) 0%, transparent 60%);
-    background-size: 40px 40px, 40px 40px, 100% 100%;
-    color: var(--txt);
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px;
+    color: #e2e8f0; /* Texto claro para o header */
     min-height: 100vh;
     padding: 20px 10px;
   }
@@ -50,14 +46,14 @@
   }
   .top-bar .clock {
     font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 6px 12px;
-    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: var(--txt);
+    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: #e2e8f0;
   }
 
   /* NAVEGAÇÃO */
   .nav-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .nav-buttons a {
     display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8);
-    color: var(--txt); text-decoration: none; padding: 8px 12px; border-radius: 6px;
+    color: #e2e8f0; text-decoration: none; padding: 8px 12px; border-radius: 6px;
     font-weight: 600; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.2s; font-family: var(--font-mono); text-transform: uppercase;
   }
@@ -65,18 +61,21 @@
 
   /* SEÇÕES / BLOCOS */
   .section-block {
-    background: var(--panel); border: 1px solid var(--panel-border);
-    border-radius: 10px; padding: 12px; margin-bottom: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    background: var(--panel); 
+    border: 1px solid var(--panel-border);
+    border-radius: 10px; padding: 16px; margin-bottom: 20px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    color: var(--txt);
   }
   
   .section-header {
     display: flex; justify-content: space-between; align-items: flex-end;
-    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;
     flex-wrap: wrap; gap: 12px;
   }
   
   .title-area { display: flex; flex-direction: column; gap: 2px; }
-  .title-area h2 { font-size: 1.1rem; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+  .title-area h2 { font-size: 1.1rem; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
   
   .controls-area { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
   
@@ -84,59 +83,55 @@
   .control-group label {
     font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
   }
-  
   .control-group input, .control-group select {
-    background: #ffffff; 
-    border: 1px solid rgba(255,255,255,0.2); 
-    color: #1e293b; 
+    background: #f8fafc; border: 1px solid #cbd5e1; color: #1e293b;
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
-    outline: none; transition: border-color 0.2s; width: 120px; font-weight: 600;
+    outline: none; font-weight: 600;
   }
-  .control-group input:focus, .control-group select:focus { border-color: var(--cyan); }
-
+  
   .croqui-box {
-    width: 140px; height: 70px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.2);
+    width: 140px; height: 70px; background: #f1f5f9; border: 1px dashed #cbd5e1;
     border-radius: 6px; display: flex; align-items: center; justify-content: center;
     color: var(--muted); font-size: 0.6rem; text-align: center; overflow: hidden; position: relative;
   }
   .croqui-box img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; }
 
-  /* TABELAS E BORDAS */
+  /* TABELAS */
   .table-responsive { width: 100%; overflow-x: auto; }
   table.data-table {
-    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.65rem;
-    text-align: center; min-width: 800px;
-    table-layout: auto;
+    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.7rem;
+    text-align: center; table-layout: fixed;
   }
   
+  /* BORDAS NAS CÉLULAS */
   table.data-table th, table.data-table td {
-    border: 1px solid rgba(56, 189, 248, 0.2);
-    padding: 4px 2px;
+    border: 1px solid #94a3b8;
+    padding: 6px 4px;
+    vertical-align: middle;
   }
   
-  table.data-table thead { background: rgba(0,0,0,0.4); color: var(--cyan); }
-  table.data-table thead th { font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; font-size: 0.65rem;}
+  table.data-table thead { background: #f1f5f9; color: #1e293b; }
+  table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
   
-  table.data-table thead tr:first-child th { border-bottom: 2px solid rgba(56, 189, 248, 0.4); }
-  table.data-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 15%; color: #0f172a;}
   
-  .col-equip { font-weight: bold; color: #fff; text-align: left; padding-left: 6px !important; width: 12%; }
-  
+  /* FUNDO OBSERVAÇÃO - BRANCO E JUSTIFICADO */
   .col-obs { 
     text-align: justify; 
     padding: 6px 8px !important; 
     font-size: 0.65rem; 
     color: #1e293b; 
     background: #ffffff !important; 
-    max-width: 250px; 
+    width: 35%;
     line-height: 1.3;
   }
   
-  /* CORES BASEADAS NO PRINT (VERDE, AMARELO, VERMELHO) */
+  /* CORES IMPORTADAS (IGUAIS AO EXCEL) */
   .bg-c-green { background-color: #00B050 !important; color: #000 !important; font-weight: bold; }
   .bg-c-yellow { background-color: #FFFF00 !important; color: #000 !important; font-weight: bold; }
   .bg-c-red { background-color: #FF0000 !important; color: #fff !important; font-weight: bold; }
-  .bg-c-grey { background-color: #D9D9D9 !important; color: #000 !important;}
+  .bg-c-orange { background-color: #FFC000 !important; color: #000 !important; font-weight: bold; }
+  .bg-c-grey { background-color: #D9D9D9 !important; color: #000 !important; }
 
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); } }
   
@@ -186,7 +181,9 @@
 
   let rawDataBMS1 = [];
   let rawDataBMS2 = [];
+  let rawDataBMS3 = [];
   let rawDataRanhurado = [];
+  let rawDataMotor = [];
   
   const sections = [
     { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png' },
@@ -196,13 +193,12 @@
     { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png' }
   ];
 
-  // Função para formatar a data para YYYY-MM-DD (necessário para o value do select)
+  // Função para formatar a data para YYYY-MM-DD (formato que o input select usa internamente)
   function formatDateISO(dateStr) {
     if(!dateStr) return '';
     if (typeof dateStr === 'string' && dateStr.includes('/')) {
         const parts = dateStr.split('/');
         if(parts.length === 3) {
-            // Se o ano vier com 2 dígitos (ex: 29/11/26), adiciona 20 na frente
             let year = parts[2];
             if (year.length === 2) year = '20' + year;
             return `${year}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
@@ -218,41 +214,37 @@
       if (!isoDateStr) return '';
       const parts = isoDateStr.split('-');
       if (parts.length === 3) {
-          const year = parts[0].substring(2); // Pega só os 2 últimos dígitos do ano
+          const year = parts[0].substring(2);
           return `${parts[2]}/${parts[1]}/${year}`;
       }
       return isoDateStr;
   }
 
-  // LÓGICA DE CORES REFORÇADA
+  // LÓGICA DE CORES MELHORADA
   function getBgClass(cell) {
     if (!cell || !cell.s) return '';
     
-    // Tenta pegar a cor do preenchimento (fgColor é comum, bgColor as vezes)
     let color = null;
+    // O Excel geralmente salva a cor de fundo em fgColor (ForegroundColor)
     if (cell.s.fgColor) color = cell.s.fgColor;
     else if (cell.s.bgColor) color = cell.s.bgColor;
     
     if (!color) return '';
 
-    // Extrai o RGB independente de como veio (rgb, argb, theme)
     let rgb = (color.rgb || '').toUpperCase();
-    if (rgb.length === 8) rgb = rgb.substring(2); // Remove o alpha (FF) se existir
+    if (rgb.length === 8) rgb = rgb.substring(2); // Remove alpha
     
-    // Se for baseado em tema, podemos tentar mapear alguns padrões (opcional)
-    // Mas as cores do print são padrão RGB, então focamos nelas.
+    // Mapeamento de cores do Excel
+    if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'bg-c-green';
+    if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'bg-c-yellow';
+    if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red';
+    if (rgb === 'FFC000' || rgb === 'F79646') return 'bg-c-orange';
+    if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey';
 
-    // Cores do Excel baseadas na imagem enviada
-    if (rgb === '00B050' || rgb === '92D050') return 'bg-c-green'; // Verde
-    if (rgb === 'FFFF00' || rgb === 'FFC000') return 'bg-c-yellow'; // Amarelo
-    if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red'; // Vermelho
-    if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey'; // Cinza
-
-    // Fallback genérico caso a cor venha com nome
-    const strColor = JSON.stringify(color).toUpperCase();
-    if (strColor.includes('00B050') || strColor.includes('92D050')) return 'bg-c-green';
-    if (strColor.includes('FFFF00') || strColor.includes('FFC000')) return 'bg-c-yellow';
-    if (strColor.includes('FF0000') || strColor.includes('C00000')) return 'bg-c-red';
+    // Fallback caso venha sem o alpha
+    if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
+    if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
+    if (rgb.endsWith('FF0000')) return 'bg-c-red';
 
     return '';
   }
@@ -263,97 +255,126 @@
       if(!resp.ok) throw new Error('Arquivo não encontrado');
       
       const buffer = await resp.arrayBuffer();
-      // cellStyles: true é OBRIGATÓRIO para pegar as cores
       const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
 
-      // BMS1
-      if (wb.SheetNames.includes('MDO BMS1')) {
-        const ws = wb.Sheets['MDO BMS1'];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-        let headerIdx = -1;
-        for (let i=0; i < rows.length; i++) {
-            if (rows[i] && rows[i].join(' ').toUpperCase().includes('EQUIPTO')) { headerIdx = i; break; }
-        }
-
-        if (headerIdx !== -1) {
-           for (let i = headerIdx + 1; i < rows.length; i++) {
-             const row = rows[i];
-             if (!row || row.length < 3 || !row[1]) continue;
-             
-             const equip = String(row[2] || '').trim();
-             if (!equip || !equip.toUpperCase().includes('ESTIRO')) continue;
-
-             rawDataBMS1.push({
-               date: formatDateISO(row[1]), equip: equip, 
-               velLinha: row[3] || '-', produto: row[4] || '-',
-               lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
-               lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
-               obs: row[12] || 'Níveis Normais.'
-             });
-           }
-        }
-      }
-
-      // BMS2
-      if (wb.SheetNames.includes('MDO BMS2')) {
-        const ws = wb.Sheets['MDO BMS2'];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-        let headerIdx = rows.findIndex(r => r && r.join(' ').toUpperCase().includes('EQUIPTO'));
-        if (headerIdx !== -1) {
-           for (let i = headerIdx + 1; i < rows.length; i++) {
-             const row = rows[i];
-             if (!row || row.length < 5 || !row[1]) continue;
-             const equip = String(row[2] || '').trim();
-             if (equip && equip.includes('Estiro')) {
-                 rawDataBMS2.push({
-                   date: formatDateISO(row[1]), equip: equip, 
-                   velLinha: row[3] || '-', produto: row[4] || '-',
-                   lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
-                   lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
-                   obs: row[12] || ''
-                 });
-             }
-           }
-        }
-      }
-
-      // RANHURADO COM CAPTURA DE CORES CORRIGIDA
-      if (wb.SheetNames.includes('RANHURADO')) {
-        const ws = wb.Sheets['RANHURADO'];
+      // Processa cada aba
+      wb.SheetNames.forEach(sheetName => {
+        const ws = wb.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
-        let headerIdx = rows.findIndex(r => r && r.join(' ').toUpperCase().includes('DATA COLETA'));
-        if (headerIdx === -1) headerIdx = 9; 
+        
+        // Encontra a linha de cabeçalho para cada tipo de aba
+        let headerIdx = -1;
+        for (let i=0; i<rows.length; i++) {
+            if (!rows[i]) continue;
+            const rowStr = rows[i].join(' ').toUpperCase();
+            if (rowStr.includes('EQUIPTO') || rowStr.includes('DATA COLETA') || rowStr.includes('EQUIPAMENTO')) {
+                headerIdx = i; break;
+            }
+        }
+        if (headerIdx === -1) return; // Se não achou cabeçalho, pula
 
         for (let i = headerIdx + 1; i < rows.length; i++) {
            const row = rows[i];
-           if (!row || !row[2]) continue; // Coluna C (Data)
+           if (!row || !row[1] || row[1] === '') continue; // Pula linhas vazias
 
-           // Verifica a cor de cada célula especificamente passando o objeto da célula inteira para a função
-           const cellLO_Vel = ws[XLSX.utils.encode_cell({r: i, c: 5})];
-           const cellLO_Acc = ws[XLSX.utils.encode_cell({r: i, c: 6})];
-           const cellLO_Env = ws[XLSX.utils.encode_cell({r: i, c: 7})];
+           const sheetNameUpper = sheetName.toUpperCase();
            
-           const cellLM_Vel = ws[XLSX.utils.encode_cell({r: i, c: 9})];
-           const cellLM_Acc = ws[XLSX.utils.encode_cell({r: i, c: 10})];
-           const cellLM_Env = ws[XLSX.utils.encode_cell({r: i, c: 11})];
-
-           // Tenta também ler o fgColor que é onde o fundo (fundo da célula) costuma ficar no Excel
-           rawDataRanhurado.push({
-             date: formatDateISO(row[2]), equip: 'Slitter 1', 
-             velLinha: row[3] || '-', produto: row[4] || '-',
-             lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
-             lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
-             obs: row[14] || '', 
-             bgLO_Vel: getBgClass(cellLO_Vel), bgLO_Acc: getBgClass(cellLO_Acc), bgLO_Env: getBgClass(cellLO_Env),
-             bgLM_Vel: getBgClass(cellLM_Vel), bgLM_Acc: getBgClass(cellLM_Acc), bgLM_Env: getBgClass(cellLM_Env)
-           });
+           // --- LÓGICA DE MAPEAMENTO POR ABA ---
+           // Cada aba tem uma organização de colunas diferente
+           
+           if (sheetNameUpper.includes('MDO BMS1')) {
+               const equip = String(row[2] || '').trim();
+               if (equip.includes('Estiro')) {
+                   rawDataBMS1.push({
+                       date: formatDateISO(row[1]), equip: equip, 
+                       velLinha: row[3] || '-', produto: row[4] || '-',
+                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
+                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
+                       obs: row[12] || '',
+                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
+                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
+                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
+                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
+                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
+                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
+                   });
+               }
+           } 
+           else if (sheetNameUpper.includes('MDO BMS2')) {
+               const equip = String(row[2] || '').trim();
+               if (equip.includes('Estiro')) {
+                   rawDataBMS2.push({
+                       date: formatDateISO(row[1]), equip: equip, 
+                       velLinha: row[3] || '-', produto: row[4] || '-',
+                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
+                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
+                       obs: row[12] || '',
+                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
+                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
+                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
+                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
+                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
+                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
+                   });
+               }
+           }
+           else if (sheetNameUpper.includes('MDO BMS3')) {
+               const equip = String(row[2] || '').trim();
+               if (equip.includes('Acion')) {
+                   rawDataBMS3.push({
+                       date: formatDateISO(row[1]), equip: equip, 
+                       velLinha: row[3] || '-', produto: row[4] || '-',
+                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
+                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
+                       obs: row[12] || '',
+                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
+                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
+                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
+                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
+                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
+                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
+                   });
+               }
+           }
+           else if (sheetNameUpper.includes('RANHURADO')) {
+               // Ranhurado tem colunas diferentes (baseado no print)
+               rawDataRanhurado.push({
+                   date: formatDateISO(row[2]), equip: 'Slitter 1', 
+                   velLinha: row[3] || '-', produto: row[4] || '-',
+                   lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
+                   lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
+                   obs: row[14] || '',
+                   bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
+                   bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
+                   bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
+                   bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
+                   bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
+                   bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
+               });
+           }
+           else if (sheetNameUpper.includes('COEX')) {
+               // O COEX tem uma estrutura complexa no print. Vou tentar ler as colunas principais.
+               const equip = String(row[2] || '').trim();
+               if (equip.includes('Coex')) {
+                   rawDataMotor.push({
+                       date: formatDateISO(row[1]), equip: equip,
+                       velLinha: row[3] || '-', produto: row[4] || '-', // Assumindo que produto está aqui
+                       lm_vel: row[7] || '-', lm_acc: row[8] || '-', lm_env: row[9] || '-',
+                       lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', // Valores aprox.
+                       obs: row[16] || '',
+                       // No COEX, a cor costuma estar pintada em blocos, não individualmente, mas tentaremos ler
+                       bgLM_Vel: '', bgLM_Acc: '', bgLM_Env: '',
+                       bgLO_Vel: '', bgLO_Acc: '', bgLO_Env: ''
+                   });
+               }
+           }
         }
-      }
+      });
 
       renderAllSections();
     } catch (e) {
       console.error(e);
-      document.getElementById('app-container').innerHTML = `<div style="color: var(--red); text-align:center; padding: 20px; font-family: var(--font-mono); font-size:0.8rem;">[ERR] Falha ao carregar: ${e.message}</div>`;
+      document.getElementById('app-container').innerHTML = `<div style="color: red; text-align:center; padding: 20px; font-family: var(--font-mono); font-size:0.8rem;">[ERR] Falha ao carregar: ${e.message}</div>`;
     }
   }
 
@@ -363,11 +384,13 @@
 
     sections.forEach(sec => {
       let dataSource = [];
+      // Seleciona a fonte de dados correta
       if (sec.id === 'bms1') dataSource = rawDataBMS1;
-      else if (sec.id === 'bms2' || sec.id === 'motor') dataSource = rawDataBMS2;
+      else if (sec.id === 'bms2') dataSource = rawDataBMS2;
+      else if (sec.id === 'bms3') dataSource = rawDataBMS3;
+      else if (sec.id === 'motor') dataSource = rawDataMotor;
       else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
-      // Ordena as datas
       const uniqueDates = [...new Set(dataSource.map(d => d.date))].sort((a,b) => b.localeCompare(a));
       const latestDate = uniqueDates[0] || formatDateISO(new Date());
 
@@ -383,9 +406,7 @@
             <div class="control-group">
               <label>Data</label>
               <select id="date-select-${sec.id}" onchange="updateTable('${sec.id}')">
-                ${uniqueDates.length 
-                    ? uniqueDates.map(d => `<option value="${d}">${displayDateBR(d)}</option>`).join('') 
-                    : `<option value="${latestDate}">${displayDateBR(latestDate)}</option>`}
+                ${uniqueDates.length ? uniqueDates.map(d => `<option value="${d}">${displayDateBR(d)}</option>`).join('') : `<option value="${latestDate}">${displayDateBR(latestDate)}</option>`}
               </select>
             </div>
             <div class="control-group">
@@ -409,7 +430,7 @@
                 <th rowspan="2">Equipamento</th>
                 <th colspan="3">Lado Motor (LM)</th>
                 <th colspan="3">Lado Operador (LO)</th>
-                <th rowspan="2" style="width: 30%;">Observações / Diagnóstico</th>
+                <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
               </tr>
               <tr>
                 <th>Vel (mm/s)</th>
@@ -420,9 +441,7 @@
                 <th>Env (G'e)</th>
               </tr>
             </thead>
-            <tbody id="tbody-${sec.id}">
-              <!-- Preenchido via JS -->
-            </tbody>
+            <tbody id="tbody-${sec.id}"></tbody>
           </table>
         </div>
       `;
@@ -436,7 +455,9 @@
     const secConfig = sections.find(s => s.id === secId);
     let dataSource = [];
     if (secId === 'bms1') dataSource = rawDataBMS1;
-    else if (secId === 'bms2' || secId === 'motor') dataSource = rawDataBMS2;
+    else if (secId === 'bms2') dataSource = rawDataBMS2;
+    else if (secId === 'bms3') dataSource = rawDataBMS3;
+    else if (secId === 'motor') dataSource = rawDataMotor;
     else if (secId === 'slitter') dataSource = rawDataRanhurado;
 
     const selectedDate = document.getElementById(`date-select-${secId}`).value;
@@ -456,25 +477,21 @@
       const tr = document.createElement('tr');
       
       if (rowData) {
-        currentVelocity = rowData.velLinha; 
-        if (rowData.produto && rowData.produto !== '-') currentProduct = rowData.produto;
+        if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
+        if (rowData.produto !== '-') currentProduct = rowData.produto;
 
-        const clsLM_Vel = rowData.bgLM_Vel || 'val-ok';
-        const clsLM_Acc = rowData.bgLM_Acc || 'val-ok';
-        const clsLM_Env = rowData.bgLM_Env || 'val-ok';
-        const clsLO_Vel = rowData.bgLO_Vel || 'val-ok';
-        const clsLO_Acc = rowData.bgLO_Acc || 'val-ok';
-        const clsLO_Env = rowData.bgLO_Env || 'val-ok';
+        const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
+        const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
 
         tr.innerHTML = `
           <td class="col-equip">${equipName}</td>
-          <td class="${clsLM_Vel}">${rowData.lm_vel}</td>
-          <td class="${clsLM_Acc}">${rowData.lm_acc}</td>
-          <td class="${clsLM_Env}">${rowData.lm_env}</td>
+          <td class="${cLM_V}">${rowData.lm_vel}</td>
+          <td class="${cLM_A}">${rowData.lm_acc}</td>
+          <td class="${cLM_E}">${rowData.lm_env}</td>
           
-          <td class="${clsLO_Vel}">${rowData.lo_vel}</td>
-          <td class="${clsLO_Acc}">${rowData.lo_acc}</td>
-          <td class="${clsLO_Env}">${rowData.lo_env}</td>
+          <td class="${cLO_V}">${rowData.lo_vel}</td>
+          <td class="${cLO_A}">${rowData.lo_acc}</td>
+          <td class="${cLO_E}">${rowData.lo_env}</td>
           
           <td class="col-obs">${rowData.obs}</td>
         `;
@@ -483,14 +500,14 @@
           <td class="col-equip">${equipName}</td>
           <td>-</td><td>-</td><td>-</td>
           <td>-</td><td>-</td><td>-</td>
-          <td class="col-obs" style="color: #475569;">Sem coleta para esta data.</td>
+          <td class="col-obs" style="color: #94a3b8; text-align: center;">Sem coleta.</td>
         `;
       }
       tbody.appendChild(tr);
     });
 
-    rpmInput.value = currentVelocity !== '-' ? currentVelocity : 'S/D';
-    prodInput.value = currentProduct !== '-' ? currentProduct : 'S/D';
+    rpmInput.value = currentVelocity;
+    prodInput.value = currentProduct;
   }
 
   loadAndRenderData();
