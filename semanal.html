@@ -191,20 +191,24 @@
     { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png', hasProduct: false }
   ];
 
-  // --- CORREÇÃO SUPREMA DE DATAS ---
-  // Garante que QUALQUER formato de data vire YYYY-MM-DD para poder ser ordenado corretamente
+  // --- FUNÇÃO DE DATA BLINDADA ---
+  // Aceita Date Object, Número de Série do Excel ou String (BR ou ISO)
   function formatDateISO(val) {
     if (!val) return '';
     
     if (val instanceof Date) {
-        // Ajusta fuso horário para não voltar 1 dia
         const offset = val.getTimezoneOffset() * 60000;
         return new Date(val.getTime() - offset).toISOString().split('T')[0];
     }
     
+    if (typeof val === 'number') {
+        const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+        const offset = date.getTimezoneOffset() * 60000;
+        return new Date(date.getTime() - offset).toISOString().split('T')[0];
+    }
+    
     const strVal = String(val).trim();
     
-    // Se vier no padrão brasileiro (DD/MM/AAAA ou DD/MM/AA)
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
         if(parts.length === 3) {
@@ -216,7 +220,6 @@
         }
     }
     
-    // Se já vier no padrão ISO
     if (strVal.includes('-')) {
         const parts = strVal.split('T')[0].split('-');
         if (parts.length === 3) {
@@ -247,26 +250,21 @@
       return isoDateStr;
   }
 
-  // --- CORREÇÃO SUPREMA DE CORES ---
-  // Varre todos os atributos possíveis da célula para achar a cor de fundo
+  // --- LÓGICA DE CORES ---
   function getBgClass(cell) {
     if (!cell || !cell.s) return '';
-    
-    // O Excel às vezes salva a cor em fgColor, bgColor ou patternType
     let color = cell.s.fgColor || cell.s.bgColor;
     if (!color) return '';
     
     let rgb = (color.rgb || '').toUpperCase();
-    if (rgb.length === 8) rgb = rgb.substring(2); // Remove o Alfa
+    if (rgb.length === 8) rgb = rgb.substring(2); 
     
-    // Cores exatas da paleta do Excel
     if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'bg-c-green';
     if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'bg-c-yellow';
     if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red';
     if (rgb === 'FFC000' || rgb === 'F79646') return 'bg-c-orange';
     if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey';
     
-    // Fallback caso a cor venha sem o prefixo 00
     if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
     if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
     if (rgb.endsWith('FF0000')) return 'bg-c-red';
@@ -286,16 +284,9 @@
         const ws = wb.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
         
-        let headerIdx = -1;
-        for (let i=0; i<rows.length; i++) {
-            if (!rows[i]) continue;
-            const rowStr = rows[i].join(' ').toUpperCase();
-            if (rowStr.includes('EQUIPTO') || rowStr.includes('DATA COLETA') || rowStr.includes('EQUIPAMENTO')) {
-                headerIdx = i; break;
-            }
-        }
-        if (headerIdx === -1) return; 
-
+        // FORÇANDO O CABEÇALHO A SER LIDO DA LINHA 7 (índice 6)
+        let headerIdx = 6; 
+        
         for (let i = headerIdx + 1; i < rows.length; i++) {
            const row = rows[i];
            if (!row || !row[1] || row[1] === '') continue; 
@@ -303,6 +294,7 @@
            const sheetNameUpper = sheetName.toUpperCase();
            
            if (sheetNameUpper.includes('MDO BMS1')) {
+               // BMS1 pode ter o nome do equipamento mesclado, então varremos as primeiras colunas
                let equipName = '';
                for (let c=1; c<5; c++) {
                    if (row[c] && String(row[c]).toUpperCase().includes('ESTIRO')) { equipName = String(row[c]).trim(); break; }
@@ -377,12 +369,13 @@
            else if (sheetNameUpper.includes('COEX')) {
                const equip = String(row[2] || '').trim();
                if (equip.includes('Coex')) {
+                   // COEX3 BMS2 (1H=7,8,9 / 2H=11,12,13)
                    rawDataMotor.push({
                        date: formatDateISO(row[1]), equip: equip,
                        velLinha: row[3] || '-', produto: row[4] || '-',
                        lm_vel: row[7] || '-', lm_acc: row[8] || '-', lm_env: row[9] || '-',
                        lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', 
-                       obs: row[16] || '',
+                       obs: row[15] || row[16] || '',
                        bgLM_Vel: '', bgLM_Acc: '', bgLM_Env: '',
                        bgLO_Vel: '', bgLO_Acc: '', bgLO_Env: ''
                    });
@@ -410,7 +403,7 @@
       else if (sec.id === 'motor') dataSource = rawDataMotor;
       else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
-      // Ordena as datas baseadas em string YYYY-MM-DD (mais recente primeiro)
+      // Ordenação rigorosa
       const uniqueDates = [...new Set(dataSource.map(d => d.date))]
                             .filter(d => d !== '') 
                             .sort((a,b) => b.localeCompare(a)); 
@@ -426,6 +419,36 @@
               <input type="text" id="prod-input-${sec.id}" value="-" readonly>
             </div>
       ` : '';
+
+      // Cabeçalho específico para o Motor
+      let tableHeaderHtml = '';
+      if (sec.id === 'motor') {
+          tableHeaderHtml = `
+            <tr>
+                <th rowspan="2">Equipamento</th>
+                <th colspan="3">1H (Lado Motor)</th>
+                <th colspan="3">2H (Lado Operador)</th>
+                <th rowspan="2" style="width: 30%;">Observações / Diagnóstico</th>
+            </tr>
+            <tr>
+                <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+                <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+            </tr>
+          `;
+      } else {
+          tableHeaderHtml = `
+            <tr>
+                <th rowspan="2">Equipamento</th>
+                <th colspan="3">Lado Motor (LM)</th>
+                <th colspan="3">Lado Operador (LO)</th>
+                <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
+            </tr>
+            <tr>
+                <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+                <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+            </tr>
+          `;
+      }
 
       secEl.innerHTML = `
         <div class="section-header">
@@ -453,20 +476,7 @@
         <div class="table-responsive">
           <table class="data-table" id="table-${sec.id}">
             <thead>
-              <tr>
-                <th rowspan="2">Equipamento</th>
-                <th colspan="3">Lado Motor (LM)</th>
-                <th colspan="3">Lado Operador (LO)</th>
-                <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
-              </tr>
-              <tr>
-                <th>Vel (mm/s)</th>
-                <th>Acc (G's)</th>
-                <th>Env (G'e)</th>
-                <th>Vel (mm/s)</th>
-                <th>Acc (G's)</th>
-                <th>Env (G'e)</th>
-              </tr>
+              ${tableHeaderHtml}
             </thead>
             <tbody id="tbody-${sec.id}"></tbody>
           </table>
@@ -500,7 +510,6 @@
     let currentProduct = '-';
 
     secConfig.equipmentList.forEach(equipName => {
-      // Busca exata pelo nome do equipamento e data selecionada
       const rowData = dataSource.find(d => 
         d.date === selectedDate && d.equip.toUpperCase().includes(equipName.toUpperCase())
       );
