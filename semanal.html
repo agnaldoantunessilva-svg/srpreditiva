@@ -110,14 +110,15 @@
   table.data-table thead { background: rgba(0,0,0,0.4); color: var(--cyan); }
   table.data-table thead th { font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
   
-  /* Mesclagem visual no cabeçalho */
   table.data-table thead tr:first-child th { border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
   
   table.data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
   
-  .col-equip { font-weight: bold; color: #fff; text-align: left; }
+  .col-equip { font-weight: bold; color: #fff; text-align: left; padding-left: 12px !important; }
+  
+  /* Recuo e Justificado nas Observações */
   .col-obs { 
-    text-align: left; /* Recuo e Justificado */
+    text-align: left; 
     padding-left: 12px !important; 
     text-align: justify;
     font-size: 0.75rem; 
@@ -126,12 +127,14 @@
     line-height: 1.4;
   }
   
-  /* Alertas Visuais na Tabela */
-  .val-alert { color: #f87171; font-weight: bold; text-shadow: 0 0 5px rgba(248,113,113,0.4); }
-  .val-warn { color: #fbbf24; font-weight: bold; text-shadow: 0 0 5px rgba(251,191,36,0.4); }
-  .val-ok { color: #e2e8f0; }
+  /* Cores puxadas da planilha */
+  .bg-c-green { background-color: rgba(16, 185, 129, 0.7) !important; color: #000 !important; font-weight: bold; }
+  .bg-c-yellow { background-color: rgba(245, 158, 11, 0.7) !important; color: #000 !important; font-weight: bold; }
+  .bg-c-red { background-color: rgba(239, 68, 68, 0.7) !important; color: #fff !important; font-weight: bold; }
+  .bg-c-grey { background-color: rgba(100, 116, 139, 0.5) !important; }
 
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); } }
+  
   @media(max-width: 768px) {
     .top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
     .logo-container { justify-content: center; padding-left: 0; }
@@ -177,9 +180,10 @@
   }
   setInterval(updateClock, 1000); updateClock();
 
-  // Variável global para armazenar os dados lidos
+  // Variáveis Globais
   let rawDataBMS1 = [];
   let rawDataBMS2 = [];
+  let rawDataRanhurado = []; // Nova variável para o Ranhurado
   
   // Configuração das Seções
   const sections = [
@@ -198,6 +202,18 @@
     return d.toISOString().split('T')[0];
   }
 
+  // Mapeia a cor do fundo (ARGB) para classes CSS
+  function getBgClass(colorObj) {
+    if (!colorObj || !colorObj.rgb) return '';
+    const rgb = colorObj.rgb.toUpperCase();
+    // Cores comuns do Excel
+    if (rgb.includes('00B050') || rgb.includes('92D050')) return 'bg-c-green'; // Verde
+    if (rgb.includes('FFFF00') || rgb.includes('FFFF99')) return 'bg-c-yellow'; // Amarelo
+    if (rgb.includes('FF0000') || rgb.includes('FF9999')) return 'bg-c-red'; // Vermelho
+    if (rgb.includes('D9D9D9') || rgb.includes('BFBFBF')) return 'bg-c-grey'; // Cinza
+    return '';
+  }
+
   // Lê a planilha e armazena nos arrays
   async function loadAndRenderData() {
     try {
@@ -205,23 +221,20 @@
       if(!resp.ok) throw new Error('Arquivo não encontrado');
       
       const buffer = await resp.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: 'array', cellDates: true });
+      // AQUI ESTÁ A MÁGICA PARA PEGAR AS CORES: cellStyles: true
+      const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
 
-      // Processa BMS1
+      // 1. Processa BMS1
       if (wb.SheetNames.includes('MDO BMS1')) {
         const ws = wb.Sheets['MDO BMS1'];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
         
-        // Encontra a linha do cabeçalho (onde tem 'DATA' ou 'EQUIPTO.')
         let headerIdx = rows.findIndex(r => r.includes('DATA') || r.includes('Data Coleta') || r.includes('EQUIPTO.'));
         if (headerIdx !== -1) {
-           // Pula as primeiras colunas vazias e pega os dados a partir da linha seguinte
            for (let i = headerIdx + 1; i < rows.length; i++) {
              const row = rows[i];
-             if (!row || row.length < 5 || !row[1]) continue; // Pula linhas vazias
+             if (!row || row.length < 5 || !row[1]) continue;
 
-             // Mapeamento (supondo a estrutura da planilha original)
-             // B=Data, C=Equip, D=Vel, E=Produto, F=LM_Vel, G=LM_Acc, H=LM_Env, I=Espaço, J=LO_Vel, K=LO_Acc, L=LO_Env, M=Obs
              const equip = String(row[2] || '').trim();
              if (!equip) continue;
 
@@ -230,19 +243,15 @@
                equip: equip,
                velLinha: row[3] || '-',
                produto: row[4] || '-',
-               lm_vel: row[5] || '-',
-               lm_acc: row[6] || '-',
-               lm_env: row[7] || '-',
-               lo_vel: row[9] || '-',
-               lo_acc: row[10] || '-',
-               lo_env: row[11] || '-',
+               lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
+               lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
                obs: row[12] || 'Níveis Normais.'
              });
            }
         }
       }
 
-      // Processa BMS2 (Ajuste para o cabeçalho bagunçado da sua planilha)
+      // 2. Processa BMS2
       if (wb.SheetNames.includes('MDO BMS2')) {
         const ws = wb.Sheets['MDO BMS2'];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
@@ -254,24 +263,76 @@
              if (!row || row.length < 5 || !row[1]) continue;
 
              const equip = String(row[2] || '').trim();
-             if (!equip || equip.includes('Estiro')) {
-                 if(equip) {
-                     rawDataBMS2.push({
-                       date: formatDateISO(row[1]),
-                       equip: equip,
-                       velLinha: row[3] || '-',
-                       produto: row[4] || '-',
-                       lm_vel: row[5] || '-',
-                       lm_acc: row[6] || '-',
-                       lm_env: row[7] || '-',
-                       lo_vel: row[9] || '-',
-                       lo_acc: row[10] || '-',
-                       lo_env: row[11] || '-',
-                       obs: row[12] || ''
-                     });
-                 }
+             if (equip && equip.includes('Estiro')) {
+                 rawDataBMS2.push({
+                   date: formatDateISO(row[1]),
+                   equip: equip,
+                   velLinha: row[3] || '-',
+                   produto: row[4] || '-',
+                   lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
+                   lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
+                   obs: row[12] || ''
+                 });
              }
            }
+        }
+      }
+
+      // 3. Processa RANHURADO (Baseado no print enviado)
+      // Estrutura da planilha na imagem: C=Data, D=Vel, F/G/H=LO, J/K/L=LM, O=Observação
+      if (wb.SheetNames.includes('RANHURADO')) {
+        const ws = wb.Sheets['RANHURADO'];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+        
+        // O cabeçalho do Ranhurado está na linha 10 (índice 9) na sua imagem
+        let headerIdx = rows.findIndex(r => r.includes('Data Coleta') || r.includes('Velocidade'));
+        // Se não achar, assume índice 9 por segurança
+        if (headerIdx === -1) headerIdx = 9; 
+
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+           const row = rows[i];
+           // Data na coluna C (índice 2), precisa verificar se não está vazia
+           if (!row || !row[2]) continue;
+
+           // Acessa a célula exata para pegar a cor (usando o endereço da célula)
+           const cellAddressF = XLSX.utils.encode_cell({r: i, c: 5}); // Coluna F
+           const cellAddressG = XLSX.utils.encode_cell({r: i, c: 6}); // Coluna G
+           const cellAddressH = XLSX.utils.encode_cell({r: i, c: 7}); // Coluna H
+           const cellAddressJ = XLSX.utils.encode_cell({r: i, c: 9}); // Coluna J
+           const cellAddressK = XLSX.utils.encode_cell({r: i, c: 10});// Coluna K
+           const cellAddressL = XLSX.utils.encode_cell({r: i, c: 11});// Coluna L
+
+           // Extrai a cor do fundo da célula específica
+           const bgLM_Vel = ws[cellAddressJ] && ws[cellAddressJ].s ? getBgClass(ws[cellAddressJ].s.bg) : '';
+           const bgLM_Acc = ws[cellAddressK] && ws[cellAddressK].s ? getBgClass(ws[cellAddressK].s.bg) : '';
+           const bgLM_Env = ws[cellAddressL] && ws[cellAddressL].s ? getBgClass(ws[cellAddressL].s.bg) : '';
+
+           const bgLO_Vel = ws[cellAddressF] && ws[cellAddressF].s ? getBgClass(ws[cellAddressF].s.bg) : '';
+           const bgLO_Acc = ws[cellAddressG] && ws[cellAddressG].s ? getBgClass(ws[cellAddressG].s.bg) : '';
+           const bgLO_Env = ws[cellAddressH] && ws[cellAddressH].s ? getBgClass(ws[cellAddressH].s.bg) : '';
+
+           rawDataRanhurado.push({
+             date: formatDateISO(row[2]), // Coluna C
+             equip: 'Slitter 1',
+             velLinha: row[3] || '-',     // Coluna D
+             produto: '-',                // Não tem na imagem
+             
+             // Colunas LO (F, G, H)
+             lo_vel: row[5] || '-',
+             lo_acc: row[6] || '-',
+             lo_env: row[7] || '-',
+             
+             // Colunas LM (J, K, L)
+             lm_vel: row[9] || '-',
+             lm_acc: row[10] || '-',
+             lm_env: row[11] || '-',
+             
+             obs: row[14] || '',          // Coluna O
+             
+             // Cores puxadas
+             bgLM_Vel, bgLM_Acc, bgLM_Env,
+             bgLO_Vel, bgLO_Acc, bgLO_Env
+           });
         }
       }
 
@@ -285,20 +346,17 @@
   // Renderiza todas as seções na tela
   function renderAllSections() {
     const container = document.getElementById('app-container');
-    container.innerHTML = ''; // Limpa carregamento
+    container.innerHTML = ''; 
 
     sections.forEach(sec => {
-      // Pega os dados baseados na seção
       let dataSource = [];
       if (sec.id === 'bms1') dataSource = rawDataBMS1;
       else if (sec.id === 'bms2' || sec.id === 'motor') dataSource = rawDataBMS2;
-      // BMS3 e Slitter não tem dados nesta planilha específica, então fica em branco conforme o esboço
+      else if (sec.id === 'slitter') dataSource = rawDataRanhurado; // Dados do Ranhurado
 
-      // Extrai datas únicas e ordena decrescente
       const uniqueDates = [...new Set(dataSource.map(d => d.date))].sort((a,b) => b.localeCompare(a));
       const latestDate = uniqueDates[0] || formatDateISO(new Date());
 
-      // Cria o HTML da Seção
       const secEl = document.createElement('div');
       secEl.className = 'section-block';
       
@@ -351,7 +409,6 @@
       container.appendChild(secEl);
     });
 
-    // Popula as tabelas inicialmente com a data mais recente
     sections.forEach(sec => updateTable(sec.id));
   }
 
@@ -361,19 +418,17 @@
     let dataSource = [];
     if (secId === 'bms1') dataSource = rawDataBMS1;
     else if (secId === 'bms2' || secId === 'motor') dataSource = rawDataBMS2;
+    else if (secId === 'slitter') dataSource = rawDataRanhurado;
 
     const selectedDate = document.getElementById(`date-select-${secId}`).value;
     const tbody = document.getElementById(`tbody-${secId}`);
     const rpmInput = document.getElementById(`rpm-input-${secId}`);
     
     tbody.innerHTML = '';
-
     let currentVelocity = '-';
 
-    // Para cada equipamento da lista fixa da seção
     secConfig.equipmentList.forEach(equipName => {
-      // Procura os dados desse equipamento na data selecionada
-      // (Usa includes para pegar "Estiro 1" mesmo se vier "Estiro 1 " ou "ESTIRO 1")
+      // Procura os dados correspondentes a data e equipamento
       const rowData = dataSource.find(d => 
         d.date === selectedDate && 
         d.equip.toUpperCase().includes(equipName.toUpperCase())
@@ -382,26 +437,30 @@
       const tr = document.createElement('tr');
       
       if (rowData) {
-        currentVelocity = rowData.velLinha; // Pega a velocidade da linha (geralmente igual para todos do dia)
+        currentVelocity = rowData.velLinha; 
         
-        // Lógica para destacar valores altos (apenas exemplo visual)
-        const isHighVel = parseFloat(rowData.lm_vel || rowData.lo_vel) > 2.0;
-        const isHighAcc = parseFloat(rowData.lm_acc || rowData.lo_acc) > 0.5;
+        // Monta as classes de cor se existirem (para o Ranhurado)
+        const clsLM_Vel = rowData.bgLM_Vel || 'val-ok';
+        const clsLM_Acc = rowData.bgLM_Acc || 'val-ok';
+        const clsLM_Env = rowData.bgLM_Env || 'val-ok';
+        
+        const clsLO_Vel = rowData.bgLO_Vel || 'val-ok';
+        const clsLO_Acc = rowData.bgLO_Acc || 'val-ok';
+        const clsLO_Env = rowData.bgLO_Env || 'val-ok';
 
         tr.innerHTML = `
           <td class="col-equip">${equipName}</td>
-          <td class="${isHighVel ? 'val-alert' : 'val-ok'}">${rowData.lm_vel}</td>
-          <td class="${isHighAcc ? 'val-alert' : 'val-ok'}">${rowData.lm_acc}</td>
-          <td class="val-ok">${rowData.lm_env}</td>
+          <td class="${clsLM_Vel}">${rowData.lm_vel}</td>
+          <td class="${clsLM_Acc}">${rowData.lm_acc}</td>
+          <td class="${clsLM_Env}">${rowData.lm_env}</td>
           
-          <td class="${isHighVel ? 'val-alert' : 'val-ok'}">${rowData.lo_vel}</td>
-          <td class="${isHighAcc ? 'val-alert' : 'val-ok'}">${rowData.lo_acc}</td>
-          <td class="val-ok">${rowData.lo_env}</td>
+          <td class="${clsLO_Vel}">${rowData.lo_vel}</td>
+          <td class="${clsLO_Acc}">${rowData.lo_acc}</td>
+          <td class="${clsLO_Env}">${rowData.lo_env}</td>
           
           <td class="col-obs">${rowData.obs}</td>
         `;
       } else {
-        // Se não tiver dados para essa data, preenche com "S/D" (Sem Dados)
         tr.innerHTML = `
           <td class="col-equip">${equipName}</td>
           <td>-</td><td>-</td><td>-</td>
