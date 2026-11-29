@@ -29,118 +29,118 @@
     background-size: 40px 40px, 40px 40px, 100% 100%;
     color: var(--txt);
     min-height: 100vh;
-    padding: 40px 20px;
+    padding: 20px 10px; /* Reduzido para mobile */
   }
   .wrap { max-width: 1400px; margin: 0 auto; }
 
-  /* HEADER E LOGO */
-  .logo-container { display: flex; justify-content: flex-start; margin-bottom: 16px; padding-left: 10px; }
+  /* HEADER E LOGO (Mantidos grandes) */
+  .logo-container { display: flex; justify-content: flex-start; margin-bottom: 10px; padding-left: 0px; }
   .logo-container img {
-    height: 150px; object-fit: contain; mix-blend-mode: screen;
+    height: 120px; object-fit: contain; mix-blend-mode: screen;
     filter: drop-shadow(3px 4px 5px rgba(0, 0, 0, 0.9)) drop-shadow(-1px -1px 3px rgba(255, 255, 255, 0.3));
   }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;}
   .sys-title {
-    font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan);
-    text-transform: uppercase; display: flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan);
+    text-transform: uppercase; display: flex; align-items: center; gap: 6px;
   }
   .sys-title::before {
-    content: ""; display: inline-block; width: 8px; height: 8px; background: var(--cyan);
+    content: ""; display: inline-block; width: 6px; height: 6px; background: var(--cyan);
     border-radius: 50%; box-shadow: 0 0 10px var(--cyan); animation: pulse 2s infinite;
   }
   .top-bar .clock {
-    font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 8px 16px;
-    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.9rem; color: var(--txt);
+    font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 6px 12px;
+    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: var(--txt);
   }
 
   /* NAVEGAÇÃO */
-  .nav-buttons { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .nav-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .nav-buttons a {
-    display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.8);
-    color: var(--txt); text-decoration: none; padding: 10px 16px; border-radius: 8px;
-    font-weight: 600; font-size: 0.85rem; border: 1px solid rgba(255, 255, 255, 0.1);
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8);
+    color: var(--txt); text-decoration: none; padding: 8px 12px; border-radius: 6px;
+    font-weight: 600; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.2s; font-family: var(--font-mono); text-transform: uppercase;
   }
-  .nav-buttons a:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--cyan); transform: translateY(-2px); }
+  .nav-buttons a:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--cyan); }
 
   /* SEÇÕES / BLOCOS */
   .section-block {
     background: var(--panel); border: 1px solid var(--panel-border);
-    border-radius: 12px; padding: 24px; margin-bottom: 32px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    border-radius: 10px; padding: 12px; margin-bottom: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
   }
   
   .section-header {
     display: flex; justify-content: space-between; align-items: flex-end;
-    margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
-    flex-wrap: wrap; gap: 16px;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap; gap: 12px;
   }
   
-  .title-area { display: flex; flex-direction: column; gap: 4px; }
-  .title-area h2 { font-size: 1.4rem; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+  .title-area { display: flex; flex-direction: column; gap: 2px; }
+  .title-area h2 { font-size: 1.1rem; color: #fff; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
   
-  .controls-area { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .controls-area { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
   
-  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
   .control-group label {
-    font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
+    font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
   }
   .control-group input, .control-group select {
     background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); color: #fff;
-    padding: 8px 12px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.9rem;
-    outline: none; transition: border-color 0.2s; min-width: 150px;
+    padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
+    outline: none; transition: border-color 0.2s; width: 130px;
   }
   .control-group input:focus, .control-group select:focus { border-color: var(--cyan); }
 
   .croqui-box {
-    width: 200px; height: 100px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.2);
-    border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 0.7rem; text-align: center; overflow: hidden; position: relative;
+    width: 140px; height: 70px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.6rem; text-align: center; overflow: hidden; position: relative;
   }
   .croqui-box img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; }
 
-  /* TABELAS */
+  /* TABELAS (Compactadas) */
   .table-responsive { width: 100%; overflow-x: auto; }
   table.data-table {
-    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8rem;
-    text-align: center; min-width: 1000px;
+    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.7rem;
+    text-align: center; min-width: 800px; /* Permite scroll no celular */
   }
   table.data-table th, table.data-table td {
-    border: 1px solid rgba(255,255,255,0.08); padding: 10px 8px;
+    border: 1px solid rgba(255,255,255,0.08); padding: 6px 4px;
   }
   table.data-table thead { background: rgba(0,0,0,0.4); color: var(--cyan); }
-  table.data-table thead th { font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  table.data-table thead th { font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; font-size: 0.65rem;}
   
   table.data-table thead tr:first-child th { border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
-  
   table.data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
   
-  .col-equip { font-weight: bold; color: #fff; text-align: left; padding-left: 12px !important; }
+  .col-equip { font-weight: bold; color: #fff; text-align: left; padding-left: 8px !important; }
   
-  /* Recuo e Justificado nas Observações */
+  /* Observações transparentes, recuadas e justificadas */
   .col-obs { 
-    text-align: left; 
-    padding-left: 12px !important; 
-    text-align: justify;
-    font-size: 0.75rem; 
+    text-align: justify; 
+    padding: 6px 8px !important; 
+    font-size: 0.7rem; 
     color: #cbd5e1; 
-    max-width: 300px; 
-    line-height: 1.4;
+    max-width: 250px; 
+    line-height: 1.3;
+    background: transparent !important; /* Garante fundo branco/limpo */
   }
   
-  /* Cores puxadas da planilha */
-  .bg-c-green { background-color: rgba(16, 185, 129, 0.7) !important; color: #000 !important; font-weight: bold; }
-  .bg-c-yellow { background-color: rgba(245, 158, 11, 0.7) !important; color: #000 !important; font-weight: bold; }
-  .bg-c-red { background-color: rgba(239, 68, 68, 0.7) !important; color: #fff !important; font-weight: bold; }
-  .bg-c-grey { background-color: rgba(100, 116, 139, 0.5) !important; }
+  /* Cores Importadas do Excel */
+  .bg-c-green { background-color: rgba(16, 185, 129, 0.8) !important; color: #000 !important; font-weight: bold; }
+  .bg-c-yellow { background-color: rgba(245, 158, 11, 0.8) !important; color: #000 !important; font-weight: bold; }
+  .bg-c-red { background-color: rgba(239, 68, 68, 0.8) !important; color: #fff !important; font-weight: bold; }
+  .bg-c-grey { background-color: rgba(100, 116, 139, 0.6) !important; }
 
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); } }
   
   @media(max-width: 768px) {
-    .top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .logo-container { justify-content: center; padding-left: 0; }
+    .top-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .logo-container img { height: 80px; } /* Logo um pouco menor no mobile, mas ainda destacada */
     .section-header { flex-direction: column; align-items: stretch; }
-    .controls-area { flex-direction: column; align-items: stretch; }
-    .croqui-box { width: 100%; height: 150px; }
+    .controls-area { flex-direction: column; align-items: flex-start; gap: 8px;}
+    .croqui-box { width: 100%; height: 100px; }
+    .control-group input, .control-group select { width: 100%; }
   }
 </style>
 </head>
@@ -163,7 +163,7 @@
 
   <!-- CONTAINER DE SEÇÕES DINÂMICAS -->
   <div id="app-container">
-    <div style="text-align: center; color: var(--cyan); font-family: var(--font-mono); padding: 40px;">
+    <div style="text-align: center; color: var(--cyan); font-family: var(--font-mono); padding: 20px; font-size: 0.8rem;">
       [SYNC] Carregando dados da planilha Coleta Semanal.xlsx...
     </div>
   </div>
@@ -183,7 +183,7 @@
   // Variáveis Globais
   let rawDataBMS1 = [];
   let rawDataBMS2 = [];
-  let rawDataRanhurado = []; // Nova variável para o Ranhurado
+  let rawDataRanhurado = [];
   
   // Configuração das Seções
   const sections = [
@@ -194,7 +194,6 @@
     { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png' }
   ];
 
-  // Função auxiliar para formatar data em YYYY-MM-DD
   function formatDateISO(dateStr) {
     if(!dateStr) return '';
     const d = new Date(dateStr);
@@ -206,43 +205,43 @@
   function getBgClass(colorObj) {
     if (!colorObj || !colorObj.rgb) return '';
     const rgb = colorObj.rgb.toUpperCase();
-    // Cores comuns do Excel
+    
+    // Cores padrão do Excel (ARGB)
     if (rgb.includes('00B050') || rgb.includes('92D050')) return 'bg-c-green'; // Verde
-    if (rgb.includes('FFFF00') || rgb.includes('FFFF99')) return 'bg-c-yellow'; // Amarelo
-    if (rgb.includes('FF0000') || rgb.includes('FF9999')) return 'bg-c-red'; // Vermelho
+    if (rgb.includes('FFFF00') || rgb.includes('FFFF99') || rgb.includes('FFC000')) return 'bg-c-yellow'; // Amarelo
+    if (rgb.includes('FF0000') || rgb.includes('FF9999') || rgb.includes('C00000')) return 'bg-c-red'; // Vermelho
     if (rgb.includes('D9D9D9') || rgb.includes('BFBFBF')) return 'bg-c-grey'; // Cinza
+    
+    // Fallback para cores customizadas (caso não bata exato)
+    if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
+    if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
+    if (rgb.endsWith('FF0000')) return 'bg-c-red';
+
     return '';
   }
 
-  // Lê a planilha e armazena nos arrays
   async function loadAndRenderData() {
     try {
       const resp = await fetch('./Coleta Semanal.xlsx?t=' + new Date().getTime());
       if(!resp.ok) throw new Error('Arquivo não encontrado');
       
       const buffer = await resp.arrayBuffer();
-      // AQUI ESTÁ A MÁGICA PARA PEGAR AS CORES: cellStyles: true
       const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
 
-      // 1. Processa BMS1
+      // BMS1
       if (wb.SheetNames.includes('MDO BMS1')) {
         const ws = wb.Sheets['MDO BMS1'];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-        
         let headerIdx = rows.findIndex(r => r.includes('DATA') || r.includes('Data Coleta') || r.includes('EQUIPTO.'));
         if (headerIdx !== -1) {
            for (let i = headerIdx + 1; i < rows.length; i++) {
              const row = rows[i];
              if (!row || row.length < 5 || !row[1]) continue;
-
              const equip = String(row[2] || '').trim();
              if (!equip) continue;
 
              rawDataBMS1.push({
-               date: formatDateISO(row[1]),
-               equip: equip,
-               velLinha: row[3] || '-',
-               produto: row[4] || '-',
+               date: formatDateISO(row[1]), equip: equip, velLinha: row[3] || '-', produto: row[4] || '-',
                lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
                lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
                obs: row[12] || 'Níveis Normais.'
@@ -251,24 +250,19 @@
         }
       }
 
-      // 2. Processa BMS2
+      // BMS2
       if (wb.SheetNames.includes('MDO BMS2')) {
         const ws = wb.Sheets['MDO BMS2'];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-        
         let headerIdx = rows.findIndex(r => r.includes('Data Coleta') || r.includes('EQUIPTO.'));
         if (headerIdx !== -1) {
            for (let i = headerIdx + 1; i < rows.length; i++) {
              const row = rows[i];
              if (!row || row.length < 5 || !row[1]) continue;
-
              const equip = String(row[2] || '').trim();
              if (equip && equip.includes('Estiro')) {
                  rawDataBMS2.push({
-                   date: formatDateISO(row[1]),
-                   equip: equip,
-                   velLinha: row[3] || '-',
-                   produto: row[4] || '-',
+                   date: formatDateISO(row[1]), equip: equip, velLinha: row[3] || '-', produto: row[4] || '-',
                    lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
                    lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
                    obs: row[12] || ''
@@ -278,31 +272,24 @@
         }
       }
 
-      // 3. Processa RANHURADO (Baseado no print enviado)
-      // Estrutura da planilha na imagem: C=Data, D=Vel, F/G/H=LO, J/K/L=LM, O=Observação
+      // RANHURADO
       if (wb.SheetNames.includes('RANHURADO')) {
         const ws = wb.Sheets['RANHURADO'];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
-        
-        // O cabeçalho do Ranhurado está na linha 10 (índice 9) na sua imagem
         let headerIdx = rows.findIndex(r => r.includes('Data Coleta') || r.includes('Velocidade'));
-        // Se não achar, assume índice 9 por segurança
         if (headerIdx === -1) headerIdx = 9; 
 
         for (let i = headerIdx + 1; i < rows.length; i++) {
            const row = rows[i];
-           // Data na coluna C (índice 2), precisa verificar se não está vazia
            if (!row || !row[2]) continue;
 
-           // Acessa a célula exata para pegar a cor (usando o endereço da célula)
-           const cellAddressF = XLSX.utils.encode_cell({r: i, c: 5}); // Coluna F
-           const cellAddressG = XLSX.utils.encode_cell({r: i, c: 6}); // Coluna G
-           const cellAddressH = XLSX.utils.encode_cell({r: i, c: 7}); // Coluna H
-           const cellAddressJ = XLSX.utils.encode_cell({r: i, c: 9}); // Coluna J
-           const cellAddressK = XLSX.utils.encode_cell({r: i, c: 10});// Coluna K
-           const cellAddressL = XLSX.utils.encode_cell({r: i, c: 11});// Coluna L
+           const cellAddressF = XLSX.utils.encode_cell({r: i, c: 5});
+           const cellAddressG = XLSX.utils.encode_cell({r: i, c: 6});
+           const cellAddressH = XLSX.utils.encode_cell({r: i, c: 7});
+           const cellAddressJ = XLSX.utils.encode_cell({r: i, c: 9});
+           const cellAddressK = XLSX.utils.encode_cell({r: i, c: 10});
+           const cellAddressL = XLSX.utils.encode_cell({r: i, c: 11});
 
-           // Extrai a cor do fundo da célula específica
            const bgLM_Vel = ws[cellAddressJ] && ws[cellAddressJ].s ? getBgClass(ws[cellAddressJ].s.bg) : '';
            const bgLM_Acc = ws[cellAddressK] && ws[cellAddressK].s ? getBgClass(ws[cellAddressK].s.bg) : '';
            const bgLM_Env = ws[cellAddressL] && ws[cellAddressL].s ? getBgClass(ws[cellAddressL].s.bg) : '';
@@ -312,24 +299,10 @@
            const bgLO_Env = ws[cellAddressH] && ws[cellAddressH].s ? getBgClass(ws[cellAddressH].s.bg) : '';
 
            rawDataRanhurado.push({
-             date: formatDateISO(row[2]), // Coluna C
-             equip: 'Slitter 1',
-             velLinha: row[3] || '-',     // Coluna D
-             produto: '-',                // Não tem na imagem
-             
-             // Colunas LO (F, G, H)
-             lo_vel: row[5] || '-',
-             lo_acc: row[6] || '-',
-             lo_env: row[7] || '-',
-             
-             // Colunas LM (J, K, L)
-             lm_vel: row[9] || '-',
-             lm_acc: row[10] || '-',
-             lm_env: row[11] || '-',
-             
-             obs: row[14] || '',          // Coluna O
-             
-             // Cores puxadas
+             date: formatDateISO(row[2]), equip: 'Slitter 1', velLinha: row[3] || '-', produto: '-',
+             lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
+             lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
+             obs: row[14] || '', 
              bgLM_Vel, bgLM_Acc, bgLM_Env,
              bgLO_Vel, bgLO_Acc, bgLO_Env
            });
@@ -339,11 +312,10 @@
       renderAllSections();
     } catch (e) {
       console.error(e);
-      document.getElementById('app-container').innerHTML = `<div style="color: var(--red); text-align:center; padding: 40px; font-family: var(--font-mono);">[ERR] Falha ao carregar a planilha: ${e.message}</div>`;
+      document.getElementById('app-container').innerHTML = `<div style="color: var(--red); text-align:center; padding: 20px; font-family: var(--font-mono); font-size:0.8rem;">[ERR] Falha ao carregar a planilha: ${e.message}</div>`;
     }
   }
 
-  // Renderiza todas as seções na tela
   function renderAllSections() {
     const container = document.getElementById('app-container');
     container.innerHTML = ''; 
@@ -352,7 +324,7 @@
       let dataSource = [];
       if (sec.id === 'bms1') dataSource = rawDataBMS1;
       else if (sec.id === 'bms2' || sec.id === 'motor') dataSource = rawDataBMS2;
-      else if (sec.id === 'slitter') dataSource = rawDataRanhurado; // Dados do Ranhurado
+      else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
       const uniqueDates = [...new Set(dataSource.map(d => d.date))].sort((a,b) => b.localeCompare(a));
       const latestDate = uniqueDates[0] || formatDateISO(new Date());
@@ -412,7 +384,6 @@
     sections.forEach(sec => updateTable(sec.id));
   }
 
-  // Função para atualizar os dados da tabela quando muda a data
   function updateTable(secId) {
     const secConfig = sections.find(s => s.id === secId);
     let dataSource = [];
@@ -428,10 +399,8 @@
     let currentVelocity = '-';
 
     secConfig.equipmentList.forEach(equipName => {
-      // Procura os dados correspondentes a data e equipamento
       const rowData = dataSource.find(d => 
-        d.date === selectedDate && 
-        d.equip.toUpperCase().includes(equipName.toUpperCase())
+        d.date === selectedDate && d.equip.toUpperCase().includes(equipName.toUpperCase())
       );
 
       const tr = document.createElement('tr');
@@ -439,11 +408,10 @@
       if (rowData) {
         currentVelocity = rowData.velLinha; 
         
-        // Monta as classes de cor se existirem (para o Ranhurado)
+        // Classes de cor para células de medição
         const clsLM_Vel = rowData.bgLM_Vel || 'val-ok';
         const clsLM_Acc = rowData.bgLM_Acc || 'val-ok';
         const clsLM_Env = rowData.bgLM_Env || 'val-ok';
-        
         const clsLO_Vel = rowData.bgLO_Vel || 'val-ok';
         const clsLO_Acc = rowData.bgLO_Acc || 'val-ok';
         const clsLO_Env = rowData.bgLO_Env || 'val-ok';
@@ -474,7 +442,6 @@
     rpmInput.value = currentVelocity !== '-' ? currentVelocity : 'S/D';
   }
 
-  // Inicia a leitura
   loadAndRenderData();
 
 </script>
