@@ -231,12 +231,19 @@
     return strVal;
   }
 
+  // --- NOVA FUNÇÃO DE DATA ABREVIADA ---
   function displayDateBR(isoDateStr) {
       if (!isoDateStr) return '';
       const parts = isoDateStr.split('-');
       if (parts.length === 3) {
-          const year = parts[0].substring(2);
-          return `${parts[2]}/${parts[1]}/${year}`;
+          const year = parts[0];
+          const monthNum = parseInt(parts[1], 10);
+          const day = parts[2];
+          
+          const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+          const monthAbbr = monthNames[monthNum - 1] || parts[1];
+          
+          return `${day}/${monthAbbr}/${year}`;
       }
       return isoDateStr;
   }
@@ -248,14 +255,12 @@
     let rgb = (color.rgb || '').toUpperCase();
     if (rgb.length === 8) rgb = rgb.substring(2); 
     
-    // Mapeamento exato dos tons da planilha
     if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'bg-c-green';
     if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'bg-c-yellow';
     if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'bg-c-red';
     if (rgb === 'FFC000' || rgb === 'F79646') return 'bg-c-orange';
     if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'bg-c-grey';
     
-    // Fallback para cores com final do código
     if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'bg-c-green';
     if (rgb.endsWith('FFFF00')) return 'bg-c-yellow';
     if (rgb.endsWith('FF0000')) return 'bg-c-red';
@@ -277,14 +282,10 @@
         
         const sheetNameUpper = sheetName.toUpperCase();
         
-        // Definição do índice do cabeçalho (linha 7 = índice 6)
-        // Mas a aba COEX tem uma linha extra (MOTOR) no meio, então o cabeçalho real dela fica na linha 8 (índice 7)
-        let headerIdx = 6;
-        if (sheetNameUpper.includes('COEX')) {
-             headerIdx = 7; 
-        }
+        // Ajuste do início dos dados
+        let startIndex = 7; 
 
-        for (let i = headerIdx + 1; i < rows.length; i++) {
+        for (let i = startIndex; i < rows.length; i++) {
            const row = rows[i];
            if (!row || !row[1] || row[1] === '') continue; 
 
@@ -350,8 +351,6 @@
            }
            // --- ABA RANHURADO ---
            else if (sheetNameUpper.includes('RANHURADO')) {
-               // Correção: Na aba Ranhurado, a Data está na coluna C (índice 2), Equip é fixo.
-               // LO (5,6,7), LM (9,10,11), Obs (14)
                if (row[2]) {
                    rawDataRanhurado.push({
                        date: formatDateISO(row[2]), equip: 'Slitter 1', 
@@ -372,14 +371,12 @@
            else if (sheetNameUpper.includes('COEX')) {
                const equip = String(row[2] || '').trim();
                if (equip.includes('Coex')) {
-                   // Correção: Data na coluna B (1), Equip na C (2), Vel Linha na D (3)
-                   // Layout 1H (G,H,I = 7,8,9), 2H (K,L,M = 11,12,13), 2A (O=15), Obs (P=16)
                    rawDataMotor.push({
                        date: formatDateISO(row[1]), equip: equip,
                        velLinha: row[3] || '-', produto: row[4] || '-',
                        lm_vel: row[7] || '-', lm_acc: row[8] || '-', lm_env: row[9] || '-',
                        lo_vel: row[11] || '-', lo_acc: row[12] || '-', lo_env: row[13] || '-', 
-                       extra_vel: row[15] || '-', // 2A
+                       extra_vel: row[15] || '-',
                        obs: row[16] || '',
                        bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
                        bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 8})]),
@@ -429,7 +426,6 @@
             </div>
       ` : '';
 
-      // CABEÇALHO DA TABELA BASEADO NO LAYOUT
       let tableHeaderHtml = '';
       if (sec.layout === 'motor') {
           tableHeaderHtml = `
@@ -547,8 +543,6 @@
             const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
             const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
             
-            // Inverte a ordem visual para ficar igual à planilha do Ranhurado (LO na esquerda, LM na direita)
-            // Mas mantém o padrão para as outras abas
             if (secId === 'slitter') {
                 tr.innerHTML = `
                   <td class="col-equip">${equipName}</td>
