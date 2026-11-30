@@ -177,16 +177,11 @@
   }
   setInterval(updateClock, 1000); updateClock();
 
-  let rawDataBMS1 = [];
-  let rawDataBMS2 = [];
-  let rawDataBMS3 = [];
   let rawDataRanhurado = [];
   let rawDataMotor = [];
   
+  // Configuração das seções (Apenas Ranhurado e COEX3 BMS2)
   const sections = [
-    { id: 'bms1', title: 'BMS1 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms1.png', hasProduct: true, layout: 'standard' },
-    { id: 'bms2', title: 'BMS2 - Rolos MDO', equipmentList: ['Estiro 1', 'Estiro 2', 'Estiro 3', 'Estiro 4', 'Estiro 5', 'Estiro 6'], imgSrc: 'croqui_mdobms2.png', hasProduct: true, layout: 'standard' },
-    { id: 'bms3', title: 'BMS3 - Rolos MDO', equipmentList: ['Acion. 5', 'Acion. 6', 'Acion. 7', 'Acion. 8', 'Acion. 9', 'Acion. 10'], imgSrc: 'croqui_mdobms3.png', hasProduct: true, layout: 'standard' },
     { id: 'motor', title: 'Motor Coextrusora N.3 (BMS2)', equipmentList: ['Coextrusora 3'], imgSrc: 'motor_coex3.png', hasProduct: true, layout: 'motor' },
     { id: 'slitter', title: 'Rolo Ranhurado (Slitter 1)', equipmentList: ['Slitter 1'], imgSrc: 'ranhurado.png', hasProduct: false, layout: 'standard' }
   ];
@@ -282,75 +277,15 @@
         
         const sheetNameUpper = sheetName.toUpperCase();
         
-        // Ajuste do início dos dados
+        // Os dados começam na linha 8 (índice 7) para ambas as abas
         let startIndex = 7; 
 
         for (let i = startIndex; i < rows.length; i++) {
            const row = rows[i];
            if (!row || !row[1] || row[1] === '') continue; 
 
-           // --- ABA MDO BMS1 ---
-           if (sheetNameUpper.includes('MDO BMS1')) {
-               let equipName = '';
-               for (let c=1; c<5; c++) {
-                   if (row[c] && String(row[c]).toUpperCase().includes('ESTIRO')) { equipName = String(row[c]).trim(); break; }
-               }
-               if (equipName) {
-                   rawDataBMS1.push({
-                       date: formatDateISO(row[1]), equip: equipName, 
-                       velLinha: row[3] || '-', produto: row[4] || '-',
-                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
-                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
-                       obs: row[12] || '',
-                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
-                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
-                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
-                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
-                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
-                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
-                   });
-               }
-           } 
-           // --- ABA MDO BMS2 ---
-           else if (sheetNameUpper.includes('MDO BMS2')) {
-               const equip = String(row[2] || '').trim();
-               if (equip.includes('Estiro')) {
-                   rawDataBMS2.push({
-                       date: formatDateISO(row[1]), equip: equip, 
-                       velLinha: row[3] || '-', produto: row[4] || '-',
-                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
-                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
-                       obs: row[12] || '',
-                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
-                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
-                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
-                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
-                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
-                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
-                   });
-               }
-           }
-           // --- ABA MDO BMS3 ---
-           else if (sheetNameUpper.includes('MDO BMS3')) {
-               const equip = String(row[2] || '').trim();
-               if (equip.includes('Acion')) {
-                   rawDataBMS3.push({
-                       date: formatDateISO(row[1]), equip: equip, 
-                       velLinha: row[3] || '-', produto: row[4] || '-',
-                       lm_vel: row[5] || '-', lm_acc: row[6] || '-', lm_env: row[7] || '-',
-                       lo_vel: row[9] || '-', lo_acc: row[10] || '-', lo_env: row[11] || '-',
-                       obs: row[12] || '',
-                       bgLM_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 5})]),
-                       bgLM_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 6})]),
-                       bgLM_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 7})]),
-                       bgLO_Vel: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 9})]),
-                       bgLO_Acc: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 10})]),
-                       bgLO_Env: getBgClass(ws[XLSX.utils.encode_cell({r: i, c: 11})])
-                   });
-               }
-           }
            // --- ABA RANHURADO ---
-           else if (sheetNameUpper.includes('RANHURADO')) {
+           if (sheetNameUpper.includes('RANHURADO')) {
                if (row[2]) {
                    rawDataRanhurado.push({
                        date: formatDateISO(row[2]), equip: 'Slitter 1', 
@@ -404,10 +339,7 @@
 
     sections.forEach(sec => {
       let dataSource = [];
-      if (sec.id === 'bms1') dataSource = rawDataBMS1;
-      else if (sec.id === 'bms2') dataSource = rawDataBMS2;
-      else if (sec.id === 'bms3') dataSource = rawDataBMS3;
-      else if (sec.id === 'motor') dataSource = rawDataMotor;
+      if (sec.id === 'motor') dataSource = rawDataMotor;
       else if (sec.id === 'slitter') dataSource = rawDataRanhurado;
 
       const uniqueDates = [...new Set(dataSource.map(d => d.date))]
@@ -446,8 +378,8 @@
           tableHeaderHtml = `
             <tr>
                 <th rowspan="2">Equipamento</th>
-                <th colspan="3">Lado Motor (LM)</th>
                 <th colspan="3">Lado Operador (LO)</th>
+                <th colspan="3">Lado Motor (LM)</th>
                 <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
             </tr>
             <tr>
@@ -498,10 +430,7 @@
   function updateTable(secId) {
     const secConfig = sections.find(s => s.id === secId);
     let dataSource = [];
-    if (secId === 'bms1') dataSource = rawDataBMS1;
-    else if (secId === 'bms2') dataSource = rawDataBMS2;
-    else if (secId === 'bms3') dataSource = rawDataBMS3;
-    else if (secId === 'motor') dataSource = rawDataMotor;
+    if (secId === 'motor') dataSource = rawDataMotor;
     else if (secId === 'slitter') dataSource = rawDataRanhurado;
 
     const dateSelect = document.getElementById(`date-select-${secId}`);
@@ -543,29 +472,17 @@
             const cLM_V = rowData.bgLM_Vel || '', cLM_A = rowData.bgLM_Acc || '', cLM_E = rowData.bgLM_Env || '';
             const cLO_V = rowData.bgLO_Vel || '', cLO_A = rowData.bgLO_Acc || '', cLO_E = rowData.bgLO_Env || '';
             
-            if (secId === 'slitter') {
-                tr.innerHTML = `
-                  <td class="col-equip">${equipName}</td>
-                  <td class="${cLO_V}">${rowData.lo_vel}</td>
-                  <td class="${cLO_A}">${rowData.lo_acc}</td>
-                  <td class="${cLO_E}">${rowData.lo_env}</td>
-                  <td class="${cLM_V}">${rowData.lm_vel}</td>
-                  <td class="${cLM_A}">${rowData.lm_acc}</td>
-                  <td class="${cLM_E}">${rowData.lm_env}</td>
-                  <td class="col-obs">${rowData.obs}</td>
-                `;
-            } else {
-                tr.innerHTML = `
-                  <td class="col-equip">${equipName}</td>
-                  <td class="${cLM_V}">${rowData.lm_vel}</td>
-                  <td class="${cLM_A}">${rowData.lm_acc}</td>
-                  <td class="${cLM_E}">${rowData.lm_env}</td>
-                  <td class="${cLO_V}">${rowData.lo_vel}</td>
-                  <td class="${cLO_A}">${rowData.lo_acc}</td>
-                  <td class="${cLO_E}">${rowData.lo_env}</td>
-                  <td class="col-obs">${rowData.obs}</td>
-                `;
-            }
+            // Layout do Ranhurado: LO na esquerda, LM na direita (conforme a imagem)
+            tr.innerHTML = `
+              <td class="col-equip">${equipName}</td>
+              <td class="${cLO_V}">${rowData.lo_vel}</td>
+              <td class="${cLO_A}">${rowData.lo_acc}</td>
+              <td class="${cLO_E}">${rowData.lo_env}</td>
+              <td class="${cLM_V}">${rowData.lm_vel}</td>
+              <td class="${cLM_A}">${rowData.lm_acc}</td>
+              <td class="${cLM_E}">${rowData.lm_env}</td>
+              <td class="col-obs">${rowData.obs}</td>
+            `;
         }
       } else {
         tr.innerHTML = `
