@@ -136,6 +136,11 @@
     object-fit: contain;
     /* Efeito de brilho para destacar a logo no fundo escuro */
     filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1));
+    
+    /* --- SOLUÇÃO DO FUNDO BRANCO --- */
+    /* O mix-blend-mode: screen remove o fundo branco da imagem,
+       fazendo com que ele se misture com o fundo escuro do painel. */
+    mix-blend-mode: screen;
   }
 
   .titulo-container {
@@ -283,7 +288,7 @@
   <!-- ======================================================= -->
   <div class="header-painel-preditivo">
       
-      <!-- Logo Esquerda (Polo Films) - Substitua o src pelo caminho correto -->
+      <!-- Logo Esquerda (Polo Films) -->
       <div class="logo-container esquerda">
           <img src="polo.png" alt="Polo Films" class="logo-img" onerror="this.style.display='none'">
       </div>
@@ -293,7 +298,7 @@
           <h1 class="titulo-painel">Painel de Análise Preditiva</h1>
       </div>
 
-      <!-- Logo Direita (Innova) - Substitua o src pelo caminho correto -->
+      <!-- Logo Direita (Innova) -->
       <div class="logo-container direita">
           <img src="innova.png" alt="Innova" class="logo-img" onerror="this.style.display='none'">
       </div>
