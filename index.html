@@ -120,27 +120,29 @@
   }
 
   .logo-container {
-    width: 140px; /* Ajuste o tamanho da logo aqui */
+    width: 140px; /* Tamanho do container que segura a imagem */
     display: flex;
     align-items: center;
+    justify-content: center;
   }
 
-  /* Alinha a logo da direita para o final */
   .logo-container.direita {
     justify-content: flex-end;
   }
 
+  /* --- ESTILO DA LOGO (Agora que a imagem tem fundo transparente) --- */
   .logo-img {
     max-width: 100%;
     height: auto;
     object-fit: contain;
     /* Efeito de brilho para destacar a logo no fundo escuro */
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1));
-    
-    /* --- SOLUÇÃO DO FUNDO BRANCO --- */
-    /* O mix-blend-mode: screen remove o fundo branco da imagem,
-       fazendo com que ele se misture com o fundo escuro do painel. */
-    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+    transition: transform 0.3s ease, filter 0.3s ease;
+  }
+
+  .logo-img:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3));
   }
 
   .titulo-container {
@@ -288,7 +290,7 @@
   <!-- ======================================================= -->
   <div class="header-painel-preditivo">
       
-      <!-- Logo Esquerda (Polo Films) -->
+      <!-- Logo Esquerda (Polo Films) - Certifique-se de que o arquivo tem fundo transparente -->
       <div class="logo-container esquerda">
           <img src="polo.png" alt="Polo Films" class="logo-img" onerror="this.style.display='none'">
       </div>
