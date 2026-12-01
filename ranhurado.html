@@ -8,12 +8,17 @@
 <style>
   :root {
     --bg: #070a13;
-    --panel: #ffffff;
-    --panel-border: #cbd5e1;
-    --txt: #1e293b;
-    --muted: #64748b;
+    --panel: #0f172a; /* Painel escuro */
+    --panel-border: #1e293b;
+    --txt: #e2e8f0;
+    --muted: #94a3b8;
     --cyan: #06b6d4;
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
+    
+    /* Cores de Status */
+    --c-green: #00B050;
+    --c-yellow: #FFFF00;
+    --c-red: #FF0000;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -23,7 +28,7 @@
       linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
       linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
     background-size: 40px 40px, 40px 40px;
-    color: #e2e8f0;
+    color: var(--txt);
     min-height: 100vh;
     padding: 20px 10px;
   }
@@ -46,14 +51,14 @@
   }
   .top-bar .clock {
     font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 6px 12px;
-    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: #e2e8f0;
+    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: var(--txt);
   }
 
   /* NAVEGAÇÃO */
   .nav-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .nav-buttons a {
     display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8);
-    color: #e2e8f0; text-decoration: none; padding: 8px 12px; border-radius: 6px;
+    color: var(--txt); text-decoration: none; padding: 8px 12px; border-radius: 6px;
     font-weight: 600; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.2s; font-family: var(--font-mono); text-transform: uppercase;
   }
@@ -64,19 +69,18 @@
     background: var(--panel); 
     border: 1px solid var(--panel-border);
     border-radius: 10px; padding: 16px; margin-bottom: 20px; 
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    color: var(--txt);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
   }
   
   .section-header {
     display: flex; justify-content: space-between; align-items: flex-end;
-    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-border);
     flex-wrap: wrap; gap: 12px;
   }
   
   .title-area { display: flex; flex-direction: column; gap: 2px; }
-  .title-area h2 { font-size: 1.1rem; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
-  .title-area .subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+  .title-area h2 { font-size: 1.1rem; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+  .title-area .subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); text-transform: uppercase; }
   
   .controls-area { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
   
@@ -85,14 +89,14 @@
     font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
   }
   .control-group input, .control-group select {
-    background: #f8fafc; border: 1px solid #cbd5e1; color: #1e293b;
+    background: #1e293b; border: 1px solid #334155; color: #f8fafc;
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
     outline: none; font-weight: 600;
   }
   .control-group select:focus, .control-group input:focus { border-color: var(--cyan); }
   
   .croqui-box {
-    width: 140px; height: 70px; background: #f1f5f9; border: 1px dashed #cbd5e1;
+    width: 140px; height: 70px; background: #1e293b; border: 1px dashed #475569;
     border-radius: 6px; display: flex; align-items: center; justify-content: center;
     color: var(--muted); font-size: 0.6rem; text-align: center; overflow: hidden; position: relative;
   }
@@ -101,44 +105,35 @@
   /* TABELAS */
   .table-responsive { width: 100%; overflow-x: auto; }
   table.data-table {
-    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.7rem;
+    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem;
     text-align: center; table-layout: fixed;
   }
   
   table.data-table th, table.data-table td {
-    border: 1px solid #94a3b8;
-    padding: 6px 4px;
+    border: 1px solid #334155;
+    padding: 8px 4px;
     vertical-align: middle;
   }
   
-  table.data-table thead { background: #f1f5f9; color: #1e293b; }
+  table.data-table thead { background: #1e293b; color: #cbd5e1; }
   table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
   
-  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 15%; color: #0f172a;}
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 15%; color: #f8fafc;}
   
   .col-obs { 
     text-align: justify; 
-    padding: 6px 8px !important; 
-    font-size: 0.65rem; 
-    color: #1e293b; 
-    background: #ffffff !important; 
+    padding: 8px !important; 
+    font-size: 0.7rem; 
+    color: #cbd5e1; 
+    background: #0f172a !important; 
     width: 35%;
     line-height: 1.3;
   }
   
-  /* CORES EXATAS DA PLANILHA */
-  .bg-c-green { background-color: #00B050 !important; color: #000 !important; font-weight: bold; }
-  .bg-c-yellow { background-color: #FFFF00 !important; color: #000 !important; font-weight: bold; }
-  .bg-c-red { background-color: #FF0000 !important; color: #fff !important; font-weight: bold; }
-  .bg-c-orange { background-color: #FFC000 !important; color: #000 !important; font-weight: bold; }
-  .bg-c-grey { background-color: #D9D9D9 !important; color: #000 !important; }
-
-  /* BORDAS COLORIDAS */
-  .bd-c-red { border-color: #FF0000 !important; border-width: 2px !important; }
-  .bd-c-green { border-color: #00B050 !important; border-width: 2px !important; }
-  .bd-c-yellow { border-color: #FFFF00 !important; border-width: 2px !important; }
-  .bd-c-orange { border-color: #FFC000 !important; border-width: 2px !important; }
-  .bd-c-grey { border-color: #D9D9D9 !important; border-width: 2px !important; }
+  /* CLASSES DE COR DO TEXTO (Números em negrito coloridos) */
+  .txt-green { color: var(--c-green) !important; font-weight: 900; text-shadow: 0 0 5px rgba(0, 176, 80, 0.3); }
+  .txt-yellow { color: var(--c-yellow) !important; font-weight: 900; text-shadow: 0 0 5px rgba(255, 255, 0, 0.3); }
+  .txt-red { color: var(--c-red) !important; font-weight: 900; text-shadow: 0 0 5px rgba(255, 0, 0, 0.4); }
 
   .loading, .error {
     text-align: center; font-family: var(--font-mono); padding: 20px; font-size: 0.8rem;
@@ -247,32 +242,28 @@
       return isoDateStr;
   }
 
-  function getColorClass(cell) {
-    if (!cell || !cell.s) return null;
-    let color = cell.s.fgColor || cell.s.bgColor;
-    if (!color) return null;
-    let rgb = (color.rgb || '').toUpperCase();
-    if (rgb.length === 8) rgb = rgb.substring(2); 
+  // --- LÓGICA DE CORES BASEADA NO VALOR ---
+  function getColorClass(value, tipo) {
+    if (value === '-' || value === '' || value == null) return '';
+    const num = parseFloat(String(value).replace(',', '.'));
+    if (isNaN(num)) return '';
 
-    if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'green';
-    if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'yellow';
-    if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'red';
-    if (rgb === 'FFC000' || rgb === 'F79646') return 'orange';
-    if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'grey';
+    let redLimit, yellowLimit;
 
-    if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'green';
-    if (rgb.endsWith('FFFF00')) return 'yellow';
-    if (rgb.endsWith('FF0000')) return 'red';
-    return null;
-  }
+    if (tipo === 'vel') {
+        redLimit = 4.5;     
+        yellowLimit = 2.8;  
+    } else if (tipo === 'acc') {
+        redLimit = 1.0;     
+        yellowLimit = 0.4;  
+    } else if (tipo === 'env') {
+        redLimit = 0.3;     
+        yellowLimit = 0.1;  
+    }
 
-  function getBgClass(cell) {
-    const c = getColorClass(cell);
-    return c ? `bg-c-${c}` : '';
-  }
-  function getBorderClass(cell) {
-    const c = getColorClass(cell);
-    return c ? `bd-c-${c}` : '';
+    if (num >= redLimit) return 'txt-red';
+    if (num >= yellowLimit) return 'txt-yellow';
+    return 'txt-green'; 
   }
 
   async function loadAndRenderData() {
@@ -281,51 +272,29 @@
       if(!resp.ok) throw new Error('Arquivo "Coleta Semanal.xlsx" não encontrado.');
 
       const buffer = await resp.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
+      const wb = XLSX.read(buffer, { type: 'array', cellDates: true });
 
-      // Localiza a aba RANHURADO
       const sheetName = wb.SheetNames.find(n => n.toUpperCase().includes('RANHURADO'));
       if (!sheetName) throw new Error('Aba "RANHURADO" não encontrada na planilha.');
 
       const ws = wb.Sheets[sheetName];
-      // Converte para array de arrays para facilitar a leitura
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
 
-      // De acordo com o print, os dados começam na linha 15 (índice 14)
-      // Vamos varrer da linha 14 até o final
-      const startIndex = 14;
+      const startIndex = 14; 
 
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Coluna B (índice 1) = Data, se estiver vazia, pula a linha
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
-
-        // Coluna F (índice 5) e J (índice 9) são as colunas de Velocidade.
-        // Se a velocidade estiver vazia, provavelmente é uma linha em branco ou inválida.
         if (!row[5] && !row[9]) continue;
 
-        // Mapeamento de células para pegar a cor exata
-        const cellLO_V = ws[XLSX.utils.encode_cell({r: i, c: 5})]; // F
-        const cellLO_A = ws[XLSX.utils.encode_cell({r: i, c: 6})]; // G
-        const cellLO_E = ws[XLSX.utils.encode_cell({r: i, c: 7})]; // H
-        const cellLM_V = ws[XLSX.utils.encode_cell({r: i, c: 9})]; // J
-        const cellLM_A = ws[XLSX.utils.encode_cell({r: i, c: 10})]; // K
-        const cellLM_E = ws[XLSX.utils.encode_cell({r: i, c: 11})]; // L
-
         rawDataRanhurado.push({
-          date: formatDateISO(row[1]),          // Coluna B
-          equip: String(row[2] || '').trim(),   // Coluna C
-          velLinha: row[3] || '-',              // Coluna D
-          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-', // F, G, H
-          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-', // J, K, L
-          obs: row[12] || '',                   // Coluna M (Observação)
-          bgLO_Vel: getBgClass(cellLO_V), bdLO_Vel: getBorderClass(cellLO_V),
-          bgLO_Acc: getBgClass(cellLO_A), bdLO_Acc: getBorderClass(cellLO_A),
-          bgLO_Env: getBgClass(cellLO_E), bdLO_Env: getBorderClass(cellLO_E),
-          bgLM_Vel: getBgClass(cellLM_V), bdLM_Vel: getBorderClass(cellLM_V),
-          bgLM_Acc: getBgClass(cellLM_A), bdLM_Acc: getBorderClass(cellLM_A),
-          bgLM_Env: getBgClass(cellLM_E), bdLM_Env: getBorderClass(cellLM_E)
+          date: formatDateISO(row[1]),
+          equip: String(row[2] || '').trim() || 'Ranhurado',
+          velLinha: row[3] || '-',
+          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
+          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
+          obs: row[12] || ''
         });
       }
 
@@ -340,16 +309,18 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
-    // Pega datas únicas, ordena da mais recente para a mais antiga
-    const uniqueDates = [...new Set(rawDataRanhurado.map(d => d.date))]
-                          .filter(d => d !== '')
-                          .sort((a,b) => b.localeCompare(a));
+    // 1. Cria a lista de datas únicas
+    let uniqueDates = [...new Set(rawDataRanhurado.map(d => d.date))].filter(d => d !== '');
+    
+    // 2. Ordena em ordem decrescente (mais recente primeiro)
+    uniqueDates.sort((a, b) => b.localeCompare(a)); 
 
-    const latestDate = uniqueDates[0] || formatDateISO(new Date());
+    const latestDate = uniqueDates.length > 0 ? uniqueDates[0] : formatDateISO(new Date());
 
     const secEl = document.createElement('div');
     secEl.className = 'section-block';
 
+    // 3. Renderiza o select marcando explicitamente o índice 0 como 'selected'
     secEl.innerHTML = `
       <div class="section-header">
         <div class="title-area">
@@ -360,16 +331,15 @@
           <div class="control-group">
             <label>Data</label>
             <select id="date-select" onchange="updateTable()">
-              ${uniqueDates.length 
-                ? uniqueDates.map(d => `<option value="${d}">${displayDateBR(d)}</option>`).join('') 
-                : `<option value="${latestDate}">${displayDateBR(latestDate)}</option>`}
+              ${uniqueDates.map((d, index) => 
+                `<option value="${d}" ${index === 0 ? 'selected' : ''}>${displayDateBR(d)}</option>`
+              ).join('')}
             </select>
           </div>
           <div class="control-group">
             <label>Vel. (Mts/min)</label>
             <input type="text" id="rpm-input" value="-" readonly>
           </div>
-          <!-- Campo Produto Excluído -->
           <div class="croqui-box">
             <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
           </div>
@@ -396,6 +366,7 @@
     `;
     container.appendChild(secEl);
 
+    // Chama a função para preencher a tabela com a data mais recente já selecionada
     updateTable();
   }
 
@@ -410,7 +381,6 @@
     tbody.innerHTML = '';
     let currentVelocity = '-';
 
-    // Filtra todas as linhas daquela data (pode haver mais de um equipamento, mas no seu caso é só o Slitter 1)
     const rowsData = rawDataRanhurado.filter(d => d.date === selectedDate);
 
     if (rowsData.length > 0) {
@@ -419,13 +389,13 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="col-equip">${rowData.equip || 'Slitter 1'}</td>
-          <td class="${rowData.bgLO_Vel} ${rowData.bdLO_Vel}">${rowData.lo_vel}</td>
-          <td class="${rowData.bgLO_Acc} ${rowData.bdLO_Acc}">${rowData.lo_acc}</td>
-          <td class="${rowData.bgLO_Env} ${rowData.bdLO_Env}">${rowData.lo_env}</td>
-          <td class="${rowData.bgLM_Vel} ${rowData.bdLM_Vel}">${rowData.lm_vel}</td>
-          <td class="${rowData.bgLM_Acc} ${rowData.bdLM_Acc}">${rowData.lm_acc}</td>
-          <td class="${rowData.bgLM_Env} ${rowData.bdLM_Env}">${rowData.lm_env}</td>
+          <td class="col-equip">${rowData.equip}</td>
+          <td class="${getColorClass(rowData.lo_vel, 'vel')}">${rowData.lo_vel}</td>
+          <td class="${getColorClass(rowData.lo_acc, 'acc')}">${rowData.lo_acc}</td>
+          <td class="${getColorClass(rowData.lo_env, 'env')}">${rowData.lo_env}</td>
+          <td class="${getColorClass(rowData.lm_vel, 'vel')}">${rowData.lm_vel}</td>
+          <td class="${getColorClass(rowData.lm_acc, 'acc')}">${rowData.lm_acc}</td>
+          <td class="${getColorClass(rowData.lm_env, 'env')}">${rowData.lm_env}</td>
           <td class="col-obs">${rowData.obs}</td>
         `;
         tbody.appendChild(tr);
@@ -433,10 +403,10 @@
     } else {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="col-equip">Slitter 1</td>
+        <td class="col-equip">Ranhurado</td>
         <td>-</td><td>-</td><td>-</td>
         <td>-</td><td>-</td><td>-</td>
-        <td class="col-obs" style="color: #94a3b8; text-align: center;">Sem coleta para esta data.</td>
+        <td class="col-obs" style="text-align: center;">Sem coleta para esta data.</td>
       `;
       tbody.appendChild(tr);
     }
