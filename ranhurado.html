@@ -90,7 +90,7 @@
   .control-group select {
     background: #1e293b; border: 1px solid #334155; color: #f8fafc;
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
-    outline: none; font-weight: 600;
+    outline: none; font-weight: 600; min-width: 120px;
   }
   .control-group select:focus { border-color: var(--cyan); }
   
@@ -189,56 +189,64 @@
   let rawDataRanhurado = [];
   const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  // --- CONVERSÃO BLINDADA DE DATA (Garante padrão ISO YYYY-MM-DD) ---
+  // --- CONVERSÃO BLINDADA DE DATA (Com tolerância a falhas) ---
   function parseExcelDate(val) {
     if (!val) return null;
-    
-    if (val instanceof Date) {
-        const y = val.getFullYear();
-        const m = String(val.getMonth() + 1).padStart(2, '0');
-        const d = String(val.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-    }
-    
-    if (typeof val === 'number') {
-        const date = new Date(Math.round((val - 25569) * 86400 * 1000));
-        const y = date.getUTCFullYear();
-        const m = String(date.getUTCMonth() + 1).padStart(2, '0');
-        const d = String(date.getUTCDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-    }
-    
-    const strVal = String(val).trim();
-    
-    // Trava de segurança: só tenta processar se parecer uma data (ter / ou - e 4 dígitos)
-    if (!/[\-\/]/.test(strVal) || !/\d{4}/.test(strVal)) {
-        return null; 
-    }
+    try {
+      // 1. Se o Excel entregou como Objeto Date
+      if (val instanceof Date) {
+          if (isNaN(val.getTime())) return null;
+          const y = val.getFullYear();
+          const m = String(val.getMonth() + 1).padStart(2, '0');
+          const d = String(val.getDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+      }
+      
+      // 2. Se o Excel entregou como número serial
+      if (typeof val === 'number') {
+          const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+          if (isNaN(date.getTime())) return null;
+          const y = date.getUTCFullYear();
+          const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(date.getUTCDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+      }
+      
+      const strVal = String(val).trim();
+      
+      // Trava: se não tem traço nem barra, ou não tem 4 dígitos, não é data
+      if (!/[\-\/]/.test(strVal) || !/\d{4}/.test(strVal)) {
+          return null; 
+      }
 
-    if (strVal.includes('/')) {
-        const parts = strVal.split('/');
-        if(parts.length === 3) {
-            let day = parts[0].padStart(2, '0');
-            let month = parts[1].padStart(2, '0');
-            let year = parts[2];
-            if (parseInt(month) > 12 && parseInt(day) <= 12) {
-                [day, month] = [month, day];
-            }
-            if (year.length === 2) year = '20' + year;
-            return `${year}-${month}-${day}`;
-        }
+      // 3. Formato com barra (DD/MM/YYYY ou MM/DD/YYYY)
+      if (strVal.includes('/')) {
+          const parts = strVal.split('/');
+          if(parts.length === 3) {
+              let day = parts[0].padStart(2, '0');
+              let month = parts[1].padStart(2, '0');
+              let year = parts[2];
+              if (parseInt(month) > 12 && parseInt(day) <= 12) {
+                  [day, month] = [month, day];
+              }
+              if (year.length === 2) year = '20' + year;
+              return `${year}-${month}-${day}`;
+          }
+      }
+      
+      // 4. Formato com traço (YYYY-MM-DD)
+      if (strVal.includes('-')) {
+          const parts = strVal.split('T')[0].split('-');
+          if (parts.length === 3) {
+              let year = parts[0];
+              let month = parts[1].padStart(2, '0');
+              let day = parts[2].padStart(2, '0');
+              return `${year}-${month}-${day}`;
+          }
+      }
+    } catch(e) {
+      return null; // Se der erro em alguma linha, ignora ela e continua
     }
-    
-    if (strVal.includes('-')) {
-        const parts = strVal.split('T')[0].split('-');
-        if (parts.length === 3) {
-            let year = parts[0];
-            let month = parts[1].padStart(2, '0');
-            let day = parts[2].padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-    }
-    
     return null;
   }
 
@@ -255,17 +263,9 @@
     if (isNaN(num)) return '';
 
     let redLimit, yellowLimit;
-
-    if (tipo === 'vel') {
-        redLimit = 3.0;     
-        yellowLimit = 1.5;  
-    } else if (tipo === 'acc') {
-        redLimit = 0.5;     
-        yellowLimit = 0.2;  
-    } else if (tipo === 'env') {
-        redLimit = 0.12;    
-        yellowLimit = 0.05; 
-    }
+    if (tipo === 'vel') { redLimit = 3.0; yellowLimit = 1.5; }
+    else if (tipo === 'acc') { redLimit = 0.5; yellowLimit = 0.2; }
+    else if (tipo === 'env') { redLimit = 0.12; yellowLimit = 0.05; }
 
     if (num >= redLimit) return 'txt-red';
     if (num >= yellowLimit) return 'txt-yellow';
@@ -291,9 +291,12 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
+        // Pula apenas se não houver a coluna B (Data) ou estiver vazia
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
+        
+        // Se a função não conseguiu ler como data (ex: texto solto), ignora a linha
         if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
@@ -304,6 +307,10 @@
           lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
           obs: row[12] || ''
         });
+      }
+
+      if (rawDataRanhurado.length === 0) {
+        throw new Error('Nenhuma data válida foi encontrada na planilha.');
       }
 
       renderSection();
@@ -319,6 +326,11 @@
 
     let uniqueMonths = [...new Set(rawDataRanhurado.map(d => d.dateISO.substring(0, 7)))];
     uniqueMonths.sort((a, b) => b.localeCompare(a));
+
+    if (uniqueMonths.length === 0) {
+      container.innerHTML = `<div class="error">Nenhum mês válido encontrado.</div>`;
+      return;
+    }
 
     const secEl = document.createElement('div');
     secEl.className = 'section-block';
