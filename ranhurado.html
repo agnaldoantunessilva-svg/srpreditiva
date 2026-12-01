@@ -209,6 +209,11 @@
     }
     
     const strVal = String(val).trim();
+    
+    // TRAVA DE SEGURANÇA: Se a string tiver mais de 10 caracteres, é texto, não é data.
+    // Datas no Excel (DD/MM/AAAA ou AAAA-MM-DD) têm no máximo 10 caracteres.
+    if (strVal.length > 10) return null;
+
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
         if(parts.length === 3) {
@@ -285,12 +290,12 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Se não tiver data na coluna B, ignora.
+        // Se não tiver valor na coluna B, ignora.
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
         
-        // Se a data for inválida (ex: texto solto), ignora.
+        // A função blindada vai ignorar textos longos (como o aviso do final da planilha)
         if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
