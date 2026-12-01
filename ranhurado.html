@@ -90,7 +90,7 @@
   .control-group select {
     background: #1e293b; border: 1px solid #334155; color: #f8fafc;
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
-    outline: none; font-weight: 600; min-width: 120px;
+    outline: none; font-weight: 600;
   }
   .control-group select:focus { border-color: var(--cyan); }
   
@@ -189,15 +189,17 @@
   let rawDataRanhurado = [];
   const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  // --- CONVERSÃO DE DATA (Simples e Direta, como estava funcionando) ---
+  // --- CONVERSÃO BLINDADA DE DATA (Garante padrão ISO YYYY-MM-DD) ---
   function parseExcelDate(val) {
     if (!val) return null;
+    
     if (val instanceof Date) {
         const y = val.getFullYear();
         const m = String(val.getMonth() + 1).padStart(2, '0');
         const d = String(val.getDate()).padStart(2, '0');
         return `${y}-${m}-${d}`;
     }
+    
     if (typeof val === 'number') {
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
         const y = date.getUTCFullYear();
@@ -205,6 +207,7 @@
         const d = String(date.getUTCDate()).padStart(2, '0');
         return `${y}-${m}-${d}`;
     }
+    
     const strVal = String(val).trim();
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
@@ -219,6 +222,7 @@
             return `${year}-${month}-${day}`;
         }
     }
+    
     if (strVal.includes('-')) {
         const parts = strVal.split('T')[0].split('-');
         if (parts.length === 3) {
@@ -228,6 +232,7 @@
             return `${year}-${month}-${day}`;
         }
     }
+    
     return null;
   }
 
@@ -244,9 +249,17 @@
     if (isNaN(num)) return '';
 
     let redLimit, yellowLimit;
-    if (tipo === 'vel') { redLimit = 3.0; yellowLimit = 1.5; }
-    else if (tipo === 'acc') { redLimit = 0.5; yellowLimit = 0.2; }
-    else if (tipo === 'env') { redLimit = 0.12; yellowLimit = 0.05; }
+
+    if (tipo === 'vel') {
+        redLimit = 3.0;     
+        yellowLimit = 1.5;  
+    } else if (tipo === 'acc') {
+        redLimit = 0.5;     
+        yellowLimit = 0.2;  
+    } else if (tipo === 'env') {
+        redLimit = 0.12;    
+        yellowLimit = 0.05; 
+    }
 
     if (num >= redLimit) return 'txt-red';
     if (num >= yellowLimit) return 'txt-yellow';
@@ -272,7 +285,8 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Pula se não tiver a célula B (Data) preenchida
+        // Pula apenas se não houver a célula B (Data) ou se ela estiver vazia.
+        // Removida a trava que checava se as colunas de velocidade estavam vazias.
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
@@ -281,7 +295,7 @@
         rawDataRanhurado.push({
           dateISO: parsedDate, 
           equip: String(row[2] || '').trim() || 'Ranhurado',
-          velLinha: row[3] || '-',  
+          velLinha: row[3] || '-',  // Resgatando a velocidade da linha
           lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
           lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
           obs: row[12] || ''
