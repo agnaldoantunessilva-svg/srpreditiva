@@ -133,7 +133,7 @@
   .bg-c-orange { background-color: #FFC000 !important; color: #000 !important; font-weight: bold; }
   .bg-c-grey { background-color: #D9D9D9 !important; color: #000 !important; }
 
-  /* BORDAS COLORIDAS (preserva a cor original da célula) */
+  /* BORDAS COLORIDAS */
   .bd-c-red { border-color: #FF0000 !important; border-width: 2px !important; }
   .bd-c-green { border-color: #00B050 !important; border-width: 2px !important; }
   .bd-c-yellow { border-color: #FFFF00 !important; border-width: 2px !important; }
@@ -288,39 +288,45 @@
       if (!sheetName) throw new Error('Aba "RANHURADO" não encontrada na planilha.');
 
       const ws = wb.Sheets[sheetName];
+      // Converte para array de arrays para facilitar a leitura
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
 
-      // Dados começam na linha 8 (índice 7)
-      const startIndex = 7;
+      // De acordo com o print, os dados começam na linha 15 (índice 14)
+      // Vamos varrer da linha 14 até o final
+      const startIndex = 14;
 
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
-        if (!row || !row[1] || row[1] === '') continue;
+        
+        // Coluna B (índice 1) = Data, se estiver vazia, pula a linha
+        if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
-        if (row[2]) {
-          const cellLO_V = ws[XLSX.utils.encode_cell({r: i, c: 5})];
-          const cellLO_A = ws[XLSX.utils.encode_cell({r: i, c: 6})];
-          const cellLO_E = ws[XLSX.utils.encode_cell({r: i, c: 7})];
-          const cellLM_V = ws[XLSX.utils.encode_cell({r: i, c: 9})];
-          const cellLM_A = ws[XLSX.utils.encode_cell({r: i, c: 10})];
-          const cellLM_E = ws[XLSX.utils.encode_cell({r: i, c: 11})];
+        // Coluna F (índice 5) e J (índice 9) são as colunas de Velocidade.
+        // Se a velocidade estiver vazia, provavelmente é uma linha em branco ou inválida.
+        if (!row[5] && !row[9]) continue;
 
-          rawDataRanhurado.push({
-            date: formatDateISO(row[2]),
-            equip: String(row[2] || '').trim() || 'Slitter 1',
-            velLinha: row[3] || '-',
-            produto: row[4] || '',
-            lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
-            lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
-            obs: row[14] || '',
-            bgLO_Vel: getBgClass(cellLO_V), bdLO_Vel: getBorderClass(cellLO_V),
-            bgLO_Acc: getBgClass(cellLO_A), bdLO_Acc: getBorderClass(cellLO_A),
-            bgLO_Env: getBgClass(cellLO_E), bdLO_Env: getBorderClass(cellLO_E),
-            bgLM_Vel: getBgClass(cellLM_V), bdLM_Vel: getBorderClass(cellLM_V),
-            bgLM_Acc: getBgClass(cellLM_A), bdLM_Acc: getBorderClass(cellLM_A),
-            bgLM_Env: getBgClass(cellLM_E), bdLM_Env: getBorderClass(cellLM_E)
-          });
-        }
+        // Mapeamento de células para pegar a cor exata
+        const cellLO_V = ws[XLSX.utils.encode_cell({r: i, c: 5})]; // F
+        const cellLO_A = ws[XLSX.utils.encode_cell({r: i, c: 6})]; // G
+        const cellLO_E = ws[XLSX.utils.encode_cell({r: i, c: 7})]; // H
+        const cellLM_V = ws[XLSX.utils.encode_cell({r: i, c: 9})]; // J
+        const cellLM_A = ws[XLSX.utils.encode_cell({r: i, c: 10})]; // K
+        const cellLM_E = ws[XLSX.utils.encode_cell({r: i, c: 11})]; // L
+
+        rawDataRanhurado.push({
+          date: formatDateISO(row[1]),          // Coluna B
+          equip: String(row[2] || '').trim(),   // Coluna C
+          velLinha: row[3] || '-',              // Coluna D
+          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-', // F, G, H
+          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-', // J, K, L
+          obs: row[12] || '',                   // Coluna M (Observação)
+          bgLO_Vel: getBgClass(cellLO_V), bdLO_Vel: getBorderClass(cellLO_V),
+          bgLO_Acc: getBgClass(cellLO_A), bdLO_Acc: getBorderClass(cellLO_A),
+          bgLO_Env: getBgClass(cellLO_E), bdLO_Env: getBorderClass(cellLO_E),
+          bgLM_Vel: getBgClass(cellLM_V), bdLM_Vel: getBorderClass(cellLM_V),
+          bgLM_Acc: getBgClass(cellLM_A), bdLM_Acc: getBorderClass(cellLM_A),
+          bgLM_Env: getBgClass(cellLM_E), bdLM_Env: getBorderClass(cellLM_E)
+        });
       }
 
       renderSection();
@@ -334,6 +340,7 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
+    // Pega datas únicas, ordena da mais recente para a mais antiga
     const uniqueDates = [...new Set(rawDataRanhurado.map(d => d.date))]
                           .filter(d => d !== '')
                           .sort((a,b) => b.localeCompare(a));
@@ -362,10 +369,7 @@
             <label>Vel. (Mts/min)</label>
             <input type="text" id="rpm-input" value="-" readonly>
           </div>
-          <div class="control-group">
-            <label>Produto</label>
-            <input type="text" id="prod-input" value="-" readonly>
-          </div>
+          <!-- Campo Produto Excluído -->
           <div class="croqui-box">
             <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
           </div>
@@ -402,42 +406,42 @@
     const selectedDate = dateSelect.value;
     const tbody = document.getElementById('tbody-ranhurado');
     const rpmInput = document.getElementById('rpm-input');
-    const prodInput = document.getElementById('prod-input');
 
     tbody.innerHTML = '';
     let currentVelocity = '-';
-    let currentProduct = '-';
 
-    const rowData = rawDataRanhurado.find(d => d.date === selectedDate);
+    // Filtra todas as linhas daquela data (pode haver mais de um equipamento, mas no seu caso é só o Slitter 1)
+    const rowsData = rawDataRanhurado.filter(d => d.date === selectedDate);
 
-    const tr = document.createElement('tr');
+    if (rowsData.length > 0) {
+      rowsData.forEach(rowData => {
+        if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
 
-    if (rowData) {
-      if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
-      if (rowData.produto && rowData.produto !== '-') currentProduct = rowData.produto;
-
-      tr.innerHTML = `
-        <td class="col-equip">Slitter 1</td>
-        <td class="${rowData.bgLO_Vel} ${rowData.bdLO_Vel}">${rowData.lo_vel}</td>
-        <td class="${rowData.bgLO_Acc} ${rowData.bdLO_Acc}">${rowData.lo_acc}</td>
-        <td class="${rowData.bgLO_Env} ${rowData.bdLO_Env}">${rowData.lo_env}</td>
-        <td class="${rowData.bgLM_Vel} ${rowData.bdLM_Vel}">${rowData.lm_vel}</td>
-        <td class="${rowData.bgLM_Acc} ${rowData.bdLM_Acc}">${rowData.lm_acc}</td>
-        <td class="${rowData.bgLM_Env} ${rowData.bdLM_Env}">${rowData.lm_env}</td>
-        <td class="col-obs">${rowData.obs}</td>
-      `;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="col-equip">${rowData.equip || 'Slitter 1'}</td>
+          <td class="${rowData.bgLO_Vel} ${rowData.bdLO_Vel}">${rowData.lo_vel}</td>
+          <td class="${rowData.bgLO_Acc} ${rowData.bdLO_Acc}">${rowData.lo_acc}</td>
+          <td class="${rowData.bgLO_Env} ${rowData.bdLO_Env}">${rowData.lo_env}</td>
+          <td class="${rowData.bgLM_Vel} ${rowData.bdLM_Vel}">${rowData.lm_vel}</td>
+          <td class="${rowData.bgLM_Acc} ${rowData.bdLM_Acc}">${rowData.lm_acc}</td>
+          <td class="${rowData.bgLM_Env} ${rowData.bdLM_Env}">${rowData.lm_env}</td>
+          <td class="col-obs">${rowData.obs}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     } else {
+      const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="col-equip">Slitter 1</td>
         <td>-</td><td>-</td><td>-</td>
         <td>-</td><td>-</td><td>-</td>
         <td class="col-obs" style="color: #94a3b8; text-align: center;">Sem coleta para esta data.</td>
       `;
+      tbody.appendChild(tr);
     }
-    tbody.appendChild(tr);
 
     rpmInput.value = currentVelocity;
-    prodInput.value = currentProduct;
   }
 
   loadAndRenderData();
