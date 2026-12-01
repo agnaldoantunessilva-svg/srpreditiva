@@ -117,7 +117,8 @@
   table.data-table thead { background: #1e293b; color: #cbd5e1; }
   table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
   
-  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 15%; color: #f8fafc;}
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 12%; color: #f8fafc;}
+  .col-date { font-weight: bold; width: 10%; color: #cbd5e1; }
   
   .col-obs { 
     text-align: justify; 
@@ -125,7 +126,7 @@
     font-size: 0.7rem; 
     color: #cbd5e1; 
     background: #0f172a !important; 
-    width: 35%;
+    width: 33%;
     line-height: 1.3;
   }
   
@@ -185,12 +186,12 @@
   setInterval(updateClock, 1000); updateClock();
 
   let rawDataRanhurado = [];
+  const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
   // --- CONVERSÃO BLINDADA DE DATA (Garante padrão ISO YYYY-MM-DD) ---
   function parseExcelDate(val) {
     if (!val) return null;
     
-    // Se o Excel entregou como objeto Date (o que é o ideal)
     if (val instanceof Date) {
         const y = val.getFullYear();
         const m = String(val.getMonth() + 1).padStart(2, '0');
@@ -198,8 +199,8 @@
         return `${y}-${m}-${d}`;
     }
     
-    // Se entregou como número (formato serial do Excel)
     if (typeof val === 'number') {
+        // O Excel conta os dias a partir de 30/12/1899
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
         const y = date.getUTCFullYear();
         const m = String(date.getUTCMonth() + 1).padStart(2, '0');
@@ -207,7 +208,6 @@
         return `${y}-${m}-${d}`;
     }
     
-    // Se for string, trata os formatos normais (DD/MM/AAAA ou YYYY-MM-DD)
     const strVal = String(val).trim();
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
@@ -215,9 +215,7 @@
             let day = parts[0].padStart(2, '0');
             let month = parts[1].padStart(2, '0');
             let year = parts[2];
-            // Se for mm/dd/yyyy vindo do US
             if (parseInt(month) > 12 && parseInt(day) <= 12) {
-                // Provavelmente inverteu
                 [day, month] = [month, day];
             }
             if (year.length === 2) year = '20' + year;
@@ -238,17 +236,13 @@
     return null;
   }
 
-  // --- EXIBIR DATA EM PT-BR (DD/MM/AAAA) ---
-  function displayDateBR(isoDateStr) {
-      if (!isoDateStr) return '';
-      const parts = isoDateStr.split('-');
-      if (parts.length === 3) {
-          return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      }
-      return isoDateStr;
+  function formatDateBR(isoDate) {
+      if(!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
   }
 
-  // --- LÓGICA DE CORES BASEADA NO VALOR (Ajustado conforme sua Foto 3) ---
+  // --- LÓGICA DE CORES BASEADA NO VALOR ---
   function getColorClass(value, tipo) {
     if (value === '-' || value === '' || value == null) return '';
     const num = parseFloat(String(value).replace(',', '.'));
@@ -257,14 +251,14 @@
     let redLimit, yellowLimit;
 
     if (tipo === 'vel') {
-        redLimit = 3.0;     // Ex: 4.749 ou 3.537 na foto estão vermelhos
-        yellowLimit = 1.5;  // Ex: 1.645 é amarelo
+        redLimit = 3.0;     
+        yellowLimit = 1.5;  
     } else if (tipo === 'acc') {
-        redLimit = 0.5;     // Ex: 0.503 ou 0.488 na foto estão vermelhos
-        yellowLimit = 0.2;  // Ex: 0.234 ou 0.171 são amarelos
+        redLimit = 0.5;     
+        yellowLimit = 0.2;  
     } else if (tipo === 'env') {
-        redLimit = 0.12;    // Ex: 0.133 ou 0.208 são vermelhos
-        yellowLimit = 0.05; // Ex: 0.062 ou 0.073 são amarelos
+        redLimit = 0.12;    
+        yellowLimit = 0.05; 
     }
 
     if (num >= redLimit) return 'txt-red';
@@ -278,8 +272,6 @@
       if(!resp.ok) throw new Error('Arquivo "Coleta Semanal.xlsx" não encontrado.');
 
       const buffer = await resp.arrayBuffer();
-      // ATENÇÃO: O parâmetro cellDates: false nos dá o número bruto, mas para strings, 
-      // precisamos converter no parseExcelDate.
       const wb = XLSX.read(buffer, { type: 'array', cellDates: true });
 
       const sheetName = wb.SheetNames.find(n => n.toUpperCase().includes('RANHURADO'));
@@ -296,12 +288,11 @@
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
         if (!row[5] && !row[9]) continue;
 
-        // Pega a data convertida
         let parsedDate = parseExcelDate(row[1]);
-        if (!parsedDate) continue; // Se não for data válida, pula
+        if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
-          dateISO: parsedDate, // Formato 2019-12-20 para ordenação segura
+          dateISO: parsedDate, 
           equip: String(row[2] || '').trim() || 'Ranhurado',
           velLinha: row[3] || '-',
           lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
@@ -321,10 +312,10 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
-    let uniqueDates = [...new Set(rawDataRanhurado.map(d => d.dateISO))].filter(d => d !== '');
-    
-    // ORDENAÇÃO CRONOLÓGICA DECRESCENTE REAL
-    uniqueDates.sort((a, b) => new Date(b) - new Date(a)); 
+    // Extrai os meses disponíveis (ex: 2019-11)
+    let uniqueMonths = [...new Set(rawDataRanhurado.map(d => d.dateISO.substring(0, 7)))];
+    // Ordena decrescente (2020-03, 2020-02, 2019-12, etc.)
+    uniqueMonths.sort((a, b) => b.localeCompare(a));
 
     const secEl = document.createElement('div');
     secEl.className = 'section-block';
@@ -337,16 +328,14 @@
         </div>
         <div class="controls-area">
           <div class="control-group">
-            <label>Data</label>
-            <select id="date-select" onchange="updateTable()">
-              ${uniqueDates.map((d, index) => 
-                `<option value="${d}" ${index === 0 ? 'selected' : ''}>${displayDateBR(d)}</option>`
-              ).join('')}
+            <label>Mês de Referência</label>
+            <select id="month-select" onchange="updateTable()">
+              ${uniqueMonths.map((m, index) => {
+                const [ano, mes] = m.split('-');
+                const mesNome = mesesNomes[parseInt(mes) - 1];
+                return `<option value="${m}" ${index === 0 ? 'selected' : ''}>${mesNome}/${ano}</option>`;
+              }).join('')}
             </select>
-          </div>
-          <div class="control-group">
-            <label>Vel. (Mts/min)</label>
-            <input type="text" id="rpm-input" value="-" readonly>
           </div>
           <div class="croqui-box">
             <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
@@ -358,10 +347,11 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th rowspan="2">Equipamento</th>
+              <th rowspan="2" class="col-date">Data Coleta</th>
+              <th rowspan="2" class="col-equip">Equipamento</th>
               <th colspan="3">Lado Operador (LO)</th>
               <th colspan="3">Lado Motor (LM)</th>
-              <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
+              <th rowspan="2" class="col-obs">Observações / Diagnóstico</th>
             </tr>
             <tr>
               <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
@@ -374,29 +364,29 @@
     `;
     container.appendChild(secEl);
 
-    // Chama updateTable para a primeira data (mais recente) já automaticamente
     updateTable();
   }
 
   function updateTable() {
-    const dateSelect = document.getElementById('date-select');
-    if (!dateSelect) return;
+    const monthSelect = document.getElementById('month-select');
+    if (!monthSelect) return;
 
-    const selectedDate = dateSelect.value;
+    const selectedMonth = monthSelect.value; // Ex: 2019-11
     const tbody = document.getElementById('tbody-ranhurado');
-    const rpmInput = document.getElementById('rpm-input');
 
     tbody.innerHTML = '';
-    let currentVelocity = '-';
 
-    const rowsData = rawDataRanhurado.filter(d => d.dateISO === selectedDate);
+    // Filtra todas as coletas do mês selecionado
+    let rowsData = rawDataRanhurado.filter(d => d.dateISO.startsWith(selectedMonth));
+
+    // ORDENAÇÃO DA TABELA: Mais recente para a mais antiga (Ex: 20/12 em cima de 18/12)
+    rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
     if (rowsData.length > 0) {
       rowsData.forEach(rowData => {
-        if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
-
         const tr = document.createElement('tr');
         tr.innerHTML = `
+          <td class="col-date">${formatDateBR(rowData.dateISO)}</td>
           <td class="col-equip">${rowData.equip}</td>
           <td class="${getColorClass(rowData.lo_vel, 'vel')}">${rowData.lo_vel}</td>
           <td class="${getColorClass(rowData.lo_acc, 'acc')}">${rowData.lo_acc}</td>
@@ -410,16 +400,9 @@
       });
     } else {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="col-equip">Ranhurado</td>
-        <td>-</td><td>-</td><td>-</td>
-        <td>-</td><td>-</td><td>-</td>
-        <td class="col-obs" style="text-align: center;">Sem coleta para esta data.</td>
-      `;
+      tr.innerHTML = `<td colspan="9" style="text-align:center; color: var(--muted);">Nenhuma coleta neste mês.</td>`;
       tbody.appendChild(tr);
     }
-
-    rpmInput.value = currentVelocity;
   }
 
   loadAndRenderData();
