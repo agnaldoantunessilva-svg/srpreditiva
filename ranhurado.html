@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolo Ranhurado (Slitter 1) - Coleta Semanal</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #070a13;
+    --panel: #ffffff;
+    --panel-border: #cbd5e1;
+    --txt: #1e293b;
+    --muted: #64748b;
+    --cyan: #06b6d4;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px 10px;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  /* HEADER E LOGO */
+  .logo-container { display: flex; justify-content: flex-start; margin-bottom: 10px; }
+  .logo-container img {
+    height: 120px; object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;}
+  .sys-title {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan);
+    text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+  }
+  .sys-title::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; background: var(--cyan);
+    border-radius: 50%; box-shadow: 0 0 10px var(--cyan); animation: pulse 2s infinite;
+  }
+  .top-bar .clock {
+    font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 6px 12px;
+    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: #e2e8f0;
+  }
+
+  /* NAVEGAÇÃO */
+  .nav-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .nav-buttons a {
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8);
+    color: #e2e8f0; text-decoration: none; padding: 8px 12px; border-radius: 6px;
+    font-weight: 600; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s; font-family: var(--font-mono); text-transform: uppercase;
+  }
+  .nav-buttons a:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--cyan); }
+
+  /* SEÇÕES / BLOCOS */
+  .section-block {
+    background: var(--panel); 
+    border: 1px solid var(--panel-border);
+    border-radius: 10px; padding: 16px; margin-bottom: 20px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    color: var(--txt);
+  }
+  
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;
+    flex-wrap: wrap; gap: 12px;
+  }
+  
+  .title-area { display: flex; flex-direction: column; gap: 2px; }
+  .title-area h2 { font-size: 1.1rem; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+  .title-area .subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+  
+  .controls-area { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label {
+    font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
+  }
+  .control-group input, .control-group select {
+    background: #f8fafc; border: 1px solid #cbd5e1; color: #1e293b;
+    padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
+    outline: none; font-weight: 600;
+  }
+  .control-group select:focus, .control-group input:focus { border-color: var(--cyan); }
+  
+  .croqui-box {
+    width: 140px; height: 70px; background: #f1f5f9; border: 1px dashed #cbd5e1;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.6rem; text-align: center; overflow: hidden; position: relative;
+  }
+  .croqui-box img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; }
+
+  /* TABELAS */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  table.data-table {
+    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.7rem;
+    text-align: center; table-layout: fixed;
+  }
+  
+  table.data-table th, table.data-table td {
+    border: 1px solid #94a3b8;
+    padding: 6px 4px;
+    vertical-align: middle;
+  }
+  
+  table.data-table thead { background: #f1f5f9; color: #1e293b; }
+  table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
+  
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 15%; color: #0f172a;}
+  
+  .col-obs { 
+    text-align: justify; 
+    padding: 6px 8px !important; 
+    font-size: 0.65rem; 
+    color: #1e293b; 
+    background: #ffffff !important; 
+    width: 35%;
+    line-height: 1.3;
+  }
+  
+  /* CORES EXATAS DA PLANILHA */
+  .bg-c-green { background-color: #00B050 !important; color: #000 !important; font-weight: bold; }
+  .bg-c-yellow { background-color: #FFFF00 !important; color: #000 !important; font-weight: bold; }
+  .bg-c-red { background-color: #FF0000 !important; color: #fff !important; font-weight: bold; }
+  .bg-c-orange { background-color: #FFC000 !important; color: #000 !important; font-weight: bold; }
+  .bg-c-grey { background-color: #D9D9D9 !important; color: #000 !important; }
+
+  /* BORDAS COLORIDAS (preserva a cor original da célula) */
+  .bd-c-red { border-color: #FF0000 !important; border-width: 2px !important; }
+  .bd-c-green { border-color: #00B050 !important; border-width: 2px !important; }
+  .bd-c-yellow { border-color: #FFFF00 !important; border-width: 2px !important; }
+  .bd-c-orange { border-color: #FFC000 !important; border-width: 2px !important; }
+  .bd-c-grey { border-color: #D9D9D9 !important; border-width: 2px !important; }
+
+  .loading, .error {
+    text-align: center; font-family: var(--font-mono); padding: 20px; font-size: 0.8rem;
+  }
+  .loading { color: var(--cyan); }
+  .error { color: #ff6b6b; }
+
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); } }
+  
+  @media(max-width: 768px) {
+    .top-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .logo-container img { height: 80px; }
+    .section-header { flex-direction: column; align-items: stretch; }
+    .controls-area { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px;}
+    .croqui-box { width: 100%; height: 80px; }
+    .control-group input, .control-group select { width: calc(50% - 4px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo-container">
+    <img src="innova.png" alt="Innova" onerror="this.style.display='none'">
+  </div>
+
+  <div class="top-bar">
+    <div class="sys-title">SYS.COLLECT // MEDIÇÃO EXTRA SEMANAL</div>
+    <div class="clock" id="currentDateTime">Carregando data e hora...</div>
+  </div>
+
+  <div class="nav-buttons">
+    <a href="index.html" style="border-left: 3px solid var(--cyan);">⬅ Voltar ao Menu</a>
+  </div>
+
+  <div id="app-container">
+    <div class="loading">[SYNC] Carregando dados da planilha Coleta Semanal.xlsx (aba RANHURADO)...</div>
+  </div>
+
+</div>
+
+<script>
+  // Relógio
+  function updateClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('currentDateTime').textContent = `${dateStr.charAt(0).toUpperCase() + dateStr.slice(1)} - ${timeStr}`;
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  let rawDataRanhurado = [];
+
+  // --- FUNÇÃO DE DATA BLINDADA ---
+  function formatDateISO(val) {
+    if (!val) return '';
+    if (val instanceof Date) {
+        const offset = val.getTimezoneOffset() * 60000;
+        return new Date(val.getTime() - offset).toISOString().split('T')[0];
+    }
+    if (typeof val === 'number') {
+        const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+        const offset = date.getTimezoneOffset() * 60000;
+        return new Date(date.getTime() - offset).toISOString().split('T')[0];
+    }
+    const strVal = String(val).trim();
+    if (strVal.includes('/')) {
+        const parts = strVal.split('/');
+        if(parts.length === 3) {
+            let day = parts[0].padStart(2, '0');
+            let month = parts[1].padStart(2, '0');
+            let year = parts[2];
+            if (year.length === 2) year = '20' + year;
+            return `${year}-${month}-${day}`;
+        }
+    }
+    if (strVal.includes('-')) {
+        const parts = strVal.split('T')[0].split('-');
+        if (parts.length === 3) {
+            let year = parts[0];
+            let month = parts[1].padStart(2, '0');
+            let day = parts[2].padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    }
+    const d = new Date(strVal);
+    if(!isNaN(d.getTime())) {
+        const offset = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - offset).toISOString().split('T')[0];
+    }
+    return strVal;
+  }
+
+  // --- DATA ABREVIADA ---
+  function displayDateBR(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = isoDateStr.split('-');
+      if (parts.length === 3) {
+          const year = parts[0];
+          const monthNum = parseInt(parts[1], 10);
+          const day = parts[2];
+          const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+          const monthAbbr = monthNames[monthNum - 1] || parts[1];
+          return `${day}/${monthAbbr}/${year}`;
+      }
+      return isoDateStr;
+  }
+
+  function getColorClass(cell) {
+    if (!cell || !cell.s) return null;
+    let color = cell.s.fgColor || cell.s.bgColor;
+    if (!color) return null;
+    let rgb = (color.rgb || '').toUpperCase();
+    if (rgb.length === 8) rgb = rgb.substring(2); 
+
+    if (rgb === '00B050' || rgb === '92D050' || rgb === '00B0F0') return 'green';
+    if (rgb === 'FFFF00' || rgb === 'FFFF99') return 'yellow';
+    if (rgb === 'FF0000' || rgb === 'C00000' || rgb === 'FF9999') return 'red';
+    if (rgb === 'FFC000' || rgb === 'F79646') return 'orange';
+    if (rgb === 'D9D9D9' || rgb === 'BFBFBF') return 'grey';
+
+    if (rgb.endsWith('00B050') || rgb.endsWith('92D050')) return 'green';
+    if (rgb.endsWith('FFFF00')) return 'yellow';
+    if (rgb.endsWith('FF0000')) return 'red';
+    return null;
+  }
+
+  function getBgClass(cell) {
+    const c = getColorClass(cell);
+    return c ? `bg-c-${c}` : '';
+  }
+  function getBorderClass(cell) {
+    const c = getColorClass(cell);
+    return c ? `bd-c-${c}` : '';
+  }
+
+  async function loadAndRenderData() {
+    try {
+      const resp = await fetch('./Coleta Semanal.xlsx?t=' + new Date().getTime());
+      if(!resp.ok) throw new Error('Arquivo "Coleta Semanal.xlsx" não encontrado.');
+
+      const buffer = await resp.arrayBuffer();
+      const wb = XLSX.read(buffer, { type: 'array', cellDates: true, cellStyles: true });
+
+      // Localiza a aba RANHURADO
+      const sheetName = wb.SheetNames.find(n => n.toUpperCase().includes('RANHURADO'));
+      if (!sheetName) throw new Error('Aba "RANHURADO" não encontrada na planilha.');
+
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+
+      // Dados começam na linha 8 (índice 7)
+      const startIndex = 7;
+
+      for (let i = startIndex; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || !row[1] || row[1] === '') continue;
+
+        if (row[2]) {
+          const cellLO_V = ws[XLSX.utils.encode_cell({r: i, c: 5})];
+          const cellLO_A = ws[XLSX.utils.encode_cell({r: i, c: 6})];
+          const cellLO_E = ws[XLSX.utils.encode_cell({r: i, c: 7})];
+          const cellLM_V = ws[XLSX.utils.encode_cell({r: i, c: 9})];
+          const cellLM_A = ws[XLSX.utils.encode_cell({r: i, c: 10})];
+          const cellLM_E = ws[XLSX.utils.encode_cell({r: i, c: 11})];
+
+          rawDataRanhurado.push({
+            date: formatDateISO(row[2]),
+            equip: String(row[2] || '').trim() || 'Slitter 1',
+            velLinha: row[3] || '-',
+            produto: row[4] || '',
+            lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
+            lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
+            obs: row[14] || '',
+            bgLO_Vel: getBgClass(cellLO_V), bdLO_Vel: getBorderClass(cellLO_V),
+            bgLO_Acc: getBgClass(cellLO_A), bdLO_Acc: getBorderClass(cellLO_A),
+            bgLO_Env: getBgClass(cellLO_E), bdLO_Env: getBorderClass(cellLO_E),
+            bgLM_Vel: getBgClass(cellLM_V), bdLM_Vel: getBorderClass(cellLM_V),
+            bgLM_Acc: getBgClass(cellLM_A), bdLM_Acc: getBorderClass(cellLM_A),
+            bgLM_Env: getBgClass(cellLM_E), bdLM_Env: getBorderClass(cellLM_E)
+          });
+        }
+      }
+
+      renderSection();
+    } catch (e) {
+      console.error(e);
+      document.getElementById('app-container').innerHTML = `<div class="error">[ERR] Falha ao carregar: ${e.message}</div>`;
+    }
+  }
+
+  function renderSection() {
+    const container = document.getElementById('app-container');
+    container.innerHTML = '';
+
+    const uniqueDates = [...new Set(rawDataRanhurado.map(d => d.date))]
+                          .filter(d => d !== '')
+                          .sort((a,b) => b.localeCompare(a));
+
+    const latestDate = uniqueDates[0] || formatDateISO(new Date());
+
+    const secEl = document.createElement('div');
+    secEl.className = 'section-block';
+
+    secEl.innerHTML = `
+      <div class="section-header">
+        <div class="title-area">
+          <h2>Rolo Ranhurado (Slitter 1)</h2>
+          <span class="subtitle">Medição Extra Semanal</span>
+        </div>
+        <div class="controls-area">
+          <div class="control-group">
+            <label>Data</label>
+            <select id="date-select" onchange="updateTable()">
+              ${uniqueDates.length 
+                ? uniqueDates.map(d => `<option value="${d}">${displayDateBR(d)}</option>`).join('') 
+                : `<option value="${latestDate}">${displayDateBR(latestDate)}</option>`}
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Vel. (Mts/min)</label>
+            <input type="text" id="rpm-input" value="-" readonly>
+          </div>
+          <div class="control-group">
+            <label>Produto</label>
+            <input type="text" id="prod-input" value="-" readonly>
+          </div>
+          <div class="croqui-box">
+            <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
+          </div>
+        </div>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Equipamento</th>
+              <th colspan="3">Lado Operador (LO)</th>
+              <th colspan="3">Lado Motor (LM)</th>
+              <th rowspan="2" style="width: 35%;">Observações / Diagnóstico</th>
+            </tr>
+            <tr>
+              <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+              <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ranhurado"></tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(secEl);
+
+    updateTable();
+  }
+
+  function updateTable() {
+    const dateSelect = document.getElementById('date-select');
+    if (!dateSelect) return;
+
+    const selectedDate = dateSelect.value;
+    const tbody = document.getElementById('tbody-ranhurado');
+    const rpmInput = document.getElementById('rpm-input');
+    const prodInput = document.getElementById('prod-input');
+
+    tbody.innerHTML = '';
+    let currentVelocity = '-';
+    let currentProduct = '-';
+
+    const rowData = rawDataRanhurado.find(d => d.date === selectedDate);
+
+    const tr = document.createElement('tr');
+
+    if (rowData) {
+      if (rowData.velLinha !== '-') currentVelocity = rowData.velLinha;
+      if (rowData.produto && rowData.produto !== '-') currentProduct = rowData.produto;
+
+      tr.innerHTML = `
+        <td class="col-equip">Slitter 1</td>
+        <td class="${rowData.bgLO_Vel} ${rowData.bdLO_Vel}">${rowData.lo_vel}</td>
+        <td class="${rowData.bgLO_Acc} ${rowData.bdLO_Acc}">${rowData.lo_acc}</td>
+        <td class="${rowData.bgLO_Env} ${rowData.bdLO_Env}">${rowData.lo_env}</td>
+        <td class="${rowData.bgLM_Vel} ${rowData.bdLM_Vel}">${rowData.lm_vel}</td>
+        <td class="${rowData.bgLM_Acc} ${rowData.bdLM_Acc}">${rowData.lm_acc}</td>
+        <td class="${rowData.bgLM_Env} ${rowData.bdLM_Env}">${rowData.lm_env}</td>
+        <td class="col-obs">${rowData.obs}</td>
+      `;
+    } else {
+      tr.innerHTML = `
+        <td class="col-equip">Slitter 1</td>
+        <td>-</td><td>-</td><td>-</td>
+        <td>-</td><td>-</td><td>-</td>
+        <td class="col-obs" style="color: #94a3b8; text-align: center;">Sem coleta para esta data.</td>
+      `;
+    }
+    tbody.appendChild(tr);
+
+    rpmInput.value = currentVelocity;
+    prodInput.value = currentProduct;
+  }
+
+  loadAndRenderData();
+</script>
+</body>
+</html>
