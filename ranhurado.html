@@ -87,12 +87,12 @@
   .control-group label {
     font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
   }
-  .control-group input, .control-group select {
+  .control-group select {
     background: #1e293b; border: 1px solid #334155; color: #f8fafc;
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
     outline: none; font-weight: 600;
   }
-  .control-group select:focus, .control-group input:focus { border-color: var(--cyan); }
+  .control-group select:focus { border-color: var(--cyan); }
   
   .croqui-box {
     width: 140px; height: 70px; background: #1e293b; border: 1px dashed #475569;
@@ -117,8 +117,9 @@
   table.data-table thead { background: #1e293b; color: #cbd5e1; }
   table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
   
-  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 12%; color: #f8fafc;}
   .col-date { font-weight: bold; width: 10%; color: #cbd5e1; }
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 12%; color: #f8fafc;}
+  .col-vel-linha { width: 10%; color: #94a3b8; }
   
   .col-obs { 
     text-align: justify; 
@@ -126,7 +127,7 @@
     font-size: 0.7rem; 
     color: #cbd5e1; 
     background: #0f172a !important; 
-    width: 33%;
+    width: 27%;
     line-height: 1.3;
   }
   
@@ -149,7 +150,7 @@
     .section-header { flex-direction: column; align-items: stretch; }
     .controls-area { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px;}
     .croqui-box { width: 100%; height: 80px; }
-    .control-group input, .control-group select { width: calc(50% - 4px); }
+    .control-group select { width: 100%; }
   }
 </style>
 </head>
@@ -200,7 +201,6 @@
     }
     
     if (typeof val === 'number') {
-        // O Excel conta os dias a partir de 30/12/1899
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
         const y = date.getUTCFullYear();
         const m = String(date.getUTCMonth() + 1).padStart(2, '0');
@@ -285,8 +285,9 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
+        // Pula APENAS se não houver a célula B (Data). 
+        // As colunas de velocidade podem estar vazias que a linha será mostrada!
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
-        if (!row[5] && !row[9]) continue;
 
         let parsedDate = parseExcelDate(row[1]);
         if (!parsedDate) continue; 
@@ -294,7 +295,7 @@
         rawDataRanhurado.push({
           dateISO: parsedDate, 
           equip: String(row[2] || '').trim() || 'Ranhurado',
-          velLinha: row[3] || '-',
+          velLinha: row[3] || '-',  
           lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
           lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
           obs: row[12] || ''
@@ -312,9 +313,7 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
-    // Extrai os meses disponíveis (ex: 2019-11)
     let uniqueMonths = [...new Set(rawDataRanhurado.map(d => d.dateISO.substring(0, 7)))];
-    // Ordena decrescente (2020-03, 2020-02, 2019-12, etc.)
     uniqueMonths.sort((a, b) => b.localeCompare(a));
 
     const secEl = document.createElement('div');
@@ -349,6 +348,7 @@
             <tr>
               <th rowspan="2" class="col-date">Data Coleta</th>
               <th rowspan="2" class="col-equip">Equipamento</th>
+              <th rowspan="2" class="col-vel-linha">Vel. Linha<br>(Mts/min)</th>
               <th colspan="3">Lado Operador (LO)</th>
               <th colspan="3">Lado Motor (LM)</th>
               <th rowspan="2" class="col-obs">Observações / Diagnóstico</th>
@@ -371,15 +371,14 @@
     const monthSelect = document.getElementById('month-select');
     if (!monthSelect) return;
 
-    const selectedMonth = monthSelect.value; // Ex: 2019-11
+    const selectedMonth = monthSelect.value;
     const tbody = document.getElementById('tbody-ranhurado');
 
     tbody.innerHTML = '';
 
-    // Filtra todas as coletas do mês selecionado
     let rowsData = rawDataRanhurado.filter(d => d.dateISO.startsWith(selectedMonth));
-
-    // ORDENAÇÃO DA TABELA: Mais recente para a mais antiga (Ex: 20/12 em cima de 18/12)
+    
+    // Ordena da mais recente para a mais antiga
     rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
     if (rowsData.length > 0) {
@@ -388,6 +387,7 @@
         tr.innerHTML = `
           <td class="col-date">${formatDateBR(rowData.dateISO)}</td>
           <td class="col-equip">${rowData.equip}</td>
+          <td class="col-vel-linha">${rowData.velLinha}</td>
           <td class="${getColorClass(rowData.lo_vel, 'vel')}">${rowData.lo_vel}</td>
           <td class="${getColorClass(rowData.lo_acc, 'acc')}">${rowData.lo_acc}</td>
           <td class="${getColorClass(rowData.lo_env, 'env')}">${rowData.lo_env}</td>
@@ -400,7 +400,7 @@
       });
     } else {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td colspan="9" style="text-align:center; color: var(--muted);">Nenhuma coleta neste mês.</td>`;
+      tr.innerHTML = `<td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Nenhuma coleta neste mês.</td>`;
       tbody.appendChild(tr);
     }
   }
