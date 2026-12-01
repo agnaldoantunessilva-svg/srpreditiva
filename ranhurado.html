@@ -189,7 +189,7 @@
   let rawDataRanhurado = [];
   const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  // --- CONVERSÃO DE DATA ---
+  // --- CONVERSÃO DE DATA COM REGEX ---
   function parseExcelDate(val) {
     if (!val) return null;
     
@@ -209,30 +209,17 @@
     }
     
     const strVal = String(val).trim();
-    if (strVal.includes('/')) {
+    
+    // REGEX DE PROTEÇÃO: A string SÓ passa se for DD/MM/AAAA ou AAAA-MM-DD
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(strVal)) {
         const parts = strVal.split('/');
-        if(parts.length === 3) {
-            let day = parts[0].padStart(2, '0');
-            let month = parts[1].padStart(2, '0');
-            let year = parts[2];
-            if (parseInt(month) > 12 && parseInt(day) <= 12) {
-                [day, month] = [month, day];
-            }
-            if (year.length === 2) year = '20' + year;
-            return `${year}-${month}-${day}`;
-        }
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(strVal.split('T')[0])) {
+        return strVal.split('T')[0];
     }
     
-    if (strVal.includes('-')) {
-        const parts = strVal.split('T')[0].split('-');
-        if (parts.length === 3) {
-            let year = parts[0];
-            let month = parts[1].padStart(2, '0');
-            let day = parts[2].padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-    }
-    
+    // Se for um texto gigante (como o aviso no final da planilha), cai aqui e ignora
     return null;
   }
 
@@ -285,20 +272,21 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Pula apenas se não houver data na coluna B
+        // Só continua se existir a coluna B
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
         
-        // BLINDAGEM: Se a string não parece uma data válida, ignora a linha (evita pegar textos soltos)
+        // BLINDAGEM: Se a data não for válida pelo Regex, ignora a linha (salva de textos soltos)
         if (!parsedDate) continue; 
 
+        // Agora ele adiciona todos os dias que TÊM DATA, mesmo que as colunas de velocidade estejam vazias.
         rawDataRanhurado.push({
           dateISO: parsedDate, 
           equip: String(row[2] || '').trim() || 'Ranhurado',
-          velLinha: row[3] || '-',
-          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
-          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
+          velLinha: row[3] || '-', // Pega a velocidade da linha (Coluna D)
+          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-', // Colunas F, G, H
+          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-', // Colunas J, K, L
           obs: row[12] || ''
         });
       }
