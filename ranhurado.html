@@ -119,6 +119,7 @@
   
   .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 12%; color: #f8fafc;}
   .col-date { font-weight: bold; width: 10%; color: #cbd5e1; }
+  .col-vel-linha { width: 10%; color: #94a3b8; }
   
   .col-obs { 
     text-align: justify; 
@@ -126,7 +127,7 @@
     font-size: 0.7rem; 
     color: #cbd5e1; 
     background: #0f172a !important; 
-    width: 33%;
+    width: 27%;
     line-height: 1.3;
   }
   
@@ -188,7 +189,7 @@
   let rawDataRanhurado = [];
   const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  // --- CONVERSÃO BLINDADA DE DATA (Garante padrão ISO YYYY-MM-DD) ---
+  // --- CONVERSÃO DE DATA ---
   function parseExcelDate(val) {
     if (!val) return null;
     
@@ -200,7 +201,6 @@
     }
     
     if (typeof val === 'number') {
-        // O Excel conta os dias a partir de 30/12/1899
         const date = new Date(Math.round((val - 25569) * 86400 * 1000));
         const y = date.getUTCFullYear();
         const m = String(date.getUTCMonth() + 1).padStart(2, '0');
@@ -285,10 +285,12 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
+        // Pula apenas se não houver data na coluna B
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
-        if (!row[5] && !row[9]) continue;
 
         let parsedDate = parseExcelDate(row[1]);
+        
+        // BLINDAGEM: Se a string não parece uma data válida, ignora a linha (evita pegar textos soltos)
         if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
@@ -312,9 +314,7 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
-    // Extrai os meses disponíveis (ex: 2019-11)
     let uniqueMonths = [...new Set(rawDataRanhurado.map(d => d.dateISO.substring(0, 7)))];
-    // Ordena decrescente (2020-03, 2020-02, 2019-12, etc.)
     uniqueMonths.sort((a, b) => b.localeCompare(a));
 
     const secEl = document.createElement('div');
@@ -349,6 +349,7 @@
             <tr>
               <th rowspan="2" class="col-date">Data Coleta</th>
               <th rowspan="2" class="col-equip">Equipamento</th>
+              <th rowspan="2" class="col-vel-linha">Vel. Linha<br>(Mts/min)</th>
               <th colspan="3">Lado Operador (LO)</th>
               <th colspan="3">Lado Motor (LM)</th>
               <th rowspan="2" class="col-obs">Observações / Diagnóstico</th>
@@ -371,15 +372,12 @@
     const monthSelect = document.getElementById('month-select');
     if (!monthSelect) return;
 
-    const selectedMonth = monthSelect.value; // Ex: 2019-11
+    const selectedMonth = monthSelect.value;
     const tbody = document.getElementById('tbody-ranhurado');
 
     tbody.innerHTML = '';
 
-    // Filtra todas as coletas do mês selecionado
     let rowsData = rawDataRanhurado.filter(d => d.dateISO.startsWith(selectedMonth));
-
-    // ORDENAÇÃO DA TABELA: Mais recente para a mais antiga (Ex: 20/12 em cima de 18/12)
     rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
     if (rowsData.length > 0) {
@@ -388,6 +386,7 @@
         tr.innerHTML = `
           <td class="col-date">${formatDateBR(rowData.dateISO)}</td>
           <td class="col-equip">${rowData.equip}</td>
+          <td class="col-vel-linha">${rowData.velLinha}</td>
           <td class="${getColorClass(rowData.lo_vel, 'vel')}">${rowData.lo_vel}</td>
           <td class="${getColorClass(rowData.lo_acc, 'acc')}">${rowData.lo_acc}</td>
           <td class="${getColorClass(rowData.lo_env, 'env')}">${rowData.lo_env}</td>
@@ -400,7 +399,7 @@
       });
     } else {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td colspan="9" style="text-align:center; color: var(--muted);">Nenhuma coleta neste mês.</td>`;
+      tr.innerHTML = `<td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Nenhuma coleta neste mês.</td>`;
       tbody.appendChild(tr);
     }
   }
