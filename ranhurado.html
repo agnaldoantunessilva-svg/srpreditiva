@@ -209,6 +209,12 @@
     }
     
     const strVal = String(val).trim();
+    
+    // Trava de segurança: só tenta processar se parecer uma data (ter / ou - e 4 dígitos)
+    if (!/[\-\/]/.test(strVal) || !/\d{4}/.test(strVal)) {
+        return null; 
+    }
+
     if (strVal.includes('/')) {
         const parts = strVal.split('/');
         if(parts.length === 3) {
@@ -285,8 +291,6 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Pula APENAS se não houver a célula B (Data). 
-        // As colunas de velocidade podem estar vazias que a linha será mostrada!
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
@@ -377,8 +381,6 @@
     tbody.innerHTML = '';
 
     let rowsData = rawDataRanhurado.filter(d => d.dateISO.startsWith(selectedMonth));
-    
-    // Ordena da mais recente para a mais antiga
     rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
     if (rowsData.length > 0) {
