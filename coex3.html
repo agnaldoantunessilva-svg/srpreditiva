@@ -125,11 +125,11 @@
 
 <div class="toolbar">
   <div>
-    <label for="dataIni">Data inicial (Segunda)</label>
+    <label for="dataIni">Data inicial (Quinta anterior)</label>
     <input type="date" id="dataIni">
   </div>
   <div>
-    <label for="dataFim">Data final (Sexta)</label>
+    <label for="dataFim">Data final (Sexta atual)</label>
     <input type="date" id="dataFim">
   </div>
   <button id="btnLimpar" class="secondary">Limpar filtro</button>
@@ -179,19 +179,27 @@
   const tbody     = document.getElementById("tbody");
   const contador  = document.getElementById("contador");
 
+  // --- Lógica de Datas: Quinta da semana passada até Sexta da semana atual ---
   function setDatasPadrao() {
     const hoje = new Date();
-    const diaSemana = hoje.getDay(); 
-    const diffSeg = hoje.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1); 
-    const segunda = new Date(hoje.setDate(diffSeg));
-    const sexta = new Date(segunda);
-    sexta.setDate(segunda.getDate() + 4);
+    const diaSemana = hoje.getDay(); // 0=Dom, 1=Seg, ..., 5=Sex, 6=Sáb
+    
+    // Calcula a Sexta-feira da semana atual
+    // Se hoje for Domingo(0), a sexta foi há 2 dias. Se for Segunda(1), a sexta será daqui a 4 dias.
+    const diffSexta = 5 - diaSemana; 
+    const sextaAtual = new Date(hoje);
+    sextaAtual.setDate(hoje.getDate() + diffSexta);
+    
+    // Calcula a Quinta-feira da semana anterior (7 dias antes da quinta atual)
+    const diffQuintaAtual = 4 - diaSemana;
+    const quintaPassada = new Date(hoje);
+    quintaPassada.setDate(hoje.getDate() + diffQuintaAtual - 7);
 
     const pad = n => String(n).padStart(2, "0");
     const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-    dataIni.value = fmtInputDate(segunda);
-    dataFim.value = fmtInputDate(sexta);
+    dataIni.value = fmtInputDate(quintaPassada);
+    dataFim.value = fmtInputDate(sextaAtual);
   }
 
   const setStatus = (msg, tipo = "") => {
@@ -262,31 +270,29 @@
         if (equip.toLowerCase() === "equipto.") continue;
         if (!dt) continue;
 
-        // O MAPEAMENTO CORRETO PELA LETRA DA COLUNA (conta o E vazio)
+        // MAPEAMENTO PELA LETRA DA COLUNA NA PLANILHA
         // A=0, B=1, C=2, D=3, E=4 (vazio)
-        // F=5 (Vel 1H), G=6 (Acc 1H), H=7 (Env 1H)
-        // I=8 (Vel 2H), J=9 (Acc 2H), K=10 (Env 2H)
-        // L=11 (Vel 2A) -> O valor 0.273 está aqui!
-        // M=12 (Diagnóstico) -> O texto "Códigos normais" está aqui!
+        // F=5, G=6, H=7 (1H)
+        // I=8, J=9, K=10 (2H)
+        // L=11 (2A)
+        // M=12 (Diagnóstico)
         
-        const valL = row[11]; // Coluna L
-        const valM = row[12]; // Coluna M
+        const valL = row[11]; 
+        const valM = row[12]; 
 
-        // Separação inteligente para evitar deslocamento se a coluna M estiver oculta
         let vel2A = "";
         let diag = "";
 
-        // Se o valor da L for número, é a Vel 2A
+        // Verifica se a L é número (2A)
         if (valL != null && valL !== "" && !isNaN(Number(valL))) {
           vel2A = valL;
         } else if (valL != null && valL !== "") {
-          // Se for texto na L, joga no diagnóstico
           diag = String(valL).trim();
         }
 
-        // Se houver algo na M, junta ou define como diagnóstico
+        // Verifica se a M é texto (Diagnóstico)
         if (valM != null && valM !== "") {
-          if (diag) diag += " - "; // Se já tiver algo, concatena
+          if (diag) diag += " - "; 
           diag += String(valM).trim();
         }
 
@@ -373,6 +379,7 @@
     render();
   });
 
+  // Inicializa
   setDatasPadrao();
   carregarPlanilhaAuto();
 
