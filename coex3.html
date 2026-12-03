@@ -16,7 +16,7 @@
   .header-container {
     display: flex;
     flex-direction: column;
-    align-items: center; /* Centraliza tudo */
+    align-items: center;
     background: #fff;
     padding: 20px;
     border-radius: 8px;
@@ -40,7 +40,7 @@
     font-size: 1.4rem;
     margin: 0;
     color: #1e3a8a;
-    text-align: center; /* Título centralizado */
+    text-align: center;
   }
 
   /* BARRA DE FERRAMENTAS */
@@ -89,7 +89,7 @@
   tbody td {
     padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
     border-right: 1px solid #f0f0f0;
-    text-align: center; /* Centraliza os dados */
+    text-align: center;
   }
   tbody tr:nth-child(even) { background: #f9fafb; }
   tbody tr:hover { background: #eef4ff; }
@@ -101,7 +101,7 @@
     min-width: 350px; 
     max-width: 500px; 
     font-size: .8rem; 
-    text-align: left; /* Texto à esquerda para facilitar leitura */
+    text-align: left;
     padding-left: 15px;
   }
   td.diag.alerta { color: #b91c1c; font-weight: 600; }
@@ -113,7 +113,6 @@
 </head>
 <body>
 
-<!-- LOGOS E TÍTULO -->
 <div class="header-container">
   <div class="header-logos">
     <img src="polo.png" alt="Logo Polo" onerror="this.style.display='none'">
@@ -167,7 +166,6 @@
   </table>
 </div>
 
-<!-- SheetJS -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (() => {
@@ -181,7 +179,6 @@
   const tbody     = document.getElementById("tbody");
   const contador  = document.getElementById("contador");
 
-  // Define datas padrao (Segunda e Sexta atual)
   function setDatasPadrao() {
     const hoje = new Date();
     const diaSemana = hoje.getDay(); 
@@ -258,14 +255,40 @@
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        // Fixando a leitura pelas colunas exatas da planilha (A=0, B=1, C=2...)
-        // B(1)=Data, C(2)=Equipamento, D(3)=Vel Linha
         const dt = toDate(row[1]);
         const equip = String(row[2] ?? "").trim();
         
         if (!dt && !equip) continue;
         if (equip.toLowerCase() === "equipto.") continue;
         if (!dt) continue;
+
+        // O MAPEAMENTO CORRETO PELA LETRA DA COLUNA (conta o E vazio)
+        // A=0, B=1, C=2, D=3, E=4 (vazio)
+        // F=5 (Vel 1H), G=6 (Acc 1H), H=7 (Env 1H)
+        // I=8 (Vel 2H), J=9 (Acc 2H), K=10 (Env 2H)
+        // L=11 (Vel 2A) -> O valor 0.273 está aqui!
+        // M=12 (Diagnóstico) -> O texto "Códigos normais" está aqui!
+        
+        const valL = row[11]; // Coluna L
+        const valM = row[12]; // Coluna M
+
+        // Separação inteligente para evitar deslocamento se a coluna M estiver oculta
+        let vel2A = "";
+        let diag = "";
+
+        // Se o valor da L for número, é a Vel 2A
+        if (valL != null && valL !== "" && !isNaN(Number(valL))) {
+          vel2A = valL;
+        } else if (valL != null && valL !== "") {
+          // Se for texto na L, joga no diagnóstico
+          diag = String(valL).trim();
+        }
+
+        // Se houver algo na M, junta ou define como diagnóstico
+        if (valM != null && valM !== "") {
+          if (diag) diag += " - "; // Se já tiver algo, concatena
+          diag += String(valM).trim();
+        }
 
         todosDados.push({
           dt,
@@ -274,21 +297,16 @@
           equip,
           velLinha: numOrBlank(row[3]),
           
-          // 1H (Colunas F, G, H)
           vel1H: numOrBlank(row[5]),  
           acc1H: numOrBlank(row[6]),  
           env1H: numOrBlank(row[7]),  
           
-          // 2H (Colunas I, J, K)
           vel2H: numOrBlank(row[8]),  
           acc2H: numOrBlank(row[9]),  
           env2H: numOrBlank(row[10]), 
           
-          // 2A (Coluna L)
-          vel2A: numOrBlank(row[11]), 
-          
-          // Diagnóstico (Coluna N - Índice 13)
-          diag: String(row[13] ?? "").trim() 
+          vel2A: vel2A, 
+          diag: diag
         });
       }
 
@@ -355,7 +373,6 @@
     render();
   });
 
-  // INICIALIZAÇÃO
   setDatasPadrao();
   carregarPlanilhaAuto();
 
