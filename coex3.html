@@ -242,6 +242,7 @@
         return;
       }
 
+      // Extrai todas as células preenchendo os espaços vazios com null
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
       let headerRow = -1;
@@ -255,49 +256,71 @@
         return;
       }
 
+      // --- A MÁGICA ESTÁ AQUI ---
+      // Encontra o índice exato da coluna "Data Coleta" no array (ignorando colunas ocultas)
+      const colDataIndex = aoa[headerRow].findIndex(c => String(c).trim().toLowerCase() === "data coleta");
+
       todosDados = [];
       for (let r = headerRow + 1; r < aoa.length; r++) {
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        // Lendo usando a posição exata das letras no Excel para evitar deslocamento
-        // A=0, B=1, C=2, D=3, E=4 (oculta), F=5, G=6, H=7, I=8, J=9, K=10, L=11, M=12
-        const dt = toDate(row[1]); // B
-        const equip = String(row[2] ?? "").trim(); // C
+        // A partir da coluna "Data Coleta", os dados seguem numa sequência lógica:
+        const dt = toDate(row[colDataIndex]);
+        const equip = String(row[colDataIndex + 1] ?? "").trim();
         
         if (!dt && !equip) continue;
         if (equip.toLowerCase() === "equipto.") continue;
         if (!dt) continue;
 
-        // O texto de recomendação está na L (índice 11)
-        // Caso haja mesclagem (M), ele pode cair no índice 12. Verificamos os dois.
+        // Extração relativa à coluna Data
+        const velLinha = numOrBlank(row[colDataIndex + 2]);
+        
+        // 1H
+        const vel1H = numOrBlank(row[colDataIndex + 4]);
+        const acc1H = numOrBlank(row[colDataIndex + 5]);
+        const env1H = numOrBlank(row[colDataIndex + 6]);
+        
+        // 2H
+        const vel2H = numOrBlank(row[colDataIndex + 7]);
+        const acc2H = numOrBlank(row[colDataIndex + 8]);
+        const env2H = numOrBlank(row[colDataIndex + 9]);
+        
+        // 2A (Pode estar na posição 10)
+        const val2A = row[colDataIndex + 10];
+        
+        // Diagnóstico (Pode estar na posição 11 ou 12 dependendo do merge)
+        const valDiag = row[colDataIndex + 11] || row[colDataIndex + 12]; 
+
+        let vel2A = "";
         let diag = "";
-        if (row[11] != null && row[11] !== "" && isNaN(Number(row[11]))) {
-          diag = String(row[11]).trim();
-        } else if (row[12] != null && row[12] !== "" && isNaN(Number(row[12]))) {
-          diag = String(row[12]).trim();
+
+        // Se val2A for número, ele é a Velocidade 2A. Se for texto, é o Diagnóstico.
+        if (val2A != null && val2A !== "" && !isNaN(Number(val2A))) {
+          vel2A = val2A;
+        } else if (val2A != null && val2A !== "") {
+          diag = String(val2A).trim();
+        }
+
+        // Junta o diagnóstico caso tenha ficado na próxima coluna
+        if (valDiag != null && valDiag !== "" && isNaN(Number(valDiag))) {
+          if (diag) diag += " - ";
+          diag += String(valDiag).trim();
         }
 
         todosDados.push({
           dt,
           iso: isoDate(dt),
-          dtStr: dt ? fmtDate(dt) : String(row[1] ?? ""),
+          dtStr: dt ? fmtDate(dt) : String(row[colDataIndex] ?? ""),
           equip,
-          velLinha: numOrBlank(row[3]), // D
-          
-          // 1H (F, G, H)
-          vel1H: numOrBlank(row[5]),  
-          acc1H: numOrBlank(row[6]),  
-          env1H: numOrBlank(row[7]),  
-          
-          // 2H (I, J, K)
-          vel2H: numOrBlank(row[8]),  
-          acc2H: numOrBlank(row[9]),  
-          env2H: numOrBlank(row[10]), 
-          
-          // 2A (L)
-          vel2A: numOrBlank(row[11]), 
-          
+          velLinha: velLinha,
+          vel1H: vel1H,  
+          acc1H: acc1H,  
+          env1H: env1H,  
+          vel2H: vel2H,  
+          acc2H: acc2H,  
+          env2H: env2H, 
+          vel2A: vel2A, 
           diag: diag
         });
       }
