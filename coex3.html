@@ -98,6 +98,7 @@
     box-shadow: 0 1px 3px rgba(0,0,0,.1); max-height: 70vh;
   }
   table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; }
+  
   thead th {
     position: sticky; top: 0; z-index: 2;
     background: #1e3a8a; color: #fff;
@@ -110,24 +111,32 @@
     font-size: .78rem;
     padding: 8px 10px;
   }
+
+  /* FUNDO ESCURO PARA AS CÉLULAS DA TABELA */
   tbody td {
-    padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
-    border-right: 1px solid #f0f0f0;
+    padding: 8px 12px; 
+    background-color: #2d3748; /* Fundo escuro */
+    color: #e2e8f0; 
+    border-bottom: 1px solid #4a5568; 
+    border-right: 1px solid #4a5568;
     text-align: center;
   }
-  /* Mantém a cor do Excel e tira as listras do css para não misturar */
-  tbody td[style*="background-color"] {
-    background-color: inherit; 
-  }
-  tbody tr:nth-child(even) td:not([style*="background-color"]) { 
-    background: #f9fafb; 
-  }
-  tbody tr:hover td:not([style*="background-color"]) { 
-    background: #eef4ff; 
+
+  tbody tr:hover td { 
+    background-color: #4a5568; 
   }
   
-  td.num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+  td.num { 
+    text-align: center; 
+    font-variant-numeric: tabular-nums; 
+    font-weight: 700; 
+  }
   
+  /* CLASSES DE CORES PARA OS NÚMEROS */
+  .text-green { color: #22c55e; }  /* Verde */
+  .text-red { color: #ef4444; }    /* Vermelho */
+  .text-yellow { color: #eab308; } /* Amarelo */
+
   td.diag { 
     white-space: normal; 
     min-width: 350px; 
@@ -136,10 +145,12 @@
     text-align: left;
     padding-left: 15px;
     font-weight: normal;
+    color: #cbd5e1;
   }
-  td.diag.alerta { color: #b91c1c; font-weight: 600; }
   
-  .col-sep { border-left: 2px solid #c7d2fe; }
+  td.diag.alerta { color: #f87171; font-weight: 600; } 
+  
+  .col-sep { border-left: 2px solid #64748b; }
   .empty { padding: 30px; text-align: center; color: #777; }
   .count { font-size: .85rem; color: #444; margin-bottom: 8px; font-weight: 500; }
 </style>
@@ -245,19 +256,6 @@
   const isoDate = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "";
   const numOrBlank = v => (v === "" || v == null) ? "" : v;
 
-  // FUNÇÃO PARA PEGAR A COR DA CÉLULA DO EXCEL
-  function getColor(ws, r, c) {
-    if (!ws[XLSX.utils.encode_cell({ r: r, c: c })]) return "";
-    const cell = ws[XLSX.utils.encode_cell({ r: r, c: c })];
-    if (cell.s && cell.s.fill && cell.s.fill.fgColor && cell.s.fill.fgColor.rgb) {
-      let rgb = cell.s.fill.fgColor.rgb;
-      // Algumas versões do Excel retornam ARGB (com opacidade no início). Removemos se for o caso.
-      if (rgb.length === 8) rgb = rgb.substring(2); 
-      return "#" + rgb;
-    }
-    return "";
-  }
-
   async function carregarPlanilhaAuto() {
     try {
       setStatus("Buscando planilha automaticamente...", "loading");
@@ -266,8 +264,7 @@
       if (!resposta.ok) throw new Error(`Arquivo ${EXCEL_FILE} não encontrado na pasta.`);
       
       const buf = await resposta.arrayBuffer();
-      // Adicionado cellStyles: true para ler as cores de fundo
-      const wb = XLSX.read(buf, { type: "array", cellDates: true, cellStyles: true });
+      const wb = XLSX.read(buf, { type: "array", cellDates: true });
       const ws = wb.Sheets[SHEET_NAME];
       
       if (!ws) {
@@ -289,18 +286,12 @@
         return;
       }
 
-      const headers = aoa[headerRow].map(c => String(c).trim().toLowerCase());
       const idx = {
-        data: headers.findIndex(h => h === "data coleta"),
-        equip: headers.findIndex(h => h === "equipto." || h === "equipto"),
-        velLinha: headers.findIndex(h => h.includes("veloc")),
-        diag: headers.findIndex(h => h.includes("diagnóstico"))
+        data: 0, equip: 1, velLinha: 2,
+        vel1H: 4, acc1H: 5, env1H: 6,
+        vel2H: 7, acc2H: 8, env2H: 9,
+        vel2A: 10, diag: 11
       };
-
-      // Fixando as posições exatas (E=4, H=7, K=10)
-      idx.vel1H = 4; idx.acc1H = 5; idx.env1H = 6;
-      idx.vel2H = 7; idx.acc2H = 8; idx.env2H = 9;
-      idx.vel2A = 10;
 
       todosDados = [];
       
@@ -312,7 +303,6 @@
         if (!dt) continue;
 
         todosDados.push({
-          rowIndex: r, // Guarda o index da linha original para buscar a cor
           dt,
           iso: isoDate(dt),
           dtStr: fmtDate(dt),
@@ -322,16 +312,12 @@
           vel1H: numOrBlank(row[idx.vel1H]),  
           acc1H: numOrBlank(row[idx.acc1H]),  
           env1H: numOrBlank(row[idx.env1H]),  
-          cVel1H: getColor(ws, r, idx.vel1H), cAcc1H: getColor(ws, r, idx.acc1H), cEnv1H: getColor(ws, r, idx.env1H),
 
           vel2H: numOrBlank(row[idx.vel2H]),  
           acc2H: numOrBlank(row[idx.acc2H]),  
           env2H: numOrBlank(row[idx.env2H]), 
-          cVel2H: getColor(ws, r, idx.vel2H), cAcc2H: getColor(ws, r, idx.acc2H), cEnv2H: getColor(ws, r, idx.env2H),
 
           vel2A: numOrBlank(row[idx.vel2A]), 
-          cVel2A: getColor(ws, r, idx.vel2A),
-          
           diag: String(row[idx.diag] ?? "").trim()
         });
       }
@@ -393,33 +379,42 @@
 
     contador.textContent = `Exibindo ${linhas.length} registro(s)${label}`;
 
-    // Cria a string HTML com as cores aplicadas inline
     tbody.innerHTML = linhas.map(d => {
       const diagTxt = d.diag || "";
-      const alerta = /defeito|vibra|vazamento|folga|substituir|troca|inspecionar|verificar/i.test(diagTxt);
       
-      const styleVel1H = d.cVel1H ? `style="background-color: ${d.cVel1H};"` : '';
-      const styleAcc1H = d.cAcc1H ? `style="background-color: ${d.cAcc1H};"` : '';
-      const styleEnv1H = d.cEnv1H ? `style="background-color: ${d.cEnv1H};"` : '';
+      // LÓGICA DE TRÊS NÍVEIS DE ALERTA:
+      // 1. Vermelho: Crítico (Troca, defeito, substituir, vazamento)
+      // 2. Amarelo: Atenção (Monitorar, subindo, avaliar, aguardar)
+      // 3. Verde: Normal
+      
+      const isCritical = /defeito|substituir|troca|vazamento|corrigir|quebra/i.test(diagTxt);
+      const isWarning = /monitorar|subindo|avaliar|aguardar|atenção|verificar|inspecionar|deficiencia/i.test(diagTxt);
 
-      const styleVel2H = d.cVel2H ? `style="background-color: ${d.cVel2H};"` : '';
-      const styleAcc2H = d.cAcc2H ? `style="background-color: ${d.cAcc2H};"` : '';
-      const styleEnv2H = d.cEnv2H ? `style="background-color: ${d.cEnv2H};"` : '';
+      let numColorClass = "text-green"; // Padrão
+      let diagClass = "";
 
-      const styleVel2A = d.cVel2A ? `style="background-color: ${d.cVel2A};"` : '';
+      if (isCritical) {
+        numColorClass = "text-red";
+        diagClass = "alerta"; // Pinta o texto do diagnóstico de vermelho
+      } else if (isWarning) {
+        numColorClass = "text-yellow";
+      }
 
       return `<tr>
         <td>${d.dtStr}</td>
         <td>${d.equip}</td>
         <td class="num">${d.velLinha}</td>
-        <td class="num" ${styleVel1H}>${d.vel1H}</td>
-        <td class="num" ${styleAcc1H}>${d.acc1H}</td>
-        <td class="num" ${styleEnv1H}>${d.env1H}</td>
-        <td class="num col-sep" ${styleVel2H}>${d.vel2H}</td>
-        <td class="num" ${styleAcc2H}>${d.acc2H}</td>
-        <td class="num" ${styleEnv2H}>${d.env2H}</td>
-        <td class="num col-sep" ${styleVel2A}>${d.vel2A}</td>
-        <td class="diag col-sep${alerta ? " alerta" : ""}">${diagTxt}</td>
+        
+        <td class="num ${numColorClass}">${d.vel1H}</td>
+        <td class="num ${numColorClass}">${d.acc1H}</td>
+        <td class="num ${numColorClass}">${d.env1H}</td>
+        
+        <td class="num col-sep ${numColorClass}">${d.vel2H}</td>
+        <td class="num ${numColorClass}">${d.acc2H}</td>
+        <td class="num ${numColorClass}">${d.env2H}</td>
+        
+        <td class="num col-sep ${numColorClass}">${d.vel2A}</td>
+        <td class="diag col-sep ${diagClass}">${diagTxt}</td>
       </tr>`;
     }).join("");
   }
