@@ -18,7 +18,7 @@
     flex-direction: column;
     align-items: center;
     background: #fff;
-    padding: 20px;
+    padding: 25px 20px; /* Aumentado um pouco o padding para acomodar as logos maiores */
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
     margin-bottom: 16px;
@@ -27,13 +27,14 @@
   .header-logos {
     position: absolute;
     left: 20px;
-    top: 20px;
+    top: 50%; /* Centraliza verticalmente */
+    transform: translateY(-50%);
     display: flex;
     gap: 20px;
     align-items: center;
   }
   .header-logos img {
-    height: 45px;
+    height: 58px; /* Aumento de 130% em relação aos 45px anteriores */
     object-fit: contain;
   }
   .header-title h1 {
@@ -125,7 +126,7 @@
 
 <div class="toolbar">
   <div>
-    <label for="dataIni">Data inicial (Quinta anterior)</label>
+    <label for="dataIni">Data inicial (21 dias atrás)</label>
     <input type="date" id="dataIni">
   </div>
   <div>
@@ -243,21 +244,23 @@
         data: headers.findIndex(h => h === "data coleta"),
         equip: headers.findIndex(h => h === "equipto." || h === "equipto"),
         velLinha: headers.findIndex(h => h.includes("veloc")),
-        vel1H: headers.findIndex(h => h.includes("vel (mm/s)")), // Primeira ocorrência
-        acc1H: headers.findIndex(h => h.includes("acc (g´s)")),
-        env1H: headers.findIndex(h => h.includes("env (g´e)")),
-        vel2H: headers.lastIndexOf("vel (mm/s)"), // Última ocorrência
-        acc2H: headers.lastIndexOf("acc (g´s)"),
-        env2H: headers.lastIndexOf("env (g´e)"),
         diag: headers.findIndex(h => h.includes("diagnóstico"))
       };
 
-      // Lógica especial para a Vel 2A (que está no meio, após os Acc/Env)
-      // Encontra todas as colunas de Vel, a penúltima é a 2A, a última é 2H
+      // Mapeamento das múltiplas colunas de Velocidade (1H, 2A, 2H)
       const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
       idx.vel1H = velIndices[0];
       idx.vel2A = velIndices[1];
       idx.vel2H = velIndices[2];
+
+      // Mapeamento de Acc e Env (pega a primeira e a última ocorrência)
+      const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
+      idx.acc1H = accIndices[0];
+      idx.acc2H = accIndices[accIndices.length - 1];
+
+      const envIndices = headers.map((h, i) => h.includes("env (g´e)") ? i : -1).filter(i => i !== -1);
+      idx.env1H = envIndices[0];
+      idx.env2H = envIndices[envIndices.length - 1];
 
       todosDados = [];
       
@@ -268,7 +271,7 @@
         
         const dt = toDate(row[idx.data]); 
         
-        // Se não for data válida, ignora a linha (pula rodapés e totais)
+        // Se não for data válida, ignora a linha
         if (!dt) continue;
 
         todosDados.push({
@@ -298,7 +301,9 @@
       }
 
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
-      setDatasBaseadasNaPlanilha();
+      
+      // Define os calendários baseados na data atual (Hoje)
+      setDatasAtuais();
       render();
       
     } catch (err) {
@@ -308,29 +313,24 @@
     }
   }
 
-  // --- Ajusta o calendário para a semana do último registro encontrado ---
-  function setDatasBaseadasNaPlanilha() {
-    if (todosDados.length === 0) return;
-
-    let maxDate = todosDados[0].dt;
-    for (let i = 1; i < todosDados.length; i++) {
-      if (todosDados[i].dt > maxDate) {
-        maxDate = todosDados[i].dt;
-      }
-    }
-
-    const diaSemana = maxDate.getDay(); 
-    const diffSexta = 5 - diaSemana; 
-    const sextaAtual = new Date(maxDate);
-    sextaAtual.setDate(maxDate.getDate() + diffSexta);
+  // --- Ajusta o calendário baseado na data de HOJE ---
+  function setDatasAtuais() {
+    const hoje = new Date();
+    const diaSemana = hoje.getDay(); 
     
-    const diffQuintaAtual = 4 - diaSemana;
-    const quintaPassada = new Date(maxDate);
-    quintaPassada.setDate(maxDate.getDate() + diffQuintaAtual - 7);
+    // Encontra a Sexta-feira da semana atual
+    // Se hoje for Sábado (6) ou Domingo (0), a sexta foi há 1 ou 2 dias atrás.
+    const diffSexta = 5 - diaSemana; 
+    const sextaAtual = new Date(hoje);
+    sextaAtual.setDate(hoje.getDate() + diffSexta);
+    
+    // A Data Inicial é 21 dias antes da Sexta-feira atual
+    const dataInicio = new Date(sextaAtual);
+    dataInicio.setDate(sextaAtual.getDate() - 21);
 
     const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-    dataIni.value = fmtInputDate(quintaPassada);
+    dataIni.value = fmtInputDate(dataInicio);
     dataFim.value = fmtInputDate(sextaAtual);
   }
 
@@ -346,7 +346,7 @@
     });
 
     if (!linhas.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum registro para a data selecionada.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum registro para o período selecionado.</td></tr>`;
       contador.textContent = "";
       return;
     }
