@@ -224,68 +224,94 @@
 
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
+      // 1. ENCONTRA A LINHA DO CABEÇALHO
       let headerRow = -1;
       for (let i = 0; i < aoa.length; i++) {
-        if (aoa[i].some(c => String(c).trim().toLowerCase() === "data coleta")) {
+        if (aoa[i] && aoa[i].some(c => String(c).trim().toLowerCase() === "data coleta")) {
           headerRow = i; break;
         }
       }
+      
       if (headerRow === -1) {
         setStatus("Cabeçalho 'Data Coleta' não encontrado.", "error");
         return;
       }
 
+      // 2. MAPEIA AS COLUNAS EXATAS PELO NOME DO CABEÇALHO
+      const headers = aoa[headerRow].map(c => String(c).trim().toLowerCase());
+      const idx = {
+        data: headers.findIndex(h => h === "data coleta"),
+        equip: headers.findIndex(h => h === "equipto." || h === "equipto"),
+        velLinha: headers.findIndex(h => h.includes("veloc")),
+        vel1H: headers.findIndex(h => h.includes("vel (mm/s)")), // Primeira ocorrência
+        acc1H: headers.findIndex(h => h.includes("acc (g´s)")),
+        env1H: headers.findIndex(h => h.includes("env (g´e)")),
+        vel2H: headers.lastIndexOf("vel (mm/s)"), // Última ocorrência
+        acc2H: headers.lastIndexOf("acc (g´s)"),
+        env2H: headers.lastIndexOf("env (g´e)"),
+        diag: headers.findIndex(h => h.includes("diagnóstico"))
+      };
+
+      // Lógica especial para a Vel 2A (que está no meio, após os Acc/Env)
+      // Encontra todas as colunas de Vel, a penúltima é a 2A, a última é 2H
+      const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
+      idx.vel1H = velIndices[0];
+      idx.vel2A = velIndices[1];
+      idx.vel2H = velIndices[2];
+
       todosDados = [];
+      
+      // 3. PROCESSA OS DADOS A PARTIR DO CABEÇALHO
       for (let r = headerRow + 1; r < aoa.length; r++) {
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        // MAPEAMENTO DEFINITIVO BASEADO NA IMAGEM DO EXCEL
-        const dt = toDate(row[0]); 
-        const equip = String(row[1] ?? "").trim();
+        const dt = toDate(row[idx.data]); 
         
-        if (!dt && !equip) continue;
-        if (equip.toLowerCase() === "equipto.") continue;
+        // Se não for data válida, ignora a linha (pula rodapés e totais)
         if (!dt) continue;
 
         todosDados.push({
           dt,
           iso: isoDate(dt),
-          dtStr: dt ? fmtDate(dt) : String(row[0] ?? ""),
-          equip,
-          velLinha: numOrBlank(row[2]),
+          dtStr: fmtDate(dt),
+          equip: String(row[idx.equip] ?? "").trim(),
+          velLinha: numOrBlank(row[idx.velLinha]),
           
-          vel1H: numOrBlank(row[3]),  
-          acc1H: numOrBlank(row[4]),  
-          env1H: numOrBlank(row[5]),  
+          vel1H: numOrBlank(row[idx.vel1H]),  
+          acc1H: numOrBlank(row[idx.acc1H]),  
+          env1H: numOrBlank(row[idx.env1H]),  
           
-          vel2H: numOrBlank(row[6]),  
-          acc2H: numOrBlank(row[7]),  
-          env2H: numOrBlank(row[8]), 
+          vel2H: numOrBlank(row[idx.vel2H]),  
+          acc2H: numOrBlank(row[idx.acc2H]),  
+          env2H: numOrBlank(row[idx.env2H]), 
           
-          vel2A: numOrBlank(row[9]), 
-          diag: String(row[10] ?? "").trim()
+          vel2A: numOrBlank(row[idx.vel2A]), 
+          diag: String(row[idx.diag] ?? "").trim()
         });
       }
 
+      if (todosDados.length === 0) {
+        setStatus(`Aviso: 0 registros. Verifique a planilha.`, "error");
+        tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum dado com data válida foi encontrado.</td></tr>`;
+        return;
+      }
+
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
-      
-      // NOVO: Após carregar, define as datas baseadas no último registro da planilha
       setDatasBaseadasNaPlanilha();
       render();
       
     } catch (err) {
       console.error(err);
-      setStatus("Falha ao carregar. Verifique se está no GitHub Space.", "error");
-      tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na pasta.</td></tr>`;
+      setStatus("Falha ao carregar: " + err.message, "error");
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar. Verifique se o arquivo <b>${EXCEL_FILE}</b> está no GitHub.</td></tr>`;
     }
   }
 
-  // --- NOVA FUNÇÃO: Pega a data mais recente do Excel e define a Quinta anterior e Sexta atual ---
+  // --- Ajusta o calendário para a semana do último registro encontrado ---
   function setDatasBaseadasNaPlanilha() {
     if (todosDados.length === 0) return;
 
-    // Encontra a data mais recente nos dados
     let maxDate = todosDados[0].dt;
     for (let i = 1; i < todosDados.length; i++) {
       if (todosDados[i].dt > maxDate) {
@@ -294,13 +320,10 @@
     }
 
     const diaSemana = maxDate.getDay(); 
-    
-    // Descobre a Sexta-feira da semana dessa data mais recente
     const diffSexta = 5 - diaSemana; 
     const sextaAtual = new Date(maxDate);
     sextaAtual.setDate(maxDate.getDate() + diffSexta);
     
-    // Descobre a Quinta-feira da semana anterior
     const diffQuintaAtual = 4 - diaSemana;
     const quintaPassada = new Date(maxDate);
     quintaPassada.setDate(maxDate.getDate() + diffQuintaAtual - 7);
@@ -364,7 +387,7 @@
     render();
   });
 
-  // Inicializa apenas a carga da planilha (o calendário será preenchido por ela)
+  // Inicia o carregamento
   carregarPlanilhaAuto();
 
 })();
