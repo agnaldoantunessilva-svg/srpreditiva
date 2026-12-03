@@ -182,15 +182,12 @@
   // --- Lógica de Datas: Quinta da semana passada até Sexta da semana atual ---
   function setDatasPadrao() {
     const hoje = new Date();
-    const diaSemana = hoje.getDay(); // 0=Dom, 1=Seg, ..., 5=Sex, 6=Sáb
+    const diaSemana = hoje.getDay(); 
     
-    // Calcula a Sexta-feira da semana atual
-    // Se hoje for Domingo(0), a sexta foi há 2 dias. Se for Segunda(1), a sexta será daqui a 4 dias.
     const diffSexta = 5 - diaSemana; 
     const sextaAtual = new Date(hoje);
     sextaAtual.setDate(hoje.getDate() + diffSexta);
     
-    // Calcula a Quinta-feira da semana anterior (7 dias antes da quinta atual)
     const diffQuintaAtual = 4 - diaSemana;
     const quintaPassada = new Date(hoje);
     quintaPassada.setDate(hoje.getDate() + diffQuintaAtual - 7);
@@ -245,6 +242,7 @@
         return;
       }
 
+      // Extrai todas as células preenchendo os espaços vazios com null
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
       let headerRow = -1;
@@ -258,59 +256,70 @@
         return;
       }
 
+      // --- A MÁGICA ESTÁ AQUI ---
+      // Encontra o índice exato da coluna "Data Coleta" no array (ignorando colunas ocultas)
+      const colDataIndex = aoa[headerRow].findIndex(c => String(c).trim().toLowerCase() === "data coleta");
+
       todosDados = [];
       for (let r = headerRow + 1; r < aoa.length; r++) {
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        const dt = toDate(row[1]);
-        const equip = String(row[2] ?? "").trim();
+        // A partir da coluna "Data Coleta", os dados seguem numa sequência lógica:
+        const dt = toDate(row[colDataIndex]);
+        const equip = String(row[colDataIndex + 1] ?? "").trim();
         
         if (!dt && !equip) continue;
         if (equip.toLowerCase() === "equipto.") continue;
         if (!dt) continue;
 
-        // MAPEAMENTO PELA LETRA DA COLUNA NA PLANILHA
-        // A=0, B=1, C=2, D=3, E=4 (vazio)
-        // F=5, G=6, H=7 (1H)
-        // I=8, J=9, K=10 (2H)
-        // L=11 (2A)
-        // M=12 (Diagnóstico)
+        // Extração relativa à coluna Data
+        const velLinha = numOrBlank(row[colDataIndex + 2]);
         
-        const valL = row[11]; 
-        const valM = row[12]; 
+        // 1H
+        const vel1H = numOrBlank(row[colDataIndex + 4]);
+        const acc1H = numOrBlank(row[colDataIndex + 5]);
+        const env1H = numOrBlank(row[colDataIndex + 6]);
+        
+        // 2H
+        const vel2H = numOrBlank(row[colDataIndex + 7]);
+        const acc2H = numOrBlank(row[colDataIndex + 8]);
+        const env2H = numOrBlank(row[colDataIndex + 9]);
+        
+        // 2A (Pode estar na posição 10)
+        const val2A = row[colDataIndex + 10];
+        
+        // Diagnóstico (Pode estar na posição 11 ou 12 dependendo do merge)
+        const valDiag = row[colDataIndex + 11] || row[colDataIndex + 12]; 
 
         let vel2A = "";
         let diag = "";
 
-        // Verifica se a L é número (2A)
-        if (valL != null && valL !== "" && !isNaN(Number(valL))) {
-          vel2A = valL;
-        } else if (valL != null && valL !== "") {
-          diag = String(valL).trim();
+        // Se val2A for número, ele é a Velocidade 2A. Se for texto, é o Diagnóstico.
+        if (val2A != null && val2A !== "" && !isNaN(Number(val2A))) {
+          vel2A = val2A;
+        } else if (val2A != null && val2A !== "") {
+          diag = String(val2A).trim();
         }
 
-        // Verifica se a M é texto (Diagnóstico)
-        if (valM != null && valM !== "") {
-          if (diag) diag += " - "; 
-          diag += String(valM).trim();
+        // Junta o diagnóstico caso tenha ficado na próxima coluna
+        if (valDiag != null && valDiag !== "" && isNaN(Number(valDiag))) {
+          if (diag) diag += " - ";
+          diag += String(valDiag).trim();
         }
 
         todosDados.push({
           dt,
           iso: isoDate(dt),
-          dtStr: dt ? fmtDate(dt) : String(row[1] ?? ""),
+          dtStr: dt ? fmtDate(dt) : String(row[colDataIndex] ?? ""),
           equip,
-          velLinha: numOrBlank(row[3]),
-          
-          vel1H: numOrBlank(row[5]),  
-          acc1H: numOrBlank(row[6]),  
-          env1H: numOrBlank(row[7]),  
-          
-          vel2H: numOrBlank(row[8]),  
-          acc2H: numOrBlank(row[9]),  
-          env2H: numOrBlank(row[10]), 
-          
+          velLinha: velLinha,
+          vel1H: vel1H,  
+          acc1H: acc1H,  
+          env1H: env1H,  
+          vel2H: vel2H,  
+          acc2H: acc2H,  
+          env2H: env2H, 
           vel2A: vel2A, 
           diag: diag
         });
