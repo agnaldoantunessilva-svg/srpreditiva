@@ -34,7 +34,7 @@
     align-items: center;
   }
   .header-logos img {
-    height: 58px;
+    height: 58px; /* Aumento de 130% */
     object-fit: contain;
   }
   .header-title h1 {
@@ -46,7 +46,7 @@
 
   /* BARRA DE FERRAMENTAS */
   .toolbar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; /* align-items center para alinhar a imagem */
     background: #fff; padding: 14px 16px; border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px;
   }
@@ -62,7 +62,7 @@
     padding: 8px 16px; border: none; border-radius: 5px;
     background: #2563eb; color: #fff; font-size: .88rem;
     font-weight: 600; cursor: pointer;
-    margin-top: 15px;
+    margin-top: 15px; /* Alinha o botão com os inputs que têm label em cima */
   }
   .toolbar button:hover { background: #1d4ed8; }
   .toolbar button.secondary { background: #6b7280; }
@@ -76,10 +76,9 @@
     padding-left: 10px;
     border-left: 1px solid #ddd;
     margin-left: 10px;
-    margin-top: 15px;
   }
   .croqui-container img {
-    height: 50px;
+    height: 50px; /* Ajuste a altura conforme necessário */
     cursor: pointer;
     transition: transform 0.2s;
   }
@@ -87,7 +86,7 @@
     transform: scale(1.05);
   }
 
-  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; margin-top: 15px;}
+  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
   .status.error { color: #b91c1c; font-weight: 600; }
   .status.ok { color: #15803d; font-weight: 600; }
   .status.loading { color: #d97706; font-weight: 600; }
@@ -159,7 +158,7 @@
   
   <button id="btnLimpar" class="secondary">Limpar filtro</button>
   
-  <!-- CROQUI -->
+  <!-- CROQUI ADICIONADO AQUI -->
   <div class="croqui-container" title="Clique para ampliar o croqui">
     <img src="motor_coex3.png" alt="Croqui Motor COEX3" onclick="window.open(this.src, '_blank')" onerror="this.style.display='none'">
   </div>
@@ -277,15 +276,13 @@
         diag: headers.findIndex(h => h.includes("diagnóstico"))
       };
 
-      // Mapeamento seguro das colunas de Velocidade pela posição exata no Excel (A=0, B=1, etc.)
-      // Coluna E (Índice 4) = Vel 1H
-      // Coluna H (Índice 7) = Vel 2H
-      // Coluna K (Índice 10) = Vel 2A
-      idx.vel1H = 4; 
-      idx.vel2H = 7; 
-      idx.vel2A = 10; 
+      // Mapeamento das múltiplas colunas de Velocidade (1H, 2A, 2H)
+      const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
+      idx.vel1H = velIndices[0];
+      idx.vel2A = velIndices[1];
+      idx.vel2H = velIndices[2];
 
-      // Mapeamento de Acc e Env
+      // Mapeamento de Acc e Env (pega a primeira e a última ocorrência)
       const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
       idx.acc1H = accIndices[0];
       idx.acc2H = accIndices[accIndices.length - 1];
@@ -303,6 +300,7 @@
         
         const dt = toDate(row[idx.data]); 
         
+        // Se não for data válida, ignora a linha
         if (!dt) continue;
 
         todosDados.push({
@@ -333,6 +331,7 @@
 
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
       
+      // Define os calendários baseados na data atual (Hoje)
       setDatasAtuais();
       render();
       
@@ -343,14 +342,17 @@
     }
   }
 
+  // --- Ajusta o calendário baseado na data de HOJE ---
   function setDatasAtuais() {
     const hoje = new Date();
     const diaSemana = hoje.getDay(); 
     
+    // Encontra a Sexta-feira da semana atual
     const diffSexta = 5 - diaSemana; 
     const sextaAtual = new Date(hoje);
     sextaAtual.setDate(hoje.getDate() + diffSexta);
     
+    // A Data Inicial é 21 dias antes da Sexta-feira atual
     const dataInicio = new Date(sextaAtual);
     dataInicio.setDate(sextaAtual.getDate() - 21);
 
@@ -413,6 +415,7 @@
     render();
   });
 
+  // Inicia o carregamento
   carregarPlanilhaAuto();
 
 })();
