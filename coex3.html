@@ -18,7 +18,7 @@
     flex-direction: column;
     align-items: center;
     background: #fff;
-    padding: 25px 20px; /* Aumentado um pouco o padding para acomodar as logos maiores */
+    padding: 25px 20px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
     margin-bottom: 16px;
@@ -27,14 +27,14 @@
   .header-logos {
     position: absolute;
     left: 20px;
-    top: 50%; /* Centraliza verticalmente */
+    top: 50%;
     transform: translateY(-50%);
     display: flex;
     gap: 20px;
     align-items: center;
   }
   .header-logos img {
-    height: 58px; /* Aumento de 130% em relação aos 45px anteriores */
+    height: 58px; /* Aumento de 130% */
     object-fit: contain;
   }
   .header-title h1 {
@@ -46,9 +46,12 @@
 
   /* BARRA DE FERRAMENTAS */
   .toolbar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; /* align-items center para alinhar a imagem */
     background: #fff; padding: 14px 16px; border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px;
+  }
+  .toolbar-group {
+    display: flex; flex-direction: column;
   }
   .toolbar label { font-size: .8rem; font-weight: 600; color: #555; display: block; margin-bottom: 4px; }
   .toolbar input[type="date"] {
@@ -59,11 +62,30 @@
     padding: 8px 16px; border: none; border-radius: 5px;
     background: #2563eb; color: #fff; font-size: .88rem;
     font-weight: 600; cursor: pointer;
+    margin-top: 15px; /* Alinha o botão com os inputs que têm label em cima */
   }
   .toolbar button:hover { background: #1d4ed8; }
   .toolbar button.secondary { background: #6b7280; }
   .toolbar button.secondary:hover { background: #4b5563; }
   
+  /* CROQUI */
+  .croqui-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 10px;
+    border-left: 1px solid #ddd;
+    margin-left: 10px;
+  }
+  .croqui-container img {
+    height: 50px; /* Ajuste a altura conforme necessário */
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .croqui-container img:hover {
+    transform: scale(1.05);
+  }
+
   .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
   .status.error { color: #b91c1c; font-weight: 600; }
   .status.ok { color: #15803d; font-weight: 600; }
@@ -125,15 +147,22 @@
 </div>
 
 <div class="toolbar">
-  <div>
+  <div class="toolbar-group">
     <label for="dataIni">Data inicial (21 dias atrás)</label>
     <input type="date" id="dataIni">
   </div>
-  <div>
+  <div class="toolbar-group">
     <label for="dataFim">Data final (Sexta atual)</label>
     <input type="date" id="dataFim">
   </div>
+  
   <button id="btnLimpar" class="secondary">Limpar filtro</button>
+  
+  <!-- CROQUI ADICIONADO AQUI -->
+  <div class="croqui-container" title="Clique para ampliar o croqui">
+    <img src="motor_coex3.png" alt="Croqui Motor COEX3" onclick="window.open(this.src, '_blank')" onerror="this.style.display='none'">
+  </div>
+
   <span id="status" class="status loading">Buscando planilha automaticamente...</span>
 </div>
 
@@ -319,7 +348,6 @@
     const diaSemana = hoje.getDay(); 
     
     // Encontra a Sexta-feira da semana atual
-    // Se hoje for Sábado (6) ou Domingo (0), a sexta foi há 1 ou 2 dias atrás.
     const diffSexta = 5 - diaSemana; 
     const sextaAtual = new Date(hoje);
     sextaAtual.setDate(hoje.getDate() + diffSexta);
