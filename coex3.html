@@ -179,26 +179,6 @@
   const tbody     = document.getElementById("tbody");
   const contador  = document.getElementById("contador");
 
-  // --- Lógica de Datas: Quinta da semana passada até Sexta da semana atual ---
-  function setDatasPadrao() {
-    const hoje = new Date();
-    const diaSemana = hoje.getDay(); 
-    
-    const diffSexta = 5 - diaSemana; 
-    const sextaAtual = new Date(hoje);
-    sextaAtual.setDate(hoje.getDate() + diffSexta);
-    
-    const diffQuintaAtual = 4 - diaSemana;
-    const quintaPassada = new Date(hoje);
-    quintaPassada.setDate(hoje.getDate() + diffQuintaAtual - 7);
-
-    const pad = n => String(n).padStart(2, "0");
-    const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-    dataIni.value = fmtInputDate(quintaPassada);
-    dataFim.value = fmtInputDate(sextaAtual);
-  }
-
   const setStatus = (msg, tipo = "") => {
     statusEl.textContent = msg;
     statusEl.className = "status " + tipo;
@@ -289,13 +269,46 @@
       }
 
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
+      
+      // NOVO: Após carregar, define as datas baseadas no último registro da planilha
+      setDatasBaseadasNaPlanilha();
       render();
       
     } catch (err) {
       console.error(err);
-      setStatus("Falha ao carregar. Verifique se está no GitHub Pages.", "error");
+      setStatus("Falha ao carregar. Verifique se está no GitHub Space.", "error");
       tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na pasta.</td></tr>`;
     }
+  }
+
+  // --- NOVA FUNÇÃO: Pega a data mais recente do Excel e define a Quinta anterior e Sexta atual ---
+  function setDatasBaseadasNaPlanilha() {
+    if (todosDados.length === 0) return;
+
+    // Encontra a data mais recente nos dados
+    let maxDate = todosDados[0].dt;
+    for (let i = 1; i < todosDados.length; i++) {
+      if (todosDados[i].dt > maxDate) {
+        maxDate = todosDados[i].dt;
+      }
+    }
+
+    const diaSemana = maxDate.getDay(); 
+    
+    // Descobre a Sexta-feira da semana dessa data mais recente
+    const diffSexta = 5 - diaSemana; 
+    const sextaAtual = new Date(maxDate);
+    sextaAtual.setDate(maxDate.getDate() + diffSexta);
+    
+    // Descobre a Quinta-feira da semana anterior
+    const diffQuintaAtual = 4 - diaSemana;
+    const quintaPassada = new Date(maxDate);
+    quintaPassada.setDate(maxDate.getDate() + diffQuintaAtual - 7);
+
+    const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    dataIni.value = fmtInputDate(quintaPassada);
+    dataFim.value = fmtInputDate(sextaAtual);
   }
 
   function render() {
@@ -351,8 +364,7 @@
     render();
   });
 
-  // Inicializa
-  setDatasPadrao();
+  // Inicializa apenas a carga da planilha (o calendário será preenchido por ela)
   carregarPlanilhaAuto();
 
 })();
