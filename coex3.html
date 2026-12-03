@@ -97,7 +97,7 @@
     background: #fff; border-radius: 8px; overflow: auto;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); max-height: 70vh;
   }
-  table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; table-layout: fixed; }
   
   thead th {
     position: sticky; top: 0; z-index: 2;
@@ -115,11 +115,12 @@
   /* FUNDO ESCURO PARA AS CÉLULAS DA TABELA */
   tbody td {
     padding: 8px 12px; 
-    background-color: #2d3748; /* Fundo escuro */
+    background-color: #2d3748; 
     color: #e2e8f0; 
     border-bottom: 1px solid #4a5568; 
     border-right: 1px solid #4a5568;
     text-align: center;
+    white-space: normal; 
   }
 
   tbody tr:hover td { 
@@ -130,17 +131,17 @@
     text-align: center; 
     font-variant-numeric: tabular-nums; 
     font-weight: 700; 
+    white-space: nowrap;
   }
   
   /* CLASSES DE CORES PARA OS NÚMEROS */
-  .text-green { color: #22c55e; }  /* Verde */
-  .text-red { color: #ef4444; }    /* Vermelho */
-  .text-yellow { color: #eab308; } /* Amarelo */
+  .text-green { color: #22c55e; }  
+  .text-red { color: #ef4444; }    
+  .text-yellow { color: #eab308; } 
 
   td.diag { 
-    white-space: normal; 
-    min-width: 350px; 
-    max-width: 500px; 
+    width: 400px; 
+    max-width: 400px;
     font-size: .8rem; 
     text-align: left;
     padding-left: 15px;
@@ -286,39 +287,65 @@
         return;
       }
 
-      const idx = {
-        data: 0, equip: 1, velLinha: 2,
-        vel1H: 4, acc1H: 5, env1H: 6,
-        vel2H: 7, acc2H: 8, env2H: 9,
-        vel2A: 10, diag: 11
-      };
-
+      // Processamento linha a linha
       todosDados = [];
       
       for (let r = headerRow + 1; r < aoa.length; r++) {
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        const dt = toDate(row[idx.data]); 
+        // 1. Data (posição 0 no array)
+        const dt = toDate(row[0]); 
         if (!dt) continue;
+
+        // 2. Equipamento e Velocidade
+        const equip = String(row[1] ?? "").trim();
+        const velLinha = numOrBlank(row[2]);
+
+        // 3. Bloco de números (1H, 2H, 2A)
+        // Os índices 4, 5, 6 são 1H; 7, 8, 9 são 2H; 10 é 2A
+        const vel1H = numOrBlank(row[4]);
+        const acc1H = numOrBlank(row[5]);
+        const env1H = numOrBlank(row[6]);
+        
+        const vel2H = numOrBlank(row[7]);
+        const acc2H = numOrBlank(row[8]);
+        const env2H = numOrBlank(row[9]);
+        
+        let val2A = row[10];
+        let diag = "";
+
+        // LÓGICA DE SEPARAÇÃO INTELIGENTE:
+        // A 2A é sempre um número. Se o índice 10 for um número, ele é a 2A.
+        // Se for texto, então o Excel "pulou" a coluna 2A e jogou o diagnóstico lá.
+        if (val2A != null && val2A !== "" && !isNaN(Number(val2A))) {
+          // É um número válido (0.273, por exemplo). Mantém como 2A.
+        } else if (val2A != null && val2A !== "") {
+          // É um texto. Então isso é o diagnóstico, e a 2A está vazia.
+          diag = String(val2A).trim();
+          val2A = "";
+        }
+
+        // Se a variável diag ainda estiver vazia, procura nas colunas seguintes (11, 12...)
+        if (!diag) {
+          for (let c = 11; c < row.length; c++) {
+            if (row[c] != null && String(row[c]).trim() !== "") {
+              diag = String(row[c]).trim();
+              break;
+            }
+          }
+        }
 
         todosDados.push({
           dt,
           iso: isoDate(dt),
           dtStr: fmtDate(dt),
-          equip: String(row[idx.equip] ?? "").trim(),
-          velLinha: numOrBlank(row[idx.velLinha]),
-          
-          vel1H: numOrBlank(row[idx.vel1H]),  
-          acc1H: numOrBlank(row[idx.acc1H]),  
-          env1H: numOrBlank(row[idx.env1H]),  
-
-          vel2H: numOrBlank(row[idx.vel2H]),  
-          acc2H: numOrBlank(row[idx.acc2H]),  
-          env2H: numOrBlank(row[idx.env2H]), 
-
-          vel2A: numOrBlank(row[idx.vel2A]), 
-          diag: String(row[idx.diag] ?? "").trim()
+          equip,
+          velLinha,
+          vel1H, acc1H, env1H,
+          vel2H, acc2H, env2H,
+          vel2A: numOrBlank(val2A), 
+          diag: diag
         });
       }
 
@@ -382,20 +409,15 @@
     tbody.innerHTML = linhas.map(d => {
       const diagTxt = d.diag || "";
       
-      // LÓGICA DE TRÊS NÍVEIS DE ALERTA:
-      // 1. Vermelho: Crítico (Troca, defeito, substituir, vazamento)
-      // 2. Amarelo: Atenção (Monitorar, subindo, avaliar, aguardar)
-      // 3. Verde: Normal
-      
       const isCritical = /defeito|substituir|troca|vazamento|corrigir|quebra/i.test(diagTxt);
       const isWarning = /monitorar|subindo|avaliar|aguardar|atenção|verificar|inspecionar|deficiencia/i.test(diagTxt);
 
-      let numColorClass = "text-green"; // Padrão
+      let numColorClass = "text-green"; 
       let diagClass = "";
 
       if (isCritical) {
         numColorClass = "text-red";
-        diagClass = "alerta"; // Pinta o texto do diagnóstico de vermelho
+        diagClass = "alerta";
       } else if (isWarning) {
         numColorClass = "text-yellow";
       }
