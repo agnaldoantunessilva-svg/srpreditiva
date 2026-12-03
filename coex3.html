@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>COEX3 - BMS2 - Coleta Semanal</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0; padding: 20px;
+    background: #f4f6f8;
+    color: #222;
+  }
+  
+  /* CABEÇALHO E LOGOS */
+  .header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    margin-bottom: 16px;
+  }
+  .header-logos {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .header-logos img {
+    height: 40px; /* Ajuste o tamanho da logo conforme necessário */
+    object-fit: contain;
+  }
+  .header-title h1 {
+    font-size: 1.2rem;
+    margin: 0;
+    color: #1e3a8a;
+    text-align: right;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+    background: #fff; padding: 14px 16px; border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px;
+  }
+  .toolbar label { font-size: .8rem; font-weight: 600; color: #555; display: block; margin-bottom: 4px; }
+  .toolbar input[type="date"] {
+    padding: 7px 9px; border: 1px solid #ccc; border-radius: 5px;
+    font-size: .88rem; background: #fff; min-width: 150px;
+  }
+  .toolbar button {
+    padding: 8px 16px; border: none; border-radius: 5px;
+    background: #2563eb; color: #fff; font-size: .88rem;
+    font-weight: 600; cursor: pointer;
+  }
+  .toolbar button:hover { background: #1d4ed8; }
+  .toolbar button.secondary { background: #6b7280; }
+  .toolbar button.secondary:hover { background: #4b5563; }
+  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
+  .status.error { color: #b91c1c; font-weight: 600; }
+  .status.ok { color: #15803d; font-weight: 600; }
+  .status.loading { color: #d97706; font-weight: 600; }
+
+  .table-wrap {
+    background: #fff; border-radius: 8px; overflow: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1); max-height: 70vh;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: .8rem; white-space: nowrap; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #1e3a8a; color: #fff;
+    padding: 8px 10px; text-align: left; font-weight: 600;
+    border-right: 1px solid #2c4fa0;
+  }
+  thead tr.sub th {
+    top: 34px;
+    background: #2c4fa0;
+    text-align: center;
+    font-size: .74rem;
+  }
+  tbody td {
+    padding: 6px 10px; border-bottom: 1px solid #e5e7eb;
+    border-right: 1px solid #f0f0f0;
+  }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody tr:hover { background: #eef4ff; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.diag { white-space: normal; min-width: 320px; max-width: 480px; font-size: .78rem; }
+  td.diag.alerta { color: #b91c1c; font-weight: 600; }
+  .col-sep { border-left: 2px solid #c7d2fe; }
+  .empty { padding: 30px; text-align: center; color: #777; }
+  .count { font-size: .8rem; color: #444; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- LOGOS E TÍTULO -->
+<div class="header-container">
+  <div class="header-logos">
+    <img src="polo.png" alt="Logo Polo" onerror="this.style.display='none'">
+    <img src="innova.png" alt="Logo Innova" onerror="this.style.display='none'">
+  </div>
+  <div class="header-title">
+    <h1>COEX3 &mdash; BMS2 &mdash; Coleta Semanal</h1>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div>
+    <label for="dataIni">Data inicial (Segunda)</label>
+    <input type="date" id="dataIni">
+  </div>
+  <div>
+    <label for="dataFim">Data final (Sexta)</label>
+    <input type="date" id="dataFim">
+  </div>
+  <button id="btnLimpar" class="secondary">Limpar filtro</button>
+  <span id="status" class="status loading">Buscando planilha automaticamente...</span>
+</div>
+
+<div class="count" id="contador"></div>
+
+<div class="table-wrap">
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th rowspan="2">Data Coleta</th>
+        <th rowspan="2">EQUIPTO.</th>
+        <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
+        <th colspan="3" style="text-align:center;">1H</th>
+        <th colspan="3" style="text-align:center;" class="col-sep">2H</th>
+        <th colspan="1" style="text-align:center;" class="col-sep">2A</th>
+        <th rowspan="2" class="col-sep">Diagnóstico / observação / Recomendação</th>
+      </tr>
+      <tr class="sub">
+        <th>Vel (mm/s)</th>
+        <th>Acc (G´s)</th>
+        <th>Env (G´e)</th>
+        <th class="col-sep">Vel (mm/s)</th>
+        <th>Acc (G´s)</th>
+        <th>Env (G´e)</th>
+        <th class="col-sep">Vel (mm/s)</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td colspan="11" class="empty">Carregando dados...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(() => {
+  const SHEET_NAME = "COEX3 BMS2";
+  const EXCEL_FILE = "Coleta Semanal.xlsx"; // Nome do arquivo na mesma pasta
+  let todosDados = [];
+
+  const dataIni   = document.getElementById("dataIni");
+  const dataFim   = document.getElementById("dataFim");
+  const statusEl  = document.getElementById("status");
+  const tbody     = document.getElementById("tbody");
+  const contador  = document.getElementById("contador");
+
+  // Define datas padrao (Segunda e Sexta atual)
+  function setDatasPadrao() {
+    const hoje = new Date();
+    const diaSemana = hoje.getDay(); 
+    const diffSeg = hoje.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1); 
+    const segunda = new Date(hoje.setDate(diffSeg));
+    const sexta = new Date(segunda);
+    sexta.setDate(segunda.getDate() + 4);
+
+    const pad = n => String(n).padStart(2, "0");
+    const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    dataIni.value = fmtInputDate(segunda);
+    dataFim.value = fmtInputDate(sexta);
+  }
+
+  const setStatus = (msg, tipo = "") => {
+    statusEl.textContent = msg;
+    statusEl.className = "status " + tipo;
+  };
+
+  const pad = n => String(n).padStart(2, "0");
+
+  function toDate(v) {
+    if (v == null || v === "") return null;
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    if (typeof v === "number") {
+      const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+      return isNaN(d) ? null : d;
+    }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+
+  const fmtDate = d => d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
+  const isoDate = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "";
+  const numOrBlank = v => (v === "" || v == null) ? "" : v;
+
+  // FUNÇÃO QUE BUSCA O ARQUIVO NA MESMA PASTA
+  async function carregarPlanilhaAuto() {
+    try {
+      setStatus("Buscando planilha automaticamente...", "loading");
+      
+      // Fetch do arquivo na mesma pasta do HTML (Essencial para funcionar no GitHub Pages)
+      const resposta = await fetch(EXCEL_FILE);
+      
+      if (!resposta.ok) {
+        throw new Error(`Arquivo ${EXCEL_FILE} não encontrado na pasta.`);
+      }
+      
+      const buf = await resposta.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array", cellDates: true });
+      const ws = wb.Sheets[SHEET_NAME];
+      
+      if (!ws) {
+        setStatus(`Aba "${SHEET_NAME}" não encontrada.`, "error");
+        return;
+      }
+
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: false });
+
+      let headerRow = -1;
+      for (let i = 0; i < aoa.length; i++) {
+        if (aoa[i].some(c => String(c).trim().toLowerCase() === "data coleta")) {
+          headerRow = i; break;
+        }
+      }
+      if (headerRow === -1) {
+        setStatus("Cabeçalho 'Data Coleta' não encontrado.", "error");
+        return;
+      }
+
+      todosDados = [];
+      for (let r = headerRow + 1; r < aoa.length; r++) {
+        const row = aoa[r];
+        if (!row || row.length === 0) continue;
+        
+        const dt = toDate(row[1]);
+        const equip = String(row[2] ?? "").trim();
+        
+        if (!dt && !equip) continue;
+        if (equip.toLowerCase() === "equipto.") continue;
+        if (!dt) continue;
+
+        todosDados.push({
+          dt,
+          iso: isoDate(dt),
+          dtStr: dt ? fmtDate(dt) : String(row[1] ?? ""),
+          equip,
+          velLinha: numOrBlank(row[3]),
+          
+          vel1H: numOrBlank(row[5]),
+          acc1H: numOrBlank(row[6]),
+          env1H: numOrBlank(row[7]),
+          
+          vel2H: numOrBlank(row[8]),
+          acc2H: numOrBlank(row[9]),
+          env2H: numOrBlank(row[10]),
+          
+          vel2A: numOrBlank(row[11]),
+          
+          diag: String(row[12] ?? "").trim()
+        });
+      }
+
+      setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
+      render();
+      
+    } catch (err) {
+      console.error(err);
+      setStatus("Falha ao carregar automaticamente: " + err.message + " (Se estiver testando localmente no PC, os navegadores bloqueiam a leitura de arquivos sem um servidor local. Isso funcionará perfeitamente no GitHub Pages).", "error");
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na mesma pasta.</td></tr>`;
+    }
+  }
+
+  function render() {
+    const ini = dataIni.value; 
+    const fim = dataFim.value; 
+
+    const linhas = todosDados.filter(d => {
+      if (!d.iso) return false;
+      if (ini && d.iso < ini) return false;
+      if (fim && d.iso > fim) return false;
+      return true;
+    });
+
+    if (!linhas.length) {
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum registro para a data selecionada.</td></tr>`;
+      contador.textContent = "";
+      return;
+    }
+
+    linhas.sort((a, b) => (a.dt?.getTime() || 0) - (b.dt?.getTime() || 0));
+
+    const label = (ini || fim)
+      ? ` — ${ini ? "de " + ini.split("-").reverse().join("/") : ""}${fim ? " até " + fim.split("-").reverse().join("/") : ""}`
+      : " — Todas as datas";
+
+    contador.textContent = `Exibindo ${linhas.length} registro(s)${label}`;
+
+    tbody.innerHTML = linhas.map(d => {
+      const diagTxt = d.diag || "";
+      const alerta = /defeito|vibra|vazamento|folga|substituir|troca|inspecionar|verificar/i.test(diagTxt);
+      return `<tr>
+        <td>${d.dtStr}</td>
+        <td>${d.equip}</td>
+        <td class="num">${d.velLinha}</td>
+        <td class="num">${d.vel1H}</td>
+        <td class="num">${d.acc1H}</td>
+        <td class="num">${d.env1H}</td>
+        <td class="num col-sep">${d.vel2H}</td>
+        <td class="num">${d.acc2H}</td>
+        <td class="num">${d.env2H}</td>
+        <td class="num col-sep">${d.vel2A}</td>
+        <td class="diag col-sep${alerta ? " alerta" : ""}">${diagTxt}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  dataIni.addEventListener("change", render);
+  dataFim.addEventListener("change", render);
+
+  document.getElementById("btnLimpar").addEventListener("click", () => {
+    dataIni.value = "";
+    dataFim.value = "";
+    render();
+  });
+
+  // INICIALIZAÇÃO
+  setDatasPadrao();
+  carregarPlanilhaAuto(); // Chama a função automaticamente ao abrir a página
+
+})();
+</script>
+</body>
+</html>
