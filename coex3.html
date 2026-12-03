@@ -18,7 +18,7 @@
     flex-direction: column;
     align-items: center;
     background: #fff;
-    padding: 25px 20px;
+    padding: 20px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
     margin-bottom: 16px;
@@ -27,14 +27,13 @@
   .header-logos {
     position: absolute;
     left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 20px;
     display: flex;
     gap: 20px;
     align-items: center;
   }
   .header-logos img {
-    height: 58px;
+    height: 45px;
     object-fit: contain;
   }
   .header-title h1 {
@@ -46,12 +45,9 @@
 
   /* BARRA DE FERRAMENTAS */
   .toolbar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
     background: #fff; padding: 14px 16px; border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px;
-  }
-  .toolbar-group {
-    display: flex; flex-direction: column;
   }
   .toolbar label { font-size: .8rem; font-weight: 600; color: #555; display: block; margin-bottom: 4px; }
   .toolbar input[type="date"] {
@@ -62,32 +58,12 @@
     padding: 8px 16px; border: none; border-radius: 5px;
     background: #2563eb; color: #fff; font-size: .88rem;
     font-weight: 600; cursor: pointer;
-    margin-top: 15px;
   }
   .toolbar button:hover { background: #1d4ed8; }
   .toolbar button.secondary { background: #6b7280; }
   .toolbar button.secondary:hover { background: #4b5563; }
   
-  /* CROQUI */
-  .croqui-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-left: 10px;
-    border-left: 1px solid #ddd;
-    margin-left: 10px;
-    margin-top: 15px;
-  }
-  .croqui-container img {
-    height: 50px;
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
-  .croqui-container img:hover {
-    transform: scale(1.05);
-  }
-
-  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; margin-top: 15px;}
+  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
   .status.error { color: #b91c1c; font-weight: 600; }
   .status.ok { color: #15803d; font-weight: 600; }
   .status.loading { color: #d97706; font-weight: 600; }
@@ -148,22 +124,15 @@
 </div>
 
 <div class="toolbar">
-  <div class="toolbar-group">
-    <label for="dataIni">Data inicial (21 dias atrás)</label>
+  <div>
+    <label for="dataIni">Data inicial (Quinta anterior)</label>
     <input type="date" id="dataIni">
   </div>
-  <div class="toolbar-group">
+  <div>
     <label for="dataFim">Data final (Sexta atual)</label>
     <input type="date" id="dataFim">
   </div>
-  
   <button id="btnLimpar" class="secondary">Limpar filtro</button>
-  
-  <!-- CROQUI -->
-  <div class="croqui-container" title="Clique para ampliar o croqui">
-    <img src="motor_coex3.png" alt="Croqui Motor COEX3" onclick="window.open(this.src, '_blank')" onerror="this.style.display='none'">
-  </div>
-
   <span id="status" class="status loading">Buscando planilha automaticamente...</span>
 </div>
 
@@ -274,25 +243,21 @@
         data: headers.findIndex(h => h === "data coleta"),
         equip: headers.findIndex(h => h === "equipto." || h === "equipto"),
         velLinha: headers.findIndex(h => h.includes("veloc")),
+        vel1H: headers.findIndex(h => h.includes("vel (mm/s)")), // Primeira ocorrência
+        acc1H: headers.findIndex(h => h.includes("acc (g´s)")),
+        env1H: headers.findIndex(h => h.includes("env (g´e)")),
+        vel2H: headers.lastIndexOf("vel (mm/s)"), // Última ocorrência
+        acc2H: headers.lastIndexOf("acc (g´s)"),
+        env2H: headers.lastIndexOf("env (g´e)"),
         diag: headers.findIndex(h => h.includes("diagnóstico"))
       };
 
-      // Mapeamento seguro das colunas de Velocidade pela posição exata no Excel (A=0, B=1, etc.)
-      // Coluna E (Índice 4) = Vel 1H
-      // Coluna H (Índice 7) = Vel 2H
-      // Coluna K (Índice 10) = Vel 2A
-      idx.vel1H = 4; 
-      idx.vel2H = 7; 
-      idx.vel2A = 10; 
-
-      // Mapeamento de Acc e Env
-      const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
-      idx.acc1H = accIndices[0];
-      idx.acc2H = accIndices[accIndices.length - 1];
-
-      const envIndices = headers.map((h, i) => h.includes("env (g´e)") ? i : -1).filter(i => i !== -1);
-      idx.env1H = envIndices[0];
-      idx.env2H = envIndices[envIndices.length - 1];
+      // Lógica especial para a Vel 2A (que está no meio, após os Acc/Env)
+      // Encontra todas as colunas de Vel, a penúltima é a 2A, a última é 2H
+      const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
+      idx.vel1H = velIndices[0];
+      idx.vel2A = velIndices[1];
+      idx.vel2H = velIndices[2];
 
       todosDados = [];
       
@@ -303,6 +268,7 @@
         
         const dt = toDate(row[idx.data]); 
         
+        // Se não for data válida, ignora a linha (pula rodapés e totais)
         if (!dt) continue;
 
         todosDados.push({
@@ -332,8 +298,7 @@
       }
 
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
-      
-      setDatasAtuais();
+      setDatasBaseadasNaPlanilha();
       render();
       
     } catch (err) {
@@ -343,20 +308,29 @@
     }
   }
 
-  function setDatasAtuais() {
-    const hoje = new Date();
-    const diaSemana = hoje.getDay(); 
-    
+  // --- Ajusta o calendário para a semana do último registro encontrado ---
+  function setDatasBaseadasNaPlanilha() {
+    if (todosDados.length === 0) return;
+
+    let maxDate = todosDados[0].dt;
+    for (let i = 1; i < todosDados.length; i++) {
+      if (todosDados[i].dt > maxDate) {
+        maxDate = todosDados[i].dt;
+      }
+    }
+
+    const diaSemana = maxDate.getDay(); 
     const diffSexta = 5 - diaSemana; 
-    const sextaAtual = new Date(hoje);
-    sextaAtual.setDate(hoje.getDate() + diffSexta);
+    const sextaAtual = new Date(maxDate);
+    sextaAtual.setDate(maxDate.getDate() + diffSexta);
     
-    const dataInicio = new Date(sextaAtual);
-    dataInicio.setDate(sextaAtual.getDate() - 21);
+    const diffQuintaAtual = 4 - diaSemana;
+    const quintaPassada = new Date(maxDate);
+    quintaPassada.setDate(maxDate.getDate() + diffQuintaAtual - 7);
 
     const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-    dataIni.value = fmtInputDate(dataInicio);
+    dataIni.value = fmtInputDate(quintaPassada);
     dataFim.value = fmtInputDate(sextaAtual);
   }
 
@@ -372,7 +346,7 @@
     });
 
     if (!linhas.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum registro para o período selecionado.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Nenhum registro para a data selecionada.</td></tr>`;
       contador.textContent = "";
       return;
     }
@@ -413,6 +387,7 @@
     render();
   });
 
+  // Inicia o carregamento
   carregarPlanilhaAuto();
 
 })();
