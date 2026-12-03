@@ -12,18 +12,22 @@
     color: #222;
   }
   
-  /* CABEÇALHO E LOGOS */
+  /* CABEÇALHO */
   .header-container {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: center; /* Centraliza tudo */
     background: #fff;
-    padding: 15px 25px;
+    padding: 20px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
     margin-bottom: 16px;
+    position: relative;
   }
   .header-logos {
+    position: absolute;
+    left: 20px;
+    top: 20px;
     display: flex;
     gap: 20px;
     align-items: center;
@@ -33,10 +37,10 @@
     object-fit: contain;
   }
   .header-title h1 {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     margin: 0;
     color: #1e3a8a;
-    text-align: right; /* Título alinhado à direita */
+    text-align: center; /* Título centralizado */
   }
 
   /* BARRA DE FERRAMENTAS */
@@ -85,24 +89,23 @@
   tbody td {
     padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
     border-right: 1px solid #f0f0f0;
-    text-align: center; /* Centraliza os dados na tabela */
+    text-align: center; /* Centraliza os dados */
   }
   tbody tr:nth-child(even) { background: #f9fafb; }
   tbody tr:hover { background: #eef4ff; }
   
-  /* Colunas numéricas */
   td.num { text-align: center; font-variant-numeric: tabular-nums; }
   
-  /* Diagnóstico (texto longo) */
   td.diag { 
     white-space: normal; 
     min-width: 350px; 
     max-width: 500px; 
     font-size: .8rem; 
-    text-align: left; /* Texto do diagnóstico continua à esquerda para melhor leitura */
+    text-align: left; /* Texto à esquerda para facilitar leitura */
     padding-left: 15px;
   }
   td.diag.alerta { color: #b91c1c; font-weight: 600; }
+  
   .col-sep { border-left: 2px solid #c7d2fe; }
   .empty { padding: 30px; text-align: center; color: #777; }
   .count { font-size: .85rem; color: #444; margin-bottom: 8px; font-weight: 500; }
@@ -221,7 +224,6 @@
   const isoDate = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "";
   const numOrBlank = v => (v === "" || v == null) ? "" : v;
 
-  // FUNÇÃO QUE BUSCA O ARQUIVO NA MESMA PASTA
   async function carregarPlanilhaAuto() {
     try {
       setStatus("Buscando planilha automaticamente...", "loading");
@@ -238,8 +240,6 @@
         return;
       }
 
-      // A MÁGICA ACONTECE AQUI:
-      // Lendo como Array de Arrays e preenchendo as colunas mescladas vazias (defval: null)
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
       let headerRow = -1;
@@ -258,8 +258,8 @@
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        // Posições exatas baseadas no print do seu Excel:
-        // B=1 (Data), C=2 (Equipamento), D=3 (Vel Linha)
+        // Fixando a leitura pelas colunas exatas da planilha (A=0, B=1, C=2...)
+        // B(1)=Data, C(2)=Equipamento, D(3)=Vel Linha
         const dt = toDate(row[1]);
         const equip = String(row[2] ?? "").trim();
         
@@ -274,19 +274,20 @@
           equip,
           velLinha: numOrBlank(row[3]),
           
-          // Índices reais da planilha
-          vel1H: numOrBlank(row[5]),  // Coluna F
-          acc1H: numOrBlank(row[6]),  // Coluna G
-          env1H: numOrBlank(row[7]),  // Coluna H
+          // 1H (Colunas F, G, H)
+          vel1H: numOrBlank(row[5]),  
+          acc1H: numOrBlank(row[6]),  
+          env1H: numOrBlank(row[7]),  
           
-          vel2H: numOrBlank(row[8]),  // Coluna I
-          acc2H: numOrBlank(row[9]),  // Coluna J
-          env2H: numOrBlank(row[10]), // Coluna K
+          // 2H (Colunas I, J, K)
+          vel2H: numOrBlank(row[8]),  
+          acc2H: numOrBlank(row[9]),  
+          env2H: numOrBlank(row[10]), 
           
-          vel2A: numOrBlank(row[11]), // Coluna L
+          // 2A (Coluna L)
+          vel2A: numOrBlank(row[11]), 
           
-          // A coluna M está oculta na sua planilha, mas para o JS ela existe.
-          // O texto de diagnóstico começa na N (índice 13)
+          // Diagnóstico (Coluna N - Índice 13)
           diag: String(row[13] ?? "").trim() 
         });
       }
@@ -296,7 +297,7 @@
       
     } catch (err) {
       console.error(err);
-      setStatus("Falha ao carregar. Se estiver testando localmente no PC, use um servidor local. No GitHub Pages funciona perfeito.", "error");
+      setStatus("Falha ao carregar. Verifique se está no GitHub Pages.", "error");
       tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na pasta.</td></tr>`;
     }
   }
