@@ -277,13 +277,15 @@
         diag: headers.findIndex(h => h.includes("diagnóstico"))
       };
 
-      // Mapeamento das múltiplas colunas de Velocidade (1H, 2A, 2H) - ORDEM ORIGINAL CORRETA
-      const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
-      idx.vel1H = velIndices[0];
-      idx.vel2A = velIndices[1];
-      idx.vel2H = velIndices[2];
+      // Mapeamento seguro das colunas de Velocidade pela posição exata no Excel (A=0, B=1, etc.)
+      // Coluna E (Índice 4) = Vel 1H
+      // Coluna H (Índice 7) = Vel 2H
+      // Coluna K (Índice 10) = Vel 2A
+      idx.vel1H = 4; 
+      idx.vel2H = 7; 
+      idx.vel2A = 10; 
 
-      // Mapeamento de Acc e Env (pega a primeira e a última ocorrência)
+      // Mapeamento de Acc e Env
       const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
       idx.acc1H = accIndices[0];
       idx.acc2H = accIndices[accIndices.length - 1];
