@@ -18,7 +18,7 @@
     justify-content: space-between;
     align-items: center;
     background: #fff;
-    padding: 15px 20px;
+    padding: 15px 25px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
     margin-bottom: 16px;
@@ -29,16 +29,17 @@
     align-items: center;
   }
   .header-logos img {
-    height: 40px; /* Ajuste o tamanho da logo conforme necessário */
+    height: 45px;
     object-fit: contain;
   }
   .header-title h1 {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     margin: 0;
     color: #1e3a8a;
-    text-align: right;
+    text-align: right; /* Título alinhado à direita */
   }
 
+  /* BARRA DE FERRAMENTAS */
   .toolbar {
     display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
     background: #fff; padding: 14px 16px; border-radius: 8px;
@@ -57,40 +58,54 @@
   .toolbar button:hover { background: #1d4ed8; }
   .toolbar button.secondary { background: #6b7280; }
   .toolbar button.secondary:hover { background: #4b5563; }
+  
   .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
   .status.error { color: #b91c1c; font-weight: 600; }
   .status.ok { color: #15803d; font-weight: 600; }
   .status.loading { color: #d97706; font-weight: 600; }
 
+  /* TABELA */
   .table-wrap {
     background: #fff; border-radius: 8px; overflow: auto;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); max-height: 70vh;
   }
-  table { border-collapse: collapse; width: 100%; font-size: .8rem; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; }
   thead th {
     position: sticky; top: 0; z-index: 2;
     background: #1e3a8a; color: #fff;
-    padding: 8px 10px; text-align: left; font-weight: 600;
+    padding: 10px 12px; text-align: center; font-weight: 600;
     border-right: 1px solid #2c4fa0;
   }
   thead tr.sub th {
-    top: 34px;
+    top: 38px;
     background: #2c4fa0;
-    text-align: center;
-    font-size: .74rem;
+    font-size: .78rem;
+    padding: 8px 10px;
   }
   tbody td {
-    padding: 6px 10px; border-bottom: 1px solid #e5e7eb;
+    padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
     border-right: 1px solid #f0f0f0;
+    text-align: center; /* Centraliza os dados na tabela */
   }
   tbody tr:nth-child(even) { background: #f9fafb; }
   tbody tr:hover { background: #eef4ff; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.diag { white-space: normal; min-width: 320px; max-width: 480px; font-size: .78rem; }
+  
+  /* Colunas numéricas */
+  td.num { text-align: center; font-variant-numeric: tabular-nums; }
+  
+  /* Diagnóstico (texto longo) */
+  td.diag { 
+    white-space: normal; 
+    min-width: 350px; 
+    max-width: 500px; 
+    font-size: .8rem; 
+    text-align: left; /* Texto do diagnóstico continua à esquerda para melhor leitura */
+    padding-left: 15px;
+  }
   td.diag.alerta { color: #b91c1c; font-weight: 600; }
   .col-sep { border-left: 2px solid #c7d2fe; }
   .empty { padding: 30px; text-align: center; color: #777; }
-  .count { font-size: .8rem; color: #444; margin-bottom: 8px; }
+  .count { font-size: .85rem; color: #444; margin-bottom: 8px; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -128,9 +143,9 @@
         <th rowspan="2">Data Coleta</th>
         <th rowspan="2">EQUIPTO.</th>
         <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
-        <th colspan="3" style="text-align:center;">1H</th>
-        <th colspan="3" style="text-align:center;" class="col-sep">2H</th>
-        <th colspan="1" style="text-align:center;" class="col-sep">2A</th>
+        <th colspan="3">1H</th>
+        <th colspan="3" class="col-sep">2H</th>
+        <th colspan="1" class="col-sep">2A</th>
         <th rowspan="2" class="col-sep">Diagnóstico / observação / Recomendação</th>
       </tr>
       <tr class="sub">
@@ -154,7 +169,7 @@
 <script>
 (() => {
   const SHEET_NAME = "COEX3 BMS2";
-  const EXCEL_FILE = "Coleta Semanal.xlsx"; // Nome do arquivo na mesma pasta
+  const EXCEL_FILE = "Coleta Semanal.xlsx"; 
   let todosDados = [];
 
   const dataIni   = document.getElementById("dataIni");
@@ -211,12 +226,8 @@
     try {
       setStatus("Buscando planilha automaticamente...", "loading");
       
-      // Fetch do arquivo na mesma pasta do HTML (Essencial para funcionar no GitHub Pages)
       const resposta = await fetch(EXCEL_FILE);
-      
-      if (!resposta.ok) {
-        throw new Error(`Arquivo ${EXCEL_FILE} não encontrado na pasta.`);
-      }
+      if (!resposta.ok) throw new Error(`Arquivo ${EXCEL_FILE} não encontrado na pasta.`);
       
       const buf = await resposta.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array", cellDates: true });
@@ -227,7 +238,9 @@
         return;
       }
 
-      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: false });
+      // A MÁGICA ACONTECE AQUI:
+      // Lendo como Array de Arrays e preenchendo as colunas mescladas vazias (defval: null)
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
       let headerRow = -1;
       for (let i = 0; i < aoa.length; i++) {
@@ -245,6 +258,8 @@
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
+        // Posições exatas baseadas no print do seu Excel:
+        // B=1 (Data), C=2 (Equipamento), D=3 (Vel Linha)
         const dt = toDate(row[1]);
         const equip = String(row[2] ?? "").trim();
         
@@ -259,17 +274,20 @@
           equip,
           velLinha: numOrBlank(row[3]),
           
-          vel1H: numOrBlank(row[5]),
-          acc1H: numOrBlank(row[6]),
-          env1H: numOrBlank(row[7]),
+          // Índices reais da planilha
+          vel1H: numOrBlank(row[5]),  // Coluna F
+          acc1H: numOrBlank(row[6]),  // Coluna G
+          env1H: numOrBlank(row[7]),  // Coluna H
           
-          vel2H: numOrBlank(row[8]),
-          acc2H: numOrBlank(row[9]),
-          env2H: numOrBlank(row[10]),
+          vel2H: numOrBlank(row[8]),  // Coluna I
+          acc2H: numOrBlank(row[9]),  // Coluna J
+          env2H: numOrBlank(row[10]), // Coluna K
           
-          vel2A: numOrBlank(row[11]),
+          vel2A: numOrBlank(row[11]), // Coluna L
           
-          diag: String(row[12] ?? "").trim()
+          // A coluna M está oculta na sua planilha, mas para o JS ela existe.
+          // O texto de diagnóstico começa na N (índice 13)
+          diag: String(row[13] ?? "").trim() 
         });
       }
 
@@ -278,8 +296,8 @@
       
     } catch (err) {
       console.error(err);
-      setStatus("Falha ao carregar automaticamente: " + err.message + " (Se estiver testando localmente no PC, os navegadores bloqueiam a leitura de arquivos sem um servidor local. Isso funcionará perfeitamente no GitHub Pages).", "error");
-      tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na mesma pasta.</td></tr>`;
+      setStatus("Falha ao carregar. Se estiver testando localmente no PC, use um servidor local. No GitHub Pages funciona perfeito.", "error");
+      tbody.innerHTML = `<tr><td colspan="11" class="empty">Erro ao carregar a planilha. Verifique se o arquivo <b>${EXCEL_FILE}</b> está na pasta.</td></tr>`;
     }
   }
 
@@ -338,7 +356,7 @@
 
   // INICIALIZAÇÃO
   setDatasPadrao();
-  carregarPlanilhaAuto(); // Chama a função automaticamente ao abrir a página
+  carregarPlanilhaAuto();
 
 })();
 </script>
