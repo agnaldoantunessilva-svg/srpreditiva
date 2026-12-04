@@ -1,6 +1,307 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolo Ranhurado (Slitter 1) - Coleta Semanal</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #070a13;
+    --panel: #0f172a;
+    --panel-border: #1e293b;
+    --txt: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #06b6d4;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
+    
+    --c-green: #00B050;
+    --c-yellow: #FFFF00;
+    --c-red: #FF0000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px;
+    color: var(--txt);
+    min-height: 100vh;
+    padding: 20px 10px;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  /* HEADER E LOGO */
+  .logo-container { display: flex; justify-content: flex-start; margin-bottom: 10px; }
+  .logo-container img {
+    height: 120px; object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;}
+  .sys-title {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan);
+    text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+  }
+  .sys-title::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; background: var(--cyan);
+    border-radius: 50%; box-shadow: 0 0 10px var(--cyan); animation: pulse 2s infinite;
+  }
+  .top-bar .clock {
+    font-family: var(--font-mono); background: rgba(0, 0, 0, 0.4); padding: 6px 12px;
+    border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.8rem; color: var(--txt);
+  }
+
+  /* NAVEGAÇÃO */
+  .nav-buttons { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .nav-buttons a {
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8);
+    color: var(--txt); text-decoration: none; padding: 8px 12px; border-radius: 6px;
+    font-weight: 600; font-size: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s; font-family: var(--font-mono); text-transform: uppercase;
+  }
+  .nav-buttons a:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--cyan); }
+
+  /* SEÇÕES / BLOCOS */
+  .section-block {
+    background: var(--panel); 
+    border: 1px solid var(--panel-border);
+    border-radius: 10px; padding: 16px; margin-bottom: 20px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-border);
+    flex-wrap: wrap; gap: 12px;
+  }
+  
+  .title-area { display: flex; flex-direction: column; gap: 2px; }
+  .title-area h2 { font-size: 1.1rem; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+  .title-area .subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); text-transform: uppercase; }
+  
+  .controls-area { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label {
+    font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono);
+  }
+  .control-group input, .control-group select {
+    background: #1e293b; border: 1px solid #334155; color: #f8fafc;
+    padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
+    outline: none; font-weight: 600;
+  }
+  .control-group input:focus, .control-group select:focus { border-color: var(--cyan); }
+  
+  .croqui-box {
+    width: 140px; height: 70px; background: #1e293b; border: 1px dashed #475569;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.6rem; text-align: center; overflow: hidden; position: relative;
+  }
+  .croqui-box img { width: 100%; height: 80%; object-fit: contain; position: absolute; top: 0; left: 0; }
+
+  /* TABELAS */
+  .table-responsive { width: 100%; overflow-x: auto; }
+  table.data-table {
+    width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem;
+    text-align: center; table-layout: fixed;
+  }
+  
+  table.data-table th, table.data-table td {
+    border: 1px solid #334155;
+    padding: 8px 4px;
+    vertical-align: middle;
+  }
+  
+  table.data-table thead { background: #1e293b; color: #cbd5e1; }
+  table.data-table thead th { font-weight: 700; text-transform: uppercase; font-size: 0.65rem; }
+  
+  .col-equip { font-weight: bold; text-align: left; padding-left: 8px !important; width: 12%; color: #f8fafc;}
+  .col-date { font-weight: bold; width: 10%; color: #cbd5e1; }
+  .col-vel-linha { width: 10%; color: #94a3b8; }
+  
+  .col-obs { 
+    text-align: justify; 
+    padding: 8px !important; 
+    font-size: 0.7rem; 
+    color: #cbd5e1; 
+    background: #0f172a !important; 
+    width: 27%;
+    line-height: 1.3;
+  }
+  
+  /* CLASSES DE COR DO TEXTO */
+  .txt-green { color: var(--c-green) !important; font-weight: 900; text-shadow: 0 0 5px rgba(0, 176, 80, 0.3); }
+  .txt-yellow { color: var(--c-yellow) !important; font-weight: 900; text-shadow: 0 0 5px rgba(255, 255, 0, 0.3); }
+  .txt-red { color: var(--c-red) !important; font-weight: 900; text-shadow: 0 0 5px rgba(255, 0, 0, 0.4); }
+
+  .loading, .error {
+    text-align: center; font-family: var(--font-mono); padding: 20px; font-size: 0.8rem;
+  }
+  .loading { color: var(--cyan); }
+  .error { color: #ff6b6b; }
+
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); } }
+  
+  @media(max-width: 768px) {
+    .top-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .logo-container img { height: 80px; }
+    .section-header { flex-direction: column; align-items: stretch; }
+    .controls-area { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px;}
+    .croqui-box { width: 100%; height: 80px; }
+    .control-group input, .control-group select { width: calc(50% - 4px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo-container">
+    <img src="innova.png" alt="Innova" onerror="this.style.display='none'">
+  </div>
+
+  <div class="top-bar">
+    <div class="sys-title">SYS.COLLECT // MEDIÇÃO EXTRA SEMANAL</div>
+    <div class="clock" id="currentDateTime">Carregando data e hora...</div>
+  </div>
+
+  <div class="nav-buttons">
+    <a href="index.html" style="border-left: 3px solid var(--cyan);">⬅ Voltar ao Menu</a>
+  </div>
+
+  <div id="app-container">
+    <div class="loading">[SYNC] Carregando dados da planilha Coleta Semanal.xlsx (aba RANHURADO)...</div>
+  </div>
+
+</div>
+
+<script>
+  // Relógio
+  function updateClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('currentDateTime').textContent = `${dateStr.charAt(0).toUpperCase() + dateStr.slice(1)} - ${timeStr}`;
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  let rawDataRanhurado = [];
+
+  // --- CONVERSÃO BLINDADA DE DATA ---
+  function parseExcelDate(val) {
+    if (!val) return null;
+    
+    if (val instanceof Date) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+    
+    if (typeof val === 'number') {
+        const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+        const y = date.getUTCFullYear();
+        const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(date.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+    
+    const strVal = String(val).trim();
+    
+    if (strVal.length > 10) return null;
+
+    if (strVal.includes('/')) {
+        const parts = strVal.split('/');
+        if(parts.length === 3) {
+            let day = parts[0].padStart(2, '0');
+            let month = parts[1].padStart(2, '0');
+            let year = parts[2];
+            if (parseInt(month) > 12 && parseInt(day) <= 12) {
+                [day, month] = [month, day];
+            }
+            if (year.length === 2) year = '20' + year;
+            return `${year}-${month}-${day}`;
+        }
+    }
+    
+    if (strVal.includes('-')) {
+        const parts = strVal.split('T')[0].split('-');
+        if (parts.length === 3) {
+            let year = parts[0];
+            let month = parts[1].padStart(2, '0');
+            let day = parts[2].padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    }
+    
+    return null;
+  }
+
+  function formatDateBR(isoDate) {
+      if(!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+  }
+
+  // --- LÓGICA DE CORES BASEADA NO VALOR ---
+  function getColorClass(value, tipo) {
+    if (value === '-' || value === '' || value == null) return '';
+    const num = parseFloat(String(value).replace(',', '.'));
+    if (isNaN(num)) return '';
+
+    let redLimit, yellowLimit;
+
+    if (tipo === 'vel') {
+        redLimit = 3.0;     
+        yellowLimit = 1.5;  
+    } else if (tipo === 'acc') {
+        redLimit = 0.5;     
+        yellowLimit = 0.2;  
+    } else if (tipo === 'env') {
+        redLimit = 0.12;    
+        yellowLimit = 0.05; 
+    }
+
+    if (num >= redLimit) return 'txt-red';
+    if (num >= yellowLimit) return 'txt-yellow';
+    return 'txt-green'; 
+  }
+
+  // --- CALCULAR DATAS PADRÃO (Sexta atual e 21 dias antes) ---
+  function getDefaultDates() {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); 
+    
+    // Encontra a sexta-feira da semana atual
+    let diffToFriday = 5 - dayOfWeek;
+    if (dayOfWeek === 6) diffToFriday = -1; 
+    if (dayOfWeek === 0) diffToFriday = -2; 
+    
+    const friday = new Date(today);
+    friday.setDate(today.getDate() + diffToFriday);
+    
+    // 21 dias antes da sexta-feira
+    const startDate = new Date(friday);
+    startDate.setDate(friday.getDate() - 21);
+    
+    const formatISO = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    
+    return {
+      start: formatISO(startDate),
+      end: formatISO(friday)
+    };
+  }
+
   async function loadAndRenderData() {
     try {
-      const resp = await fetch('./Coleta Semanal.xlsx?t=' + new Date().getTime());
+      // Cache no-store para baixar sempre a versão mais recente do GitHub
+      const resp = await fetch('./Coleta Semanal.xlsx?t=' + new Date().getTime(), { cache: 'no-store' });
       if(!resp.ok) throw new Error('Arquivo "Coleta Semanal.xlsx" não encontrado.');
 
       const buffer = await resp.arrayBuffer();
@@ -10,84 +311,44 @@
       if (!sheetName) throw new Error('Aba "RANHURADO" não encontrada na planilha.');
 
       const ws = wb.Sheets[sheetName];
-      
-      // Lê os dados brutos sem cabeçalho fixo para podermos localizar a linha correta
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
 
-      // Encontrar a linha onde o cabeçalho real começa (onde tem "Data Coleta")
+      rawDataRanhurado = [];
+
+      // 1. Procura a linha do cabeçalho (onde tem "Data Coleta")
       let headerRowIndex = -1;
       for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        if (row && row.some(cell => String(cell).toUpperCase().includes('DATA COLETA'))) {
+        if (rows[i] && rows[i].some(cell => String(cell).trim().toUpperCase().includes('DATA COLETA'))) {
           headerRowIndex = i;
           break;
         }
       }
+      if (headerRowIndex === -1) throw new Error('Cabeçalho "Data Coleta" não encontrado.');
 
-      if (headerRowIndex === -1) throw new Error('Cabeçalho "Data Coleta" não encontrado na planilha.');
-
-      const headerRow = rows[headerRowIndex];
-      
-      // Mapear os índices das colunas baseando-se no texto do cabeçalho
-      const colIndexes = {
-        date: headerRow.findIndex(c => String(c).toUpperCase().includes('DATA COLETA')),
-        equip: headerRow.findIndex(c => String(c).toUpperCase().includes('EQUIP')),
-        velLinha: headerRow.findIndex(c => String(c).toUpperCase().includes('VELOC. LINHA')),
-        
-        // LO (Lado Operador)
-        lo_vel: headerRow.findIndex(c => String(c).toUpperCase() === 'VEL (MM/S)'),
-        lo_acc: headerRow.findIndex(c => String(c).toUpperCase().includes('ACC')),
-        lo_env: headerRow.findIndex(c => String(c).toUpperCase().includes('ENV')),
-        
-        // Observação
-        obs: headerRow.findIndex(c => String(c).toUpperCase().includes('DIAGNÓSTICO') || String(c).toUpperCase().includes('OBSERVAÇÃO'))
-      };
-
-      // Achar índices do Lado Motor (LM) que estão mais à direita
-      // Como existem duas colunas "Vel (mm/s)", a segunda é do LM
-      let velIndices = [];
-      let accIndices = [];
-      let envIndices = [];
-      headerRow.forEach((c, i) => {
-          const val = String(c).toUpperCase();
-          if (val === 'VEL (MM/S)') velIndices.push(i);
-          if (val.includes('ACC')) accIndices.push(i);
-          if (val.includes('ENV')) envIndices.push(i);
-      });
-
-      colIndexes.lm_vel = velIndices.length > 1 ? velIndices[1] : null;
-      colIndexes.lm_acc = accIndices.length > 1 ? accIndices[1] : null;
-      colIndexes.lm_env = envIndices.length > 1 ? envIndices[1] : null;
-
-      // Limpar dados antigos antes de carregar novos
-      rawDataRanhurado = [];
-
-      // Iterar sobre os dados (começando depois da linha do cabeçalho)
+      // 2. Lê os dados a partir da linha seguinte, usando ÍNDICES EXATOS baseados na sua imagem
       for (let i = headerRowIndex + 1; i < rows.length; i++) {
         const row = rows[i];
         
-        // Verifica se a linha tem dados válidos e se a data é válida
-        if (!row || colIndexes.date === -1 || !row[colIndexes.date]) continue;
+        // Ignora linhas vazias
+        if (!row || !row[0]) continue;
 
-        let parsedDate = parseExcelDate(row[colIndexes.date]);
-        
-        // A função blindada ignora textos longos (como o aviso do final da planilha)
+        let parsedDate = parseExcelDate(row[0]);
         if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
           dateISO: parsedDate, 
-          equip: String(row[colIndexes.equip] || '').trim() || 'Ranhurado',
-          velLinha: row[colIndexes.velLinha] || '-',
+          equip: String(row[1] || '').trim() || 'Ranhurado', 
+          velLinha: row[2] || '-', 
           
-          lo_vel: row[colIndexes.lo_vel] || '-', 
-          lo_acc: row[colIndexes.lo_acc] || '-', 
-          lo_env: row[colIndexes.lo_env] || '-', 
+          lo_vel: row[3] || '-', 
+          lo_acc: row[4] || '-', 
+          lo_env: row[5] || '-', 
           
-          lm_vel: colIndexes.lm_vel !== -1 ? (row[colIndexes.lm_vel] || '-') : '-', 
-          lm_acc: colIndexes.lm_acc !== -1 ? (row[colIndexes.lm_acc] || '-') : '-', 
-          lm_env: colIndexes.lm_env !== -1 ? (row[colIndexes.lm_env] || '-') : '-', 
+          lm_vel: row[6] || '-', 
+          lm_acc: row[7] || '-', 
+          lm_env: row[8] || '-', 
           
-          obs: row[colIndexes.obs] || ''
+          obs: row[9] || ''
         });
       }
 
@@ -97,3 +358,111 @@
       document.getElementById('app-container').innerHTML = `<div class="error">[ERR] Falha ao carregar: ${e.message}</div>`;
     }
   }
+
+  function renderSection() {
+    const container = document.getElementById('app-container');
+    container.innerHTML = '';
+
+    const defaults = getDefaultDates();
+
+    const secEl = document.createElement('div');
+    secEl.className = 'section-block';
+
+    secEl.innerHTML = `
+      <div class="section-header">
+        <div class="title-area">
+          <h2>Rolo Ranhurado (Slitter 1)</h2>
+          <span class="subtitle">Medição Extra Semanal</span>
+        </div>
+        <div class="controls-area">
+          <div class="control-group">
+            <label>Data Inicial</label>
+            <input type="date" id="start-date" value="${defaults.start}" onchange="updateTable()">
+          </div>
+          <div class="control-group">
+            <label>Data Final</label>
+            <input type="date" id="end-date" value="${defaults.end}" onchange="updateTable()">
+          </div>
+          <div class="croqui-box">
+            <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
+          </div>
+        </div>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="col-date">Data Coleta</th>
+              <th rowspan="2" class="col-equip">Equipamento</th>
+              <th rowspan="2" class="col-vel-linha">Vel. Linha<br>(Mts/min)</th>
+              <th colspan="3">Lado Operador (LO)</th>
+              <th colspan="3">Lado Motor (LM)</th>
+              <th rowspan="2" class="col-obs">Observações / Diagnóstico</th>
+            </tr>
+            <tr>
+              <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+              <th>Vel (mm/s)</th><th>Acc (G's)</th><th>Env (G'e)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ranhurado"></tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(secEl);
+
+    updateTable();
+  }
+
+  function updateTable() {
+    const startInput = document.getElementById('start-date');
+    const endInput = document.getElementById('end-date');
+    if (!startInput || !endInput) return;
+
+    const startDate = startInput.value;
+    const endDate = endInput.value;
+
+    const tbody = document.getElementById('tbody-ranhurado');
+    tbody.innerHTML = '';
+
+    if (!startDate || !endDate) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Selecione as datas inicial e final.</td></tr>`;
+      return;
+    }
+
+    if (startDate > endDate) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: #ff6b6b; padding: 15px;">A data inicial não pode ser posterior à data final.</td></tr>`;
+      return;
+    }
+
+    let rowsData = rawDataRanhurado.filter(d => d.dateISO >= startDate && d.dateISO <= endDate);
+    rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+
+    if (rowsData.length > 0) {
+      rowsData.forEach(rowData => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="col-date">${formatDateBR(rowData.dateISO)}</td>
+          <td class="col-equip">${rowData.equip}</td>
+          <td class="col-vel-linha">${rowData.velLinha}</td>
+          <td class="${getColorClass(rowData.lo_vel, 'vel')}">${rowData.lo_vel}</td>
+          <td class="${getColorClass(rowData.lo_acc, 'acc')}">${rowData.lo_acc}</td>
+          <td class="${getColorClass(rowData.lo_env, 'env')}">${rowData.lo_env}</td>
+          <td class="${getColorClass(rowData.lm_vel, 'vel')}">${rowData.lm_vel}</td>
+          <td class="${getColorClass(rowData.lm_acc, 'acc')}">${rowData.lm_acc}</td>
+          <td class="${getColorClass(rowData.lm_env, 'env')}">${rowData.lm_env}</td>
+          <td class="col-obs">${rowData.obs}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } else {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Nenhuma coleta no período selecionado.</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  loadAndRenderData();
+</script>
+</body>
+</html>
