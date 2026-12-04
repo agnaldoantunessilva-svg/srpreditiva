@@ -214,14 +214,19 @@
             border: 1px solid #334155;
         }
 
-        /* Linha superior do cabeçalho (Lado Operador / Lado Motor) */
-        thead tr:first-child th {
-            background: #0f172a; /* Cor mais escura para diferenciar */
-            border-bottom: none;
+        /* Estilização para replicar as cores do Excel */
+        thead tr:nth-child(2) th {
+            background: #1e293b;
         }
+        
+        /* Cabeçalhos específicos coloridos */
+        th.grp-azul { background: #366092 !important; } /* Lado Operador */
+        th.grp-cinza { background: #7F7F7F !important; } /* Lado Motor */
+        th.grp-vermelho { background: #C00000 !important; text-align: left !important; } /* Diagnóstico */
 
-        thead th:first-child { border-radius: 8px 0 0 0; }
-        thead th:last-child { border-radius: 0 8px 0 0; }
+        /* Borda arredondada no topo */
+        thead tr:first-child th:first-child { border-radius: 8px 0 0 0; }
+        thead tr:first-child th:last-child { border-radius: 0 8px 0 0; }
 
         tbody td {
             padding: 10px 14px;
@@ -234,7 +239,7 @@
 
         /* Alinha a primeira coluna (Data) e a última (Diagnóstico) à esquerda */
         tbody td:first-child, thead th:first-child { text-align: left; }
-        tbody td:last-child, thead th:last-child { text-align: left; }
+        tbody td:last-child { text-align: left; }
 
         tbody tr:nth-child(even) { background: #f8fafc; }
         tbody tr:hover { background: #eef4ff; transition: background 0.15s; }
@@ -248,6 +253,32 @@
             word-break: break-word;
             font-size: 0.8rem;
             line-height: 1.4;
+        }
+
+        /* Classes para pintar APENAS o texto do número (usando span interno) */
+        .val-verde {
+            background-color: #22c55e;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .val-amarelo {
+            background-color: #eab308;
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .val-vermelho {
+            background-color: #ef4444;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
         }
 
         .empty-state {
@@ -336,8 +367,6 @@
         const EXCEL_FILE = "Coleta Semanal.xlsx";
 
         let allRows = [];
-        let topHeaders = []; // Armazena "Lado Operador" / "Lado Motor"
-        let subHeaders = []; // Armazena "Vel", "Acc", etc.
         let filteredRows = [];
 
         // Relógio
@@ -415,73 +444,37 @@
                 });
         }
 
-        // Processar dados e Cabeçalhos
+        // Processar dados brutos diretamente para as colunas fixas A até J
         function processRawData(rawData) {
-            let headerRowIndex = -1;
-            
-            // Encontra a linha do subcabeçalho (Data Coleta, Equipto, etc) - geralmente a linha 7
-            for (let i = 0; i < Math.min(rawData.length, 20); i++) {
-                const row = rawData[i];
-                if (row && row.some(cell => {
-                        const s = String(cell).toLowerCase().trim();
-                        return s.includes('data') || s.includes('equipto') || s.includes('equip');
-                    })) {
-                    headerRowIndex = i;
-                    break;
-                }
-            }
-
-            if (headerRowIndex === -1) throw new Error('Cabeçalho não encontrado.');
-
-            // Lê a linha ACIMA para pegar "Lado Operador" e "Lado Motor"
-            let topRow = rawData[headerRowIndex - 1] || [];
-            
-            // Lê a linha do cabeçalho principal
-            let headerRow = rawData[headerRowIndex];
-
-            // Constrói os subcabeçalhos (Vel, Acc, Env...) e os cabeçalhos superiores
-            subHeaders = headerRow.map((h, idx) => {
-                let s = String(h).trim();
-                if (idx >= 9 && (!s || s.includes('Coluna'))) return 'Diagnóstico/observação/Recomendação';
-                return s || `Coluna ${idx + 1}`;
-            });
-
-            topHeaders = topRow.map((h) => String(h).trim());
-
-            let dateColIndex = -1;
-            subHeaders.forEach((h, i) => {
-                const s = h.toLowerCase().trim();
-                if (s.includes('data') && (s.includes('coleta') || s === 'data')) {
-                    dateColIndex = i;
-                }
-            });
-            if (dateColIndex === -1) dateColIndex = 0;
-
             allRows = [];
-            for (let i = headerRowIndex + 1; i < rawData.length; i++) {
+            
+            // A linha 7 do Excel (índice 6) contém os títulos
+            // Vamos varrer a partir da linha 8 (índice 7)
+            for (let i = 7; i < rawData.length; i++) {
                 const row = rawData[i];
                 if (!row || row.every(c => String(c).trim() === '')) continue;
 
-                const obj = {};
-                let hasData = false;
+                const obj = {
+                    data: row[0] || '',
+                    equipamento: row[1] || '',
+                    velocLinha: row[2] || '',
+                    opVel: row[3] || '',
+                    opAcc: row[4] || '',
+                    opEnv: row[5] || '',
+                    motVel: row[6] || '',
+                    motAcc: row[7] || '',
+                    motEnv: row[8] || '',
+                    diagnostico: row[9] || '' // Coluna J
+                };
 
-                subHeaders.forEach((h, j) => {
-                    let val = row[j];
-                    if (val === undefined || val === null) val = '';
-                    
-                    if (j === dateColIndex && typeof val === 'number') {
-                        const d = XLSX.SSF.parse_date_code(val);
-                        if (d) val = new Date(d.y, d.m - 1, d.d);
-                    }
-                    
-                    if (String(val).trim() !== '') hasData = true;
-                    obj[h] = val;
-                });
+                if (typeof obj.data === 'number') {
+                    const d = XLSX.SSF.parse_date_code(obj.data);
+                    if (d) obj.data = new Date(d.y, d.m - 1, d.d);
+                } else {
+                    obj.data = parseDate(obj.data);
+                }
 
-                if (hasData) {
-                    obj._dateObj = obj[subHeaders[dateColIndex]] instanceof Date ?
-                        obj[subHeaders[dateColIndex]] :
-                        parseDate(obj[subHeaders[dateColIndex]]);
+                if (obj.data) {
                     allRows.push(obj);
                 }
             }
@@ -513,7 +506,7 @@
             return null;
         }
 
-        // Filtro
+        // Filtro de Data
         function applyDateFilter() {
             const iniVal = document.getElementById('dataInicial').value;
             const fimVal = document.getElementById('dataFinal').value;
@@ -523,18 +516,14 @@
             let fim = fimVal ? new Date(fimVal + 'T23:59:59') : null;
 
             filteredRows = allRows.filter(row => {
-                const d = row._dateObj;
+                const d = row.data;
                 if (!d || isNaN(d.getTime())) return false;
                 if (ini && d < ini) return false;
                 if (fim && d > fim) return false;
                 return true;
             });
 
-            filteredRows.sort((a, b) => {
-                const da = a._dateObj ? a._dateObj.getTime() : 0;
-                const db = b._dateObj ? b._dateObj.getTime() : 0;
-                return db - da;
-            });
+            filteredRows.sort((a, b) => b.data.getTime() - a.data.getTime());
 
             renderTable();
             statusText.textContent = `${filteredRows.length} registro(s) • ${SHEET_NAME}`;
@@ -549,131 +538,78 @@
                 return;
             }
 
-            // Filtra os cabeçalhos que possuem dados
-            const displayHeaders = subHeaders.filter(h => {
-                if (h.startsWith('Coluna ')) return false;
-                const isDiag = h.toLowerCase().includes('diagnostico') || h.toLowerCase().includes('observa') || h.toLowerCase().includes('recomenda');
-                if (isDiag) return true;
+            let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2">Data Coleta</th>
+                        <th rowspan="2">EQUIPTO.</th>
+                        <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
+                        <th colspan="3" class="grp-azul">Lado Operador</th>
+                        <th colspan="3" class="grp-cinza">Lado Motor</th>
+                        <th rowspan="2" class="grp-vermelho">Diagnóstico/observação/Recomendação</th>
+                    </tr>
+                    <tr>
+                        <th>Vel<br>(mm/s)</th>
+                        <th>Acc<br>(G's)</th>
+                        <th>Env<br>(G'e)</th>
+                        <th>Vel<br>(mm/s)</th>
+                        <th>Acc<br>(G's)</th>
+                        <th>Env<br>(G'e)</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            // Função que retorna a classe baseada no valor e cria o HTML (span)
+            function getFormattedValueHtml(val) {
+                if (val === '' || val === undefined || val === null) return '';
+                let num = parseFloat(String(val).replace(',', '.'));
+                if (isNaN(num)) return escapeHtml(val);
                 
-                return filteredRows.some(r => {
-                    const v = r[h];
-                    return v !== undefined && v !== null && String(v).trim() !== '';
-                });
-            });
+                let absVal = Math.abs(num);
+                let cls = '';
+                
+                if (absVal >= 0.5) cls = 'val-vermelho';
+                else if (absVal >= 0.25) cls = 'val-amarelo';
+                else if (absVal > 0) cls = 'val-verde';
 
-            const diagHeader = displayHeaders.find(h => {
-                const s = h.toLowerCase();
-                return s.includes('diagnostico') || s.includes('observacao') || s.includes('recomendacao');
-            });
-
-            let dateHeader = displayHeaders.find(h => {
-                const s = h.toLowerCase();
-                return s.includes('data') || s.includes('date');
-            });
-
-            // ===== MONTAGEM DA TABELA COM DUAS LINHAS DE CABEÇALHO =====
-            let html = '<table><thead>';
-
-            // LINHA 1: Lado Operador / Lado Motor
-            html += '<tr>';
-            let currentGroup = '';
-            let groupCount = 0;
-
-            displayHeaders.forEach((h, idx) => {
-                const originalIdx = subHeaders.indexOf(h); // Pega o índice original
-                let groupName = topHeaders[originalIdx] || '';
-
-                // Se não houver groupName definido no Excel, calcula manualmente
-                if (!groupName || groupName === '') {
-                    if (idx >= 4 && idx <= 6) groupName = 'Lado Operador';
-                    else if (idx >= 7 && idx <= 9) groupName = 'Lado Motor';
+                // Retorna o número embrulhado no span se tiver cor, senão retorna normal
+                if (cls) {
+                    return `<span class="${cls}">${escapeHtml(val)}</span>`;
                 }
-
-                if (groupName && groupName !== currentGroup) {
-                    // Fecha o grupo anterior se existir
-                    if (currentGroup !== '') {
-                        html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
-                    }
-                    // Inicia um novo grupo (placeholder que será fechado depois)
-                    html += `<th colspan="${groupCount || 1}" <!--GROUP_SPLIT-->`;
-                    currentGroup = groupName;
-                    groupCount = 1;
-                } else if (groupName && groupName === currentGroup) {
-                    groupCount++;
-                } else {
-                    // Colunas sem grupo (Data, Equipto, etc) ou Diagnóstico
-                    if (currentGroup !== '') {
-                        html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
-                        currentGroup = '';
-                        groupCount = 0;
-                    }
-                    // Renderiza a célula normal (mesclada verticalmente)
-                    html += `<th rowspan="2">${escapeHtml(h)}</th>`;
-                }
-            });
-
-            // Fecha o último grupo se houver
-            if (currentGroup !== '') {
-                html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
+                return escapeHtml(val);
             }
-            html += '</tr>';
 
-            // LINHA 2: Subcabeçalhos (Vel, Acc, Env...)
-            html += '<tr>';
-            displayHeaders.forEach((h, idx) => {
-                const originalIdx = subHeaders.indexOf(h);
-                let groupName = topHeaders[originalIdx] || '';
-                
-                if (!groupName || groupName === '') {
-                    if (idx >= 4 && idx <= 6) groupName = 'Lado Operador';
-                    else if (idx >= 7 && idx <= 9) groupName = 'Lado Motor';
-                }
-
-                // Se não pertence a um grupo, já foi impresso na linha 1 (rowspan 2)
-                if (!groupName || groupName === '') {
-                    // Não faz nada, pois está mesclado
-                } else {
-                    html += `<th>${escapeHtml(h)}</th>`;
-                }
-            });
-            html += '</tr></thead><tbody>';
-
-            // Corpo da Tabela
             filteredRows.forEach(row => {
-                html += '<tr>';
-                displayHeaders.forEach(h => {
-                    let val = row[h];
-                    let displayVal = '';
+                let dataFormatada = '';
+                if (row.data instanceof Date && !isNaN(row.data.getTime())) {
+                    const dia = String(row.data.getDate()).padStart(2, '0');
+                    const mes = String(row.data.getMonth() + 1).padStart(2, '0');
+                    const ano = row.data.getFullYear();
+                    dataFormatada = `${dia}/${mes}/${ano}`;
+                }
 
-                    if (val instanceof Date) {
-                        displayVal = formatDate(val);
-                    } else if (val === undefined || val === null) {
-                        displayVal = '';
-                    } else {
-                        displayVal = String(val).trim();
-                    }
-
-                    if (h === dateHeader && displayVal) {
-                        const pd = parseDate(val);
-                        if (pd) displayVal = formatDate(pd);
-                    }
-
-                    const tdCls = (h === diagHeader) ? ' class="col-diag"' : '';
-                    html += `<td${tdCls}>${escapeHtml(displayVal)}</td>`;
-                });
-                html += '</tr>';
+                html += `
+                    <tr>
+                        <td>${dataFormatada}</td>
+                        <td>${escapeHtml(row.equipamento)}</td>
+                        <td>${escapeHtml(row.velocLinha)}</td>
+                        
+                        <td>${getFormattedValueHtml(row.opVel)}</td>
+                        <td>${getFormattedValueHtml(row.opAcc)}</td>
+                        <td>${getFormattedValueHtml(row.opEnv)}</td>
+                        
+                        <td>${getFormattedValueHtml(row.motVel)}</td>
+                        <td>${getFormattedValueHtml(row.motAcc)}</td>
+                        <td>${getFormattedValueHtml(row.motEnv)}</td>
+                        
+                        <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
+                    </tr>
+                `;
             });
 
-            html += '</tbody></table>';
+            html += `</tbody></table>`;
             container.innerHTML = html;
-        }
-
-        function formatDate(d) {
-            if (!(d instanceof Date) || isNaN(d.getTime())) return '';
-            const dia = String(d.getDate()).padStart(2, '0');
-            const mes = String(d.getMonth() + 1).padStart(2, '0');
-            const ano = d.getFullYear();
-            return `${dia}/${mes}/${ano}`;
         }
 
         function escapeHtml(str) {
