@@ -276,11 +276,11 @@
         diag: headers.findIndex(h => h.includes("diagnóstico"))
       };
 
-      // Mapeamento das múltiplas colunas de Velocidade (1H, 2A, 2H)
+      // Mapeamento das múltiplas colunas de Velocidade (1H, 2H, 2A)
       const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
       idx.vel1H = velIndices[0];
-      idx.vel2A = velIndices[1];
-      idx.vel2H = velIndices[2];
+      idx.vel2H = velIndices[1];
+      idx.vel2A = velIndices[2];
 
       // Mapeamento de Acc e Env (pega a primeira e a última ocorrência)
       const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
