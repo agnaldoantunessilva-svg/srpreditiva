@@ -46,10 +46,7 @@
             object-fit: contain;
         }
 
-        .header-left .logo-polo {
-            height: 65px;
-        }
-
+        .header-left .logo-polo,
         .header-left .logo-innova {
             height: 65px;
         }
@@ -108,7 +105,7 @@
             box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
         }
 
-        /* Botão de croqui que substitui o botão atualizar */
+        /* Botão de croqui */
         .btn-croqui {
             background: none;
             border: none;
@@ -126,7 +123,7 @@
         }
 
         .btn-croqui img {
-            height: 55px; /* Aumentei o tamanho para a imagem aparecer bem */
+            height: 50px;
             width: auto;
             object-fit: contain;
             border-radius: 6px;
@@ -150,13 +147,8 @@
         }
 
         @keyframes pulse {
-            0%,
-            100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.3;
-            }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
         }
 
         /* ===== TABELA ===== */
@@ -195,9 +187,7 @@
         }
 
         @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
+            to { transform: rotate(360deg); }
         }
 
         table {
@@ -207,11 +197,12 @@
             table-layout: auto; 
         }
 
+        /* Cabeçalhos da Tabela */
         thead th {
             background: #1e293b;
             color: #fff;
-            padding: 12px 14px;
-            text-align: left;
+            padding: 10px 14px;
+            text-align: center;
             font-weight: 600;
             font-size: 0.8rem;
             text-transform: uppercase;
@@ -220,15 +211,17 @@
             top: 0;
             z-index: 2;
             white-space: nowrap; 
+            border: 1px solid #334155;
         }
 
-        thead th:first-child {
-            border-radius: 8px 0 0 0;
+        /* Linha superior do cabeçalho (Lado Operador / Lado Motor) */
+        thead tr:first-child th {
+            background: #0f172a; /* Cor mais escura para diferenciar */
+            border-bottom: none;
         }
 
-        thead th:last-child {
-            border-radius: 0 8px 0 0;
-        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
 
         tbody td {
             padding: 10px 14px;
@@ -236,26 +229,22 @@
             color: #333;
             vertical-align: middle;
             white-space: nowrap; 
+            text-align: center;
         }
 
-        tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
+        /* Alinha a primeira coluna (Data) e a última (Diagnóstico) à esquerda */
+        tbody td:first-child, thead th:first-child { text-align: left; }
+        tbody td:last-child, thead th:last-child { text-align: left; }
 
-        tbody tr:hover {
-            background: #eef4ff;
-            transition: background 0.15s;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tbody tr:hover { background: #eef4ff; transition: background 0.15s; }
+        tbody tr:last-child td { border-bottom: none; }
 
         /* Classe específica para a coluna de diagnóstico */
         .col-diag {
             min-width: 300px;
             max-width: 500px;
-            white-space: normal !important; /* Permite quebra de linha no texto longo */
+            white-space: normal !important;
             word-break: break-word;
             font-size: 0.8rem;
             line-height: 1.4;
@@ -276,49 +265,21 @@
 
         /* ===== RESPONSIVO ===== */
         @media (max-width: 768px) {
-            .header {
+            .header, .filters {
                 flex-direction: column;
                 align-items: flex-start;
                 padding: 15px 20px;
             }
-
-            .header-right {
+            .header-right, .filters .status-msg {
                 align-items: flex-start;
-                width: 100%;
-            }
-
-            .header-left img {
-                max-height: 45px;
-            }
-
-            .header-left .logo-polo,
-            .header-left .logo-innova {
-                height: 45px;
-            }
-
-            .filters {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 15px 20px;
-                gap: 15px;
-            }
-
-            .filters .status-msg {
                 margin-left: 0;
             }
-
-            .table-wrapper {
-                padding: 12px 10px;
+            .header-left img, .header-left .logo-polo, .header-left .logo-innova {
+                max-height: 45px;
             }
-
-            table {
-                font-size: 0.75rem;
-            }
-
-            thead th,
-            tbody td {
-                padding: 8px 10px;
-            }
+            .table-wrapper { padding: 12px 10px; }
+            table { font-size: 0.75rem; }
+            thead th, tbody td { padding: 8px 10px; }
         }
     </style>
 </head>
@@ -346,9 +307,9 @@
             <input type="date" id="dataFinal">
         </div>
         
-        <!-- Botão Croqui (Certifique-se de que o arquivo se chama "ranhurado.png" e está na mesma pasta) -->
+        <!-- Botão Croqui -->
         <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
-            <img src="ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar';">
+            <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar';">
         </button>
 
         <div class="status-msg">
@@ -375,7 +336,8 @@
         const EXCEL_FILE = "Coleta Semanal.xlsx";
 
         let allRows = [];
-        let headers = [];
+        let topHeaders = []; // Armazena "Lado Operador" / "Lado Motor"
+        let subHeaders = []; // Armazena "Vel", "Acc", etc.
         let filteredRows = [];
 
         // Relógio
@@ -453,11 +415,11 @@
                 });
         }
 
-        // Processar dados
+        // Processar dados e Cabeçalhos
         function processRawData(rawData) {
             let headerRowIndex = -1;
             
-            // Encontra a linha correta do cabeçalho
+            // Encontra a linha do subcabeçalho (Data Coleta, Equipto, etc) - geralmente a linha 7
             for (let i = 0; i < Math.min(rawData.length, 20); i++) {
                 const row = rawData[i];
                 if (row && row.some(cell => {
@@ -469,29 +431,27 @@
                 }
             }
 
-            if (headerRowIndex === -1) {
-                for (let i = 0; i < rawData.length; i++) {
-                    if (rawData[i] && rawData[i].some(c => String(c).trim() !== '')) {
-                        headerRowIndex = i;
-                        break;
-                    }
-                }
-            }
-
             if (headerRowIndex === -1) throw new Error('Cabeçalho não encontrado.');
 
-            // Mapeia os cabeçalhos da linha encontrada
-            headers = rawData[headerRowIndex].map((h, idx) => {
-                const s = String(h).trim();
-                // Força o nome da última coluna se estiver vazia na planilha
-                if (!s && idx === 11) return 'Diagnóstico/observação/Recomendação';
+            // Lê a linha ACIMA para pegar "Lado Operador" e "Lado Motor"
+            let topRow = rawData[headerRowIndex - 1] || [];
+            
+            // Lê a linha do cabeçalho principal
+            let headerRow = rawData[headerRowIndex];
+
+            // Constrói os subcabeçalhos (Vel, Acc, Env...) e os cabeçalhos superiores
+            subHeaders = headerRow.map((h, idx) => {
+                let s = String(h).trim();
+                if (idx >= 9 && (!s || s.includes('Coluna'))) return 'Diagnóstico/observação/Recomendação';
                 return s || `Coluna ${idx + 1}`;
             });
 
+            topHeaders = topRow.map((h) => String(h).trim());
+
             let dateColIndex = -1;
-            headers.forEach((h, i) => {
+            subHeaders.forEach((h, i) => {
                 const s = h.toLowerCase().trim();
-                if (s.includes('data') && (s.includes('coleta') || s === 'data' || s.includes('data '))) {
+                if (s.includes('data') && (s.includes('coleta') || s === 'data')) {
                     dateColIndex = i;
                 }
             });
@@ -503,21 +463,27 @@
                 if (!row || row.every(c => String(c).trim() === '')) continue;
 
                 const obj = {};
-                headers.forEach((h, j) => {
+                let hasData = false;
+
+                subHeaders.forEach((h, j) => {
                     let val = row[j];
                     if (val === undefined || val === null) val = '';
-                    if (j === dateColIndex && val instanceof Date) {
-                        val = val;
-                    } else if (j === dateColIndex && typeof val === 'number') {
+                    
+                    if (j === dateColIndex && typeof val === 'number') {
                         const d = XLSX.SSF.parse_date_code(val);
                         if (d) val = new Date(d.y, d.m - 1, d.d);
                     }
+                    
+                    if (String(val).trim() !== '') hasData = true;
                     obj[h] = val;
                 });
-                obj._dateObj = obj[headers[dateColIndex]] instanceof Date ?
-                    obj[headers[dateColIndex]] :
-                    parseDate(obj[headers[dateColIndex]]);
-                allRows.push(obj);
+
+                if (hasData) {
+                    obj._dateObj = obj[subHeaders[dateColIndex]] instanceof Date ?
+                        obj[subHeaders[dateColIndex]] :
+                        parseDate(obj[subHeaders[dateColIndex]]);
+                    allRows.push(obj);
+                }
             }
 
             applyDateFilter();
@@ -583,18 +549,18 @@
                 return;
             }
 
-            // Identifica colunas que possuem algum dado válido
-            const activeHeaders = headers.filter(h => {
+            // Filtra os cabeçalhos que possuem dados
+            const displayHeaders = subHeaders.filter(h => {
                 if (h.startsWith('Coluna ')) return false;
+                const isDiag = h.toLowerCase().includes('diagnostico') || h.toLowerCase().includes('observa') || h.toLowerCase().includes('recomenda');
+                if (isDiag) return true;
+                
                 return filteredRows.some(r => {
                     const v = r[h];
                     return v !== undefined && v !== null && String(v).trim() !== '';
                 });
             });
 
-            const displayHeaders = activeHeaders.length > 0 ? activeHeaders : headers;
-
-            // Encontra a coluna de diagnóstico de forma flexível
             const diagHeader = displayHeaders.find(h => {
                 const s = h.toLowerCase();
                 return s.includes('diagnostico') || s.includes('observacao') || s.includes('recomendacao');
@@ -605,13 +571,74 @@
                 return s.includes('data') || s.includes('date');
             });
 
-            let html = '<table><thead><tr>';
-            displayHeaders.forEach(h => {
-                const thCls = (h === diagHeader) ? ' class="col-diag-header"' : '';
-                html += `<th${thCls}>${escapeHtml(h)}</th>`;
+            // ===== MONTAGEM DA TABELA COM DUAS LINHAS DE CABEÇALHO =====
+            let html = '<table><thead>';
+
+            // LINHA 1: Lado Operador / Lado Motor
+            html += '<tr>';
+            let currentGroup = '';
+            let groupCount = 0;
+
+            displayHeaders.forEach((h, idx) => {
+                const originalIdx = subHeaders.indexOf(h); // Pega o índice original
+                let groupName = topHeaders[originalIdx] || '';
+
+                // Se não houver groupName definido no Excel, calcula manualmente
+                if (!groupName || groupName === '') {
+                    if (idx >= 4 && idx <= 6) groupName = 'Lado Operador';
+                    else if (idx >= 7 && idx <= 9) groupName = 'Lado Motor';
+                }
+
+                if (groupName && groupName !== currentGroup) {
+                    // Fecha o grupo anterior se existir
+                    if (currentGroup !== '') {
+                        html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
+                    }
+                    // Inicia um novo grupo (placeholder que será fechado depois)
+                    html += `<th colspan="${groupCount || 1}" <!--GROUP_SPLIT-->`;
+                    currentGroup = groupName;
+                    groupCount = 1;
+                } else if (groupName && groupName === currentGroup) {
+                    groupCount++;
+                } else {
+                    // Colunas sem grupo (Data, Equipto, etc) ou Diagnóstico
+                    if (currentGroup !== '') {
+                        html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
+                        currentGroup = '';
+                        groupCount = 0;
+                    }
+                    // Renderiza a célula normal (mesclada verticalmente)
+                    html += `<th rowspan="2">${escapeHtml(h)}</th>`;
+                }
+            });
+
+            // Fecha o último grupo se houver
+            if (currentGroup !== '') {
+                html = html.replace(/<!--GROUP_SPLIT-->$/, ` colspan="${groupCount}">${currentGroup}</th>`);
+            }
+            html += '</tr>';
+
+            // LINHA 2: Subcabeçalhos (Vel, Acc, Env...)
+            html += '<tr>';
+            displayHeaders.forEach((h, idx) => {
+                const originalIdx = subHeaders.indexOf(h);
+                let groupName = topHeaders[originalIdx] || '';
+                
+                if (!groupName || groupName === '') {
+                    if (idx >= 4 && idx <= 6) groupName = 'Lado Operador';
+                    else if (idx >= 7 && idx <= 9) groupName = 'Lado Motor';
+                }
+
+                // Se não pertence a um grupo, já foi impresso na linha 1 (rowspan 2)
+                if (!groupName || groupName === '') {
+                    // Não faz nada, pois está mesclado
+                } else {
+                    html += `<th>${escapeHtml(h)}</th>`;
+                }
             });
             html += '</tr></thead><tbody>';
 
+            // Corpo da Tabela
             filteredRows.forEach(row => {
                 html += '<tr>';
                 displayHeaders.forEach(h => {
@@ -631,7 +658,6 @@
                         if (pd) displayVal = formatDate(pd);
                     }
 
-                    // Aplica a classe de quebra de linha apenas na coluna de diagnóstico
                     const tdCls = (h === diagHeader) ? ' class="col-diag"' : '';
                     html += `<td${tdCls}>${escapeHtml(displayVal)}</td>`;
                 });
