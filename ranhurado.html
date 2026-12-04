@@ -197,9 +197,9 @@
             table-layout: auto; 
         }
 
-        /* Cabeçalhos da Tabela */
+        /* Cabeçalhos da Tabela - TODOS ESCUROS */
         thead th {
-            background: #1e293b;
+            background: #1e293b; /* Cor escura unificada */
             color: #fff;
             padding: 10px 14px;
             text-align: center;
@@ -214,15 +214,10 @@
             border: 1px solid #334155;
         }
 
-        /* Estilização para replicar as cores do Excel */
-        thead tr:nth-child(2) th {
-            background: #1e293b;
+        /* Alinha o texto do Diagnóstico à esquerda no cabeçalho */
+        th.diag-header {
+            text-align: left !important;
         }
-        
-        /* Cabeçalhos específicos coloridos */
-        th.grp-azul { background: #366092 !important; } /* Lado Operador */
-        th.grp-cinza { background: #7F7F7F !important; } /* Lado Motor */
-        th.grp-vermelho { background: #C00000 !important; text-align: left !important; } /* Diagnóstico */
 
         /* Borda arredondada no topo */
         thead tr:first-child th:first-child { border-radius: 8px 0 0 0; }
@@ -255,30 +250,26 @@
             line-height: 1.4;
         }
 
-        /* Classes para pintar APENAS o texto do número (usando span interno) */
+        /* Classes para pintar APENAS o texto do número */
         .val-verde {
             background-color: #22c55e;
             color: #fff;
-            padding: 2px 6px;
+            padding: 2px 8px;
             border-radius: 4px;
             font-weight: 600;
             font-size: 0.8rem;
-        }
-        .val-amarelo {
-            background-color: #eab308;
-            color: #000;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 0.8rem;
+            display: inline-block; /* Garante que o fundo não ocupe a célula toda */
+            min-width: 45px;
         }
         .val-vermelho {
             background-color: #ef4444;
             color: #fff;
-            padding: 2px 6px;
+            padding: 2px 8px;
             border-radius: 4px;
             font-weight: 600;
             font-size: 0.8rem;
+            display: inline-block;
+            min-width: 45px;
         }
 
         .empty-state {
@@ -444,12 +435,12 @@
                 });
         }
 
-        // Processar dados brutos diretamente para as colunas fixas A até J
+        // Processar dados
         function processRawData(rawData) {
             allRows = [];
             
-            // A linha 7 do Excel (índice 6) contém os títulos
-            // Vamos varrer a partir da linha 8 (índice 7)
+            // Linha 7 do Excel (índice 6) contém os títulos
+            // Lemos a partir da linha 8 (índice 7)
             for (let i = 7; i < rawData.length; i++) {
                 const row = rawData[i];
                 if (!row || row.every(c => String(c).trim() === '')) continue;
@@ -538,6 +529,7 @@
                 return;
             }
 
+            // Monta o HTML da tabela com cabeçalhos escuros unificados
             let html = `
             <table>
                 <thead>
@@ -545,9 +537,9 @@
                         <th rowspan="2">Data Coleta</th>
                         <th rowspan="2">EQUIPTO.</th>
                         <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
-                        <th colspan="3" class="grp-azul">Lado Operador</th>
-                        <th colspan="3" class="grp-cinza">Lado Motor</th>
-                        <th rowspan="2" class="grp-vermelho">Diagnóstico/observação/Recomendação</th>
+                        <th colspan="3">Lado Operador</th>
+                        <th colspan="3">Lado Motor</th>
+                        <th rowspan="2" class="diag-header">Diagnóstico/observação/Recomendação</th>
                     </tr>
                     <tr>
                         <th>Vel<br>(mm/s)</th>
@@ -560,24 +552,27 @@
                 </thead>
                 <tbody>`;
 
-            // Função que retorna a classe baseada no valor e cria o HTML (span)
-            function getFormattedValueHtml(val) {
+            // Função para formatar o valor APENAS da velocidade (mm/s)
+            function getVelocidadeHtml(val) {
                 if (val === '' || val === undefined || val === null) return '';
                 let num = parseFloat(String(val).replace(',', '.'));
                 if (isNaN(num)) return escapeHtml(val);
                 
-                let absVal = Math.abs(num);
-                let cls = '';
+                // Regra: Acima de 2.00 fica Vermelho, senão Verde
+                let cls = (num >= 2.0) ? 'val-vermelho' : 'val-verde';
                 
-                if (absVal >= 0.5) cls = 'val-vermelho';
-                else if (absVal >= 0.25) cls = 'val-amarelo';
-                else if (absVal > 0) cls = 'val-verde';
+                // Formata com 2 casas decimais para o visual ficar padrão
+                let formatted = num.toFixed(2);
 
-                // Retorna o número embrulhado no span se tiver cor, senão retorna normal
-                if (cls) {
-                    return `<span class="${cls}">${escapeHtml(val)}</span>`;
-                }
-                return escapeHtml(val);
+                return `<span class="${cls}">${formatted}</span>`;
+            }
+
+            // Função para formatar os demais dados (Acc e Env) sem cor
+            function getPlainValue(val) {
+                if (val === '' || val === undefined || val === null) return '';
+                let num = parseFloat(String(val).replace(',', '.'));
+                if (isNaN(num)) return escapeHtml(val);
+                return num.toFixed(2); // Padroniza 2 casas decimais
             }
 
             filteredRows.forEach(row => {
@@ -595,13 +590,13 @@
                         <td>${escapeHtml(row.equipamento)}</td>
                         <td>${escapeHtml(row.velocLinha)}</td>
                         
-                        <td>${getFormattedValueHtml(row.opVel)}</td>
-                        <td>${getFormattedValueHtml(row.opAcc)}</td>
-                        <td>${getFormattedValueHtml(row.opEnv)}</td>
+                        <td>${getVelocidadeHtml(row.opVel)}</td>
+                        <td>${getPlainValue(row.opAcc)}</td>
+                        <td>${getPlainValue(row.opEnv)}</td>
                         
-                        <td>${getFormattedValueHtml(row.motVel)}</td>
-                        <td>${getFormattedValueHtml(row.motAcc)}</td>
-                        <td>${getFormattedValueHtml(row.motEnv)}</td>
+                        <td>${getVelocidadeHtml(row.motVel)}</td>
+                        <td>${getPlainValue(row.motAcc)}</td>
+                        <td>${getPlainValue(row.motEnv)}</td>
                         
                         <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
                     </tr>
