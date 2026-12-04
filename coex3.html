@@ -34,7 +34,7 @@
     align-items: center;
   }
   .header-logos img {
-    height: 58px;
+    height: 58px; /* Aumento de 130% */
     object-fit: contain;
   }
   .header-title h1 {
@@ -46,7 +46,7 @@
 
   /* BARRA DE FERRAMENTAS */
   .toolbar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; /* align-items center para alinhar a imagem */
     background: #fff; padding: 14px 16px; border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px;
   }
@@ -62,7 +62,7 @@
     padding: 8px 16px; border: none; border-radius: 5px;
     background: #2563eb; color: #fff; font-size: .88rem;
     font-weight: 600; cursor: pointer;
-    margin-top: 15px;
+    margin-top: 15px; /* Alinha o botão com os inputs que têm label em cima */
   }
   .toolbar button:hover { background: #1d4ed8; }
   .toolbar button.secondary { background: #6b7280; }
@@ -76,10 +76,9 @@
     padding-left: 10px;
     border-left: 1px solid #ddd;
     margin-left: 10px;
-    margin-top: 15px;
   }
   .croqui-container img {
-    height: 50px;
+    height: 50px; /* Ajuste a altura conforme necessário */
     cursor: pointer;
     transition: transform 0.2s;
   }
@@ -87,7 +86,7 @@
     transform: scale(1.05);
   }
 
-  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; margin-top: 15px;}
+  .status { font-size: .85rem; color: #555; margin-left: auto; align-self: center; }
   .status.error { color: #b91c1c; font-weight: 600; }
   .status.ok { color: #15803d; font-weight: 600; }
   .status.loading { color: #d97706; font-weight: 600; }
@@ -97,8 +96,7 @@
     background: #fff; border-radius: 8px; overflow: auto;
     box-shadow: 0 1px 3px rgba(0,0,0,.1); max-height: 70vh;
   }
-  table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; table-layout: fixed; }
-  
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; white-space: nowrap; }
   thead th {
     position: sticky; top: 0; z-index: 2;
     background: #1e3a8a; color: #fff;
@@ -111,47 +109,27 @@
     font-size: .78rem;
     padding: 8px 10px;
   }
-
-  /* FUNDO ESCURO PARA AS CÉLULAS DA TABELA */
   tbody td {
-    padding: 8px 12px; 
-    background-color: #2d3748; 
-    color: #e2e8f0; 
-    border-bottom: 1px solid #4a5568; 
-    border-right: 1px solid #4a5568;
+    padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
+    border-right: 1px solid #f0f0f0;
     text-align: center;
-    white-space: normal; 
   }
-
-  tbody tr:hover td { 
-    background-color: #4a5568; 
-  }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody tr:hover { background: #eef4ff; }
   
-  td.num { 
-    text-align: center; 
-    font-variant-numeric: tabular-nums; 
-    font-weight: 700; 
-    white-space: nowrap;
-  }
+  td.num { text-align: center; font-variant-numeric: tabular-nums; }
   
-  /* CLASSES DE CORES PARA OS NÚMEROS */
-  .text-green { color: #22c55e; }  
-  .text-red { color: #ef4444; }    
-  .text-yellow { color: #eab308; } 
-
   td.diag { 
-    width: 400px; 
-    max-width: 400px;
+    white-space: normal; 
+    min-width: 350px; 
+    max-width: 500px; 
     font-size: .8rem; 
     text-align: left;
     padding-left: 15px;
-    font-weight: normal;
-    color: #cbd5e1;
   }
+  td.diag.alerta { color: #b91c1c; font-weight: 600; }
   
-  td.diag.alerta { color: #f87171; font-weight: 600; } 
-  
-  .col-sep { border-left: 2px solid #64748b; }
+  .col-sep { border-left: 2px solid #c7d2fe; }
   .empty { padding: 30px; text-align: center; color: #777; }
   .count { font-size: .85rem; color: #444; margin-bottom: 8px; font-weight: 500; }
 </style>
@@ -180,6 +158,7 @@
   
   <button id="btnLimpar" class="secondary">Limpar filtro</button>
   
+  <!-- CROQUI ADICIONADO AQUI -->
   <div class="croqui-container" title="Clique para ampliar o croqui">
     <img src="motor_coex3.png" alt="Croqui Motor COEX3" onclick="window.open(this.src, '_blank')" onerror="this.style.display='none'">
   </div>
@@ -275,6 +254,7 @@
 
       const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
 
+      // 1. ENCONTRA A LINHA DO CABEÇALHO
       let headerRow = -1;
       for (let i = 0; i < aoa.length; i++) {
         if (aoa[i] && aoa[i].some(c => String(c).trim().toLowerCase() === "data coleta")) {
@@ -287,65 +267,59 @@
         return;
       }
 
-      // Processamento linha a linha
+      // 2. MAPEIA AS COLUNAS EXATAS PELO NOME DO CABEÇALHO
+      const headers = aoa[headerRow].map(c => String(c).trim().toLowerCase());
+      const idx = {
+        data: headers.findIndex(h => h === "data coleta"),
+        equip: headers.findIndex(h => h === "equipto." || h === "equipto"),
+        velLinha: headers.findIndex(h => h.includes("veloc")),
+        diag: headers.findIndex(h => h.includes("diagnóstico"))
+      };
+
+      // Mapeamento das múltiplas colunas de Velocidade (1H, 2A, 2H)
+      const velIndices = headers.map((h, i) => h.includes("vel (mm/s)") ? i : -1).filter(i => i !== -1);
+      idx.vel1H = velIndices[0];
+      idx.vel2A = velIndices[1];
+      idx.vel2H = velIndices[2];
+
+      // Mapeamento de Acc e Env (pega a primeira e a última ocorrência)
+      const accIndices = headers.map((h, i) => h.includes("acc (g´s)") ? i : -1).filter(i => i !== -1);
+      idx.acc1H = accIndices[0];
+      idx.acc2H = accIndices[accIndices.length - 1];
+
+      const envIndices = headers.map((h, i) => h.includes("env (g´e)") ? i : -1).filter(i => i !== -1);
+      idx.env1H = envIndices[0];
+      idx.env2H = envIndices[envIndices.length - 1];
+
       todosDados = [];
       
+      // 3. PROCESSA OS DADOS A PARTIR DO CABEÇALHO
       for (let r = headerRow + 1; r < aoa.length; r++) {
         const row = aoa[r];
         if (!row || row.length === 0) continue;
         
-        // 1. Data (posição 0 no array)
-        const dt = toDate(row[0]); 
+        const dt = toDate(row[idx.data]); 
+        
+        // Se não for data válida, ignora a linha
         if (!dt) continue;
-
-        // 2. Equipamento e Velocidade
-        const equip = String(row[1] ?? "").trim();
-        const velLinha = numOrBlank(row[2]);
-
-        // 3. Bloco de números (1H, 2H, 2A)
-        // Os índices 4, 5, 6 são 1H; 7, 8, 9 são 2H; 10 é 2A
-        const vel1H = numOrBlank(row[4]);
-        const acc1H = numOrBlank(row[5]);
-        const env1H = numOrBlank(row[6]);
-        
-        const vel2H = numOrBlank(row[7]);
-        const acc2H = numOrBlank(row[8]);
-        const env2H = numOrBlank(row[9]);
-        
-        let val2A = row[10];
-        let diag = "";
-
-        // LÓGICA DE SEPARAÇÃO INTELIGENTE:
-        // A 2A é sempre um número. Se o índice 10 for um número, ele é a 2A.
-        // Se for texto, então o Excel "pulou" a coluna 2A e jogou o diagnóstico lá.
-        if (val2A != null && val2A !== "" && !isNaN(Number(val2A))) {
-          // É um número válido (0.273, por exemplo). Mantém como 2A.
-        } else if (val2A != null && val2A !== "") {
-          // É um texto. Então isso é o diagnóstico, e a 2A está vazia.
-          diag = String(val2A).trim();
-          val2A = "";
-        }
-
-        // Se a variável diag ainda estiver vazia, procura nas colunas seguintes (11, 12...)
-        if (!diag) {
-          for (let c = 11; c < row.length; c++) {
-            if (row[c] != null && String(row[c]).trim() !== "") {
-              diag = String(row[c]).trim();
-              break;
-            }
-          }
-        }
 
         todosDados.push({
           dt,
           iso: isoDate(dt),
           dtStr: fmtDate(dt),
-          equip,
-          velLinha,
-          vel1H, acc1H, env1H,
-          vel2H, acc2H, env2H,
-          vel2A: numOrBlank(val2A), 
-          diag: diag
+          equip: String(row[idx.equip] ?? "").trim(),
+          velLinha: numOrBlank(row[idx.velLinha]),
+          
+          vel1H: numOrBlank(row[idx.vel1H]),  
+          acc1H: numOrBlank(row[idx.acc1H]),  
+          env1H: numOrBlank(row[idx.env1H]),  
+          
+          vel2H: numOrBlank(row[idx.vel2H]),  
+          acc2H: numOrBlank(row[idx.acc2H]),  
+          env2H: numOrBlank(row[idx.env2H]), 
+          
+          vel2A: numOrBlank(row[idx.vel2A]), 
+          diag: String(row[idx.diag] ?? "").trim()
         });
       }
 
@@ -356,6 +330,8 @@
       }
 
       setStatus(`OK — ${todosDados.length} registros carregados automaticamente.`, "ok");
+      
+      // Define os calendários baseados na data atual (Hoje)
       setDatasAtuais();
       render();
       
@@ -366,17 +342,22 @@
     }
   }
 
+  // --- Ajusta o calendário baseado na data de HOJE ---
   function setDatasAtuais() {
     const hoje = new Date();
     const diaSemana = hoje.getDay(); 
+    
+    // Encontra a Sexta-feira da semana atual
     const diffSexta = 5 - diaSemana; 
     const sextaAtual = new Date(hoje);
     sextaAtual.setDate(hoje.getDate() + diffSexta);
     
+    // A Data Inicial é 21 dias antes da Sexta-feira atual
     const dataInicio = new Date(sextaAtual);
     dataInicio.setDate(sextaAtual.getDate() - 21);
 
     const fmtInputDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
     dataIni.value = fmtInputDate(dataInicio);
     dataFim.value = fmtInputDate(sextaAtual);
   }
@@ -408,35 +389,19 @@
 
     tbody.innerHTML = linhas.map(d => {
       const diagTxt = d.diag || "";
-      
-      const isCritical = /defeito|substituir|troca|vazamento|corrigir|quebra/i.test(diagTxt);
-      const isWarning = /monitorar|subindo|avaliar|aguardar|atenção|verificar|inspecionar|deficiencia/i.test(diagTxt);
-
-      let numColorClass = "text-green"; 
-      let diagClass = "";
-
-      if (isCritical) {
-        numColorClass = "text-red";
-        diagClass = "alerta";
-      } else if (isWarning) {
-        numColorClass = "text-yellow";
-      }
-
+      const alerta = /defeito|vibra|vazamento|folga|substituir|troca|inspecionar|verificar/i.test(diagTxt);
       return `<tr>
         <td>${d.dtStr}</td>
         <td>${d.equip}</td>
         <td class="num">${d.velLinha}</td>
-        
-        <td class="num ${numColorClass}">${d.vel1H}</td>
-        <td class="num ${numColorClass}">${d.acc1H}</td>
-        <td class="num ${numColorClass}">${d.env1H}</td>
-        
-        <td class="num col-sep ${numColorClass}">${d.vel2H}</td>
-        <td class="num ${numColorClass}">${d.acc2H}</td>
-        <td class="num ${numColorClass}">${d.env2H}</td>
-        
-        <td class="num col-sep ${numColorClass}">${d.vel2A}</td>
-        <td class="diag col-sep ${diagClass}">${diagTxt}</td>
+        <td class="num">${d.vel1H}</td>
+        <td class="num">${d.acc1H}</td>
+        <td class="num">${d.env1H}</td>
+        <td class="num col-sep">${d.vel2H}</td>
+        <td class="num">${d.acc2H}</td>
+        <td class="num">${d.env2H}</td>
+        <td class="num col-sep">${d.vel2A}</td>
+        <td class="diag col-sep${alerta ? " alerta" : ""}">${diagTxt}</td>
       </tr>`;
     }).join("");
   }
@@ -450,6 +415,7 @@
     render();
   });
 
+  // Inicia o carregamento
   carregarPlanilhaAuto();
 
 })();
