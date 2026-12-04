@@ -123,7 +123,7 @@
         }
 
         .btn-croqui img {
-            height: 50px;
+            height: 55px; /* Tamanho um pouco maior para a imagem ficar nítida */
             width: auto;
             object-fit: contain;
             border-radius: 6px;
@@ -197,9 +197,9 @@
             table-layout: auto; 
         }
 
-        /* Cabeçalhos da Tabela - TODOS ESCUROS */
+        /* Cabeçalhos da Tabela - Cor Escura Unificada */
         thead th {
-            background: #1e293b; /* Cor escura unificada */
+            background: #1e293b; 
             color: #fff;
             padding: 10px 14px;
             text-align: center;
@@ -258,7 +258,7 @@
             border-radius: 4px;
             font-weight: 600;
             font-size: 0.8rem;
-            display: inline-block; /* Garante que o fundo não ocupe a célula toda */
+            display: inline-block; 
             min-width: 45px;
         }
         .val-vermelho {
@@ -331,7 +331,8 @@
         
         <!-- Botão Croqui -->
         <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
-            <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar';">
+            <!-- O "onerror" vai exibir um texto caso a imagem não seja encontrada -->
+            <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
         </button>
 
         <div class="status-msg">
@@ -439,8 +440,7 @@
         function processRawData(rawData) {
             allRows = [];
             
-            // Linha 7 do Excel (índice 6) contém os títulos
-            // Lemos a partir da linha 8 (índice 7)
+            // Lendo a partir da linha 8 do Excel (índice 7)
             for (let i = 7; i < rawData.length; i++) {
                 const row = rawData[i];
                 if (!row || row.every(c => String(c).trim() === '')) continue;
@@ -529,7 +529,6 @@
                 return;
             }
 
-            // Monta o HTML da tabela com cabeçalhos escuros unificados
             let html = `
             <table>
                 <thead>
@@ -552,7 +551,7 @@
                 </thead>
                 <tbody>`;
 
-            // Função para formatar o valor APENAS da velocidade (mm/s)
+            // Formata apenas a velocidade com as cores
             function getVelocidadeHtml(val) {
                 if (val === '' || val === undefined || val === null) return '';
                 let num = parseFloat(String(val).replace(',', '.'));
@@ -560,19 +559,17 @@
                 
                 // Regra: Acima de 2.00 fica Vermelho, senão Verde
                 let cls = (num >= 2.0) ? 'val-vermelho' : 'val-verde';
-                
-                // Formata com 2 casas decimais para o visual ficar padrão
                 let formatted = num.toFixed(2);
 
                 return `<span class="${cls}">${formatted}</span>`;
             }
 
-            // Função para formatar os demais dados (Acc e Env) sem cor
+            // Formata os demais valores (Acc, Env) sem cores
             function getPlainValue(val) {
                 if (val === '' || val === undefined || val === null) return '';
                 let num = parseFloat(String(val).replace(',', '.'));
                 if (isNaN(num)) return escapeHtml(val);
-                return num.toFixed(2); // Padroniza 2 casas decimais
+                return num.toFixed(2);
             }
 
             filteredRows.forEach(row => {
