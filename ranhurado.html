@@ -56,9 +56,8 @@
 
         .header-right {
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            font-size: 0.95rem;
+            align-items: center;
+            font-size: 1rem;
             color: #333;
         }
 
@@ -68,14 +67,7 @@
             color: #1a1a2e;
         }
 
-        .header-right .date-label {
-            font-size: 0.8rem;
-            color: #777;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* ===== FILTROS ===== */
+        /* ===== FILTROS E BOTÃO CROQUI ===== */
         .filters {
             background: #ffffff;
             padding: 18px 30px;
@@ -116,23 +108,28 @@
             box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
         }
 
-        .filters .btn-refresh {
-            padding: 9px 24px;
-            background: #4f6ef7;
-            color: #fff;
+        /* Botão de croqui que substitui o botão atualizar */
+        .btn-croqui {
+            background: none;
             border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
+            padding: 0;
             cursor: pointer;
-            transition: background 0.2s;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            transition: transform 0.2s, filter 0.2s;
         }
 
-        .filters .btn-refresh:hover {
-            background: #3b5bd9;
+        .btn-croqui:hover {
+            transform: scale(1.05);
+            filter: brightness(0.9);
+        }
+
+        .btn-croqui img {
+            height: 38px; /* Ajuste o tamanho da imagem conforme necessário */
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
         }
 
         .filters .status-msg {
@@ -207,7 +204,7 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 0.85rem;
-            white-space: nowrap;
+            table-layout: auto; /* Ajuste automático de largura */
         }
 
         thead th {
@@ -222,6 +219,7 @@
             position: sticky;
             top: 0;
             z-index: 2;
+            white-space: nowrap; /* Cabeçalho não quebra linha */
         }
 
         thead th:first-child {
@@ -237,6 +235,7 @@
             border-bottom: 1px solid #eef1f5;
             color: #333;
             vertical-align: middle;
+            white-space: nowrap; /* Dados normais não quebram linha */
         }
 
         tbody tr:nth-child(even) {
@@ -252,35 +251,14 @@
             border-bottom: none;
         }
 
+        /* Classe específica para a coluna de diagnóstico */
         .col-diag {
-            max-width: 300px;
-            white-space: normal;
+            min-width: 300px;
+            max-width: 500px;
+            white-space: normal !important; /* Permite quebra de linha */
             word-break: break-word;
             font-size: 0.8rem;
             line-height: 1.4;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-
-        .badge-normal {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .badge-alert {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-danger {
-            background: #fee2e2;
-            color: #991b1b;
         }
 
         .empty-state {
@@ -349,12 +327,10 @@
     <!-- ===== HEADER ===== -->
     <header class="header">
         <div class="header-left">
-            <!-- Logos: substitua os src pelos caminhos corretos se necessário -->
             <img class="logo-polo" src="polo.png" alt="Polo" onerror="this.style.display='none'">
             <img class="logo-innova" src="innova.png" alt="Innova" onerror="this.style.display='none'">
         </div>
         <div class="header-right">
-            <span class="date-label">Data e Hora</span>
             <span class="datetime" id="datetimeDisplay">--/--/---- --:--:--</span>
         </div>
     </header>
@@ -369,9 +345,12 @@
             <label for="dataFinal">Data Final:</label>
             <input type="date" id="dataFinal">
         </div>
-        <button class="btn-refresh" id="btnRefresh" title="Atualizar dados">
-            ⟳ Atualizar
+        
+        <!-- Botão Croqui no lugar do botão Atualizar -->
+        <button class="btn-croqui" id="btnRefresh" title="Clique no croqui para atualizar os dados">
+            <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.src='https://via.placeholder.com/120x38?text=Atualizar'; this.style.height='38px';">
         </button>
+
         <div class="status-msg">
             <span class="dot"></span>
             <span id="statusText">Carregando...</span>
@@ -392,24 +371,14 @@
     </div>
 
     <script>
-        // ============================================================
-        // CONFIGURAÇÃO
-        // ============================================================
         const SHEET_NAME = "RANHURADO";
-        // URL do arquivo Excel (ajuste conforme necessário)
-        // Para funcionar localmente, coloque o arquivo "Coleta Semanal.xlsx" na mesma pasta
         const EXCEL_FILE = "Coleta Semanal.xlsx";
 
-        // ============================================================
-        // VARIÁVEIS GLOBAIS
-        // ============================================================
-        let allRows = [];       // todas as linhas da aba (objetos)
-        let headers = [];       // cabeçalhos detectados
-        let filteredRows = [];  // linhas após filtro de data
+        let allRows = [];
+        let headers = [];
+        let filteredRows = [];
 
-        // ============================================================
-        // RELÓGIO - DATA/HORA ATUAL
-        // ============================================================
+        // Relógio
         function updateClock() {
             const now = new Date();
             const dia = String(now.getDate()).padStart(2, '0');
@@ -424,9 +393,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // ============================================================
-        // DATAS PADRÃO: final = hoje, inicial = hoje - 21 dias
-        // ============================================================
+        // Datas padrão
         function setDefaultDates() {
             const hoje = new Date();
             const inicial = new Date();
@@ -444,9 +411,7 @@
         }
         setDefaultDates();
 
-        // ============================================================
-        // CARREGAR EXCEL VIA SHEETJS
-        // ============================================================
+        // Carregar Excel
         function loadExcel() {
             const overlay = document.getElementById('loadingOverlay');
             const statusText = document.getElementById('statusText');
@@ -455,20 +420,13 @@
             overlay.classList.add('active');
             statusText.textContent = 'Carregando...';
 
-            // Verifica se XLSX está disponível
             if (typeof XLSX === 'undefined') {
                 overlay.classList.remove('active');
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <span class="icon">⚠️</span>
-                        Biblioteca SheetJS (XLSX) não carregada.<br>
-                        Verifique sua conexão com a internet ou inclua o script localmente.
-                    </div>`;
+                container.innerHTML = `<div class="empty-state"><span class="icon">⚠️</span>Biblioteca XLSX não carregada.</div>`;
                 statusText.textContent = 'Erro: XLSX não disponível';
                 return;
             }
 
-            // Carrega o arquivo
             fetch(EXCEL_FILE)
                 .then(response => {
                     if (!response.ok) throw new Error(`Arquivo não encontrado: ${EXCEL_FILE}`);
@@ -477,51 +435,32 @@
                 .then(buffer => {
                     const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
 
-                    // Verifica se a aba existe
                     if (!workbook.SheetNames.includes(SHEET_NAME)) {
-                        throw new Error(`Aba "${SHEET_NAME}" não encontrada. Abas disponíveis: ${workbook.SheetNames.join(', ')}`);
+                        throw new Error(`Aba "${SHEET_NAME}" não encontrada.`);
                     }
 
                     const worksheet = workbook.Sheets[SHEET_NAME];
-
-                    // Converte para JSON (array de arrays)
                     const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
-                    if (!rawData || rawData.length === 0) {
-                        throw new Error(`A aba "${SHEET_NAME}" está vazia.`);
-                    }
-
-                    // Processa os dados
                     processRawData(rawData);
-
                     overlay.classList.remove('active');
-                    statusText.textContent = `${filteredRows.length} registro(s) • ${SHEET_NAME}`;
                 })
                 .catch(err => {
                     overlay.classList.remove('active');
-                    console.error('Erro ao carregar Excel:', err);
+                    console.error('Erro:', err);
                     statusText.textContent = 'Erro ao carregar';
-                    container.innerHTML = `
-                        <div class="empty-state">
-                            <span class="icon">❌</span>
-                            <strong>Não foi possível carregar os dados.</strong><br><br>
-                            ${err.message}<br><br>
-                            <small>Certifique-se de que o arquivo <code>${EXCEL_FILE}</code> está na mesma pasta desta página.</small>
-                        </div>`;
+                    container.innerHTML = `<div class="empty-state"><span class="icon">❌</span>${err.message}</div>`;
                 });
         }
 
-        // ============================================================
-        // PROCESSAR DADOS BRUTOS
-        // ============================================================
+        // Processar dados
         function processRawData(rawData) {
-            // Encontra a linha de cabeçalho (primeira linha com "Data Coleta" ou similar)
             let headerRowIndex = -1;
             for (let i = 0; i < Math.min(rawData.length, 20); i++) {
                 const row = rawData[i];
                 if (row && row.some(cell => {
                         const s = String(cell).toLowerCase().trim();
-                        return s.includes('data') || s.includes('equipto') || s.includes('equip');
+                        return s.includes('data') || s.includes('equipto') || s.includes('equip') || s.includes('diagnostico');
                     })) {
                     headerRowIndex = i;
                     break;
@@ -529,7 +468,6 @@
             }
 
             if (headerRowIndex === -1) {
-                // Se não encontrar, usa a primeira linha não vazia como cabeçalho
                 for (let i = 0; i < rawData.length; i++) {
                     if (rawData[i] && rawData[i].some(c => String(c).trim() !== '')) {
                         headerRowIndex = i;
@@ -538,21 +476,13 @@
                 }
             }
 
-            if (headerRowIndex === -1) {
-                throw new Error('Não foi possível identificar o cabeçalho da tabela.');
-            }
+            if (headerRowIndex === -1) throw new Error('Cabeçalho não encontrado.');
 
-            // Detecta colunas
             headers = rawData[headerRowIndex].map((h, idx) => {
                 const s = String(h).trim();
                 return s || `Coluna ${idx + 1}`;
             });
 
-            // Remove colunas completamente vazias no cabeçalho
-            const validCols = headers.map((h, i) => ({ h, i })).filter(c => c.h && !c.h.startsWith('Coluna '));
-            // Mantém todas para não perder índices, mas marca as válidas
-
-            // Encontra índice da coluna de data
             let dateColIndex = -1;
             headers.forEach((h, i) => {
                 const s = h.toLowerCase().trim();
@@ -560,33 +490,24 @@
                     dateColIndex = i;
                 }
             });
-            if (dateColIndex === -1) {
-                // fallback: primeira coluna
-                dateColIndex = 0;
-            }
+            if (dateColIndex === -1) dateColIndex = 0;
 
-            // Constrói array de objetos
             allRows = [];
             for (let i = headerRowIndex + 1; i < rawData.length; i++) {
                 const row = rawData[i];
-                if (!row || row.every(c => String(c).trim() === '')) continue; // pula vazias
+                if (!row || row.every(c => String(c).trim() === '')) continue;
 
                 const obj = {};
                 headers.forEach((h, j) => {
                     let val = row[j];
                     if (val === undefined || val === null) val = '';
-                    // Converte datas do Excel
                     if (j === dateColIndex && val instanceof Date) {
                         val = val;
                     } else if (j === dateColIndex && typeof val === 'number') {
-                        // Número serial do Excel
                         const d = XLSX.SSF.parse_date_code(val);
-                        if (d) {
-                            val = new Date(d.y, d.m - 1, d.d);
-                        }
+                        if (d) val = new Date(d.y, d.m - 1, d.d);
                     }
                     obj[h] = val;
-                    obj[`_col_${j}`] = val;
                 });
                 obj._dateObj = obj[headers[dateColIndex]] instanceof Date ?
                     obj[headers[dateColIndex]] :
@@ -594,13 +515,9 @@
                 allRows.push(obj);
             }
 
-            // Aplica filtro de data
             applyDateFilter();
         }
 
-        // ============================================================
-        // PARSER DE DATA ROBUSTO
-        // ============================================================
         function parseDate(val) {
             if (val instanceof Date) return val;
             if (typeof val === 'number') {
@@ -609,12 +526,7 @@
             }
             const s = String(val).trim();
             if (!s) return null;
-
-            // Tenta formatos: DD/MM/YYYY, YYYY-MM-DD, etc.
-            // Remove hora se presente
             const datePart = s.split(/[\sT]/)[0];
-
-            // Tenta DD/MM/YYYY ou DD-MM-YYYY
             let m = datePart.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
             if (m) {
                 let dia = parseInt(m[1], 10);
@@ -623,23 +535,14 @@
                 if (ano < 100) ano += 2000;
                 return new Date(ano, mes, dia);
             }
-
-            // Tenta YYYY-MM-DD
             m = datePart.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-            if (m) {
-                return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
-            }
-
-            // Fallback: Date.parse
+            if (m) return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
             const d = new Date(s);
             if (!isNaN(d.getTime())) return d;
-
             return null;
         }
 
-        // ============================================================
-        // FILTRO POR DATA
-        // ============================================================
+        // Filtro
         function applyDateFilter() {
             const iniVal = document.getElementById('dataInicial').value;
             const fimVal = document.getElementById('dataFinal').value;
@@ -650,13 +553,12 @@
 
             filteredRows = allRows.filter(row => {
                 const d = row._dateObj;
-                if (!d || isNaN(d.getTime())) return false; // sem data válida
+                if (!d || isNaN(d.getTime())) return false;
                 if (ini && d < ini) return false;
                 if (fim && d > fim) return false;
                 return true;
             });
 
-            // Ordena por data decrescente
             filteredRows.sort((a, b) => {
                 const da = a._dateObj ? a._dateObj.getTime() : 0;
                 const db = b._dateObj ? b._dateObj.getTime() : 0;
@@ -667,19 +569,12 @@
             statusText.textContent = `${filteredRows.length} registro(s) • ${SHEET_NAME}`;
         }
 
-        // ============================================================
-        // RENDERIZAR TABELA
-        // ============================================================
+        // Renderizar
         function renderTable() {
             const container = document.getElementById('tableContainer');
 
             if (!filteredRows || filteredRows.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <span class="icon">📭</span>
-                        Nenhum registro encontrado no período selecionado.<br>
-                        <small>Ajuste as datas e clique em "Atualizar".</small>
-                    </div>`;
+                container.innerHTML = `<div class="empty-state"><span class="icon">📭</span>Nenhum registro encontrado.</div>`;
                 return;
             }
 
@@ -692,20 +587,12 @@
                 });
             });
 
-            // Se nenhum header válido, usa todos
             const displayHeaders = activeHeaders.length > 0 ? activeHeaders : headers;
 
-            // Detecta coluna de diagnóstico (a mais longa / com texto)
-            let diagHeader = null;
-            let maxTextLen = 0;
-            displayHeaders.forEach(h => {
-                const totalLen = filteredRows.reduce((acc, r) => {
-                    return acc + String(r[h] || '').length;
-                }, 0);
-                if (totalLen > maxTextLen) {
-                    maxTextLen = totalLen;
-                    diagHeader = h;
-                }
+            // Identifica a coluna de diagnóstico para aplicar a classe correta
+            const diagHeader = displayHeaders.find(h => {
+                const s = h.toLowerCase();
+                return s.includes('diagnostico') || s.includes('observacao') || s.includes('recomendacao');
             });
 
             // Detecta coluna de data
@@ -714,10 +601,11 @@
                 return s.includes('data') || s.includes('date');
             });
 
-            // ===== MONTA HTML =====
             let html = '<table><thead><tr>';
             displayHeaders.forEach(h => {
-                html += `<th>${escapeHtml(h)}</th>`;
+                // Adiciona classe especial no th se for a coluna de diagnóstico
+                const thCls = (h === diagHeader) ? ' class="col-diag-header"' : '';
+                html += `<th${thCls}>${escapeHtml(h)}</th>`;
             });
             html += '</tr></thead><tbody>';
 
@@ -735,26 +623,15 @@
                         displayVal = String(val).trim();
                     }
 
-                    // Se for coluna de data e for parseável, formata
                     if (h === dateHeader && displayVal) {
                         const pd = parseDate(val);
                         if (pd) displayVal = formatDate(pd);
                     }
 
-                    // Classe especial para diagnóstico
-                    const cls = (h === diagHeader && displayVal.length > 80) ? ' class="col-diag"' : '';
+                    // Se for a coluna de diagnóstico, aplica a classe que permite quebra de linha
+                    const tdCls = (h === diagHeader) ? ' class="col-diag"' : '';
 
-                    // Badge para texto de status
-                    if (displayVal && /^(normal|níveis normais|condição normal|condições normais|níveis agora normais)/i.test(displayVal)) {
-                        displayVal = `<span class="badge badge-normal">${escapeHtml(displayVal)}</span>`;
-                        html += `<td>${displayVal}</td>`;
-                        return;
-                    }
-                    if (displayVal && /(falha|defeito|troca|recomenda|inspecion|verificar|substituir|programar)/i.test(displayVal)) {
-                        // destaca mas sem badge para não poluir
-                    }
-
-                    html += `<td${cls}>${escapeHtml(displayVal)}</td>`;
+                    html += `<td${tdCls}>${escapeHtml(displayVal)}</td>`;
                 });
                 html += '</tr>';
             });
@@ -763,9 +640,6 @@
             container.innerHTML = html;
         }
 
-        // ============================================================
-        // UTILITÁRIOS
-        // ============================================================
         function formatDate(d) {
             if (!(d instanceof Date) || isNaN(d.getTime())) return '';
             const dia = String(d.getDate()).padStart(2, '0');
@@ -784,21 +658,15 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // ============================================================
-        // EVENTOS
-        // ============================================================
+        // Eventos
         document.getElementById('btnRefresh').addEventListener('click', () => {
             applyDateFilter();
         });
 
-        // Atualização automática ao mudar as datas
         document.getElementById('dataInicial').addEventListener('change', applyDateFilter);
         document.getElementById('dataFinal').addEventListener('change', applyDateFilter);
 
-        // ============================================================
-        // INICIALIZAÇÃO
-        // ============================================================
-        // Carrega SheetJS dinamicamente se não estiver presente
+        // Inicialização
         (function init() {
             if (typeof XLSX === 'undefined') {
                 const script = document.createElement('script');
@@ -807,12 +675,7 @@
                     loadExcel();
                 };
                 script.onerror = () => {
-                    document.getElementById('tableContainer').innerHTML = `
-                        <div class="empty-state">
-                            <span class="icon">⚠️</span>
-                            Não foi possível carregar a biblioteca SheetJS.<br>
-                            Verifique sua conexão com a internet.
-                        </div>`;
+                    document.getElementById('tableContainer').innerHTML = `<div class="empty-state"><span class="icon">⚠️</span>Erro ao carregar SheetJS.</div>`;
                     document.getElementById('statusText').textContent = 'Erro: biblioteca';
                 };
                 document.head.appendChild(script);
@@ -821,7 +684,6 @@
             }
         })();
 
-        // Recarrega a cada 5 minutos (atualização automática)
         setInterval(() => {
             if (allRows.length > 0) {
                 applyDateFilter();
