@@ -92,7 +92,7 @@
     padding: 6px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem;
     outline: none; font-weight: 600;
   }
-  .control-group select:focus, .control-group input:focus { border-color: var(--cyan); }
+  .control-group input:focus, .control-group select:focus { border-color: var(--cyan); }
   
   .croqui-box {
     width: 140px; height: 70px; background: #1e293b; border: 1px dashed #475569;
@@ -210,8 +210,6 @@
     
     const strVal = String(val).trim();
     
-    // TRAVA DE SEGURANÇA: Se a string tiver mais de 10 caracteres, é texto, não é data.
-    // Datas no Excel (DD/MM/AAAA ou AAAA-MM-DD) têm no máximo 10 caracteres.
     if (strVal.length > 10) return null;
 
     if (strVal.includes('/')) {
@@ -271,6 +269,42 @@
     return 'txt-green'; 
   }
 
+  // --- CALCULAR DATAS PADRÃO ---
+  function getDefaultDates() {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // 0=Dom, 1=Seg, ..., 5=Sex, 6=Sáb
+    
+    // Calcular a sexta da semana atual
+    // Se hoje é sexta (5), a sexta é hoje
+    // Se hoje é sábado (6), a sexta foi ontem
+    // Se hoje é domingo (0), a sexta foi há 2 dias
+    // Se hoje é segunda (1), a sexta será em 4 dias
+    // etc.
+    let diffToFriday = 5 - dayOfWeek;
+    if (dayOfWeek === 6) diffToFriday = -1; // sábado -> sexta passada
+    if (dayOfWeek === 0) diffToFriday = -2; // domingo -> sexta passada
+    
+    const friday = new Date(today);
+    friday.setDate(today.getDate() + diffToFriday);
+    
+    // Data inicial = 21 dias antes da sexta
+    const startDate = new Date(friday);
+    startDate.setDate(friday.getDate() - 21);
+    
+    // Formatar como YYYY-MM-DD
+    const formatISO = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    
+    return {
+      start: formatISO(startDate),
+      end: formatISO(friday)
+    };
+  }
+
   async function loadAndRenderData() {
     try {
       const resp = await fetch('./Coleta Semanal.xlsx?t=' + new Date().getTime());
@@ -290,20 +324,18 @@
       for (let i = startIndex; i < rows.length; i++) {
         const row = rows[i];
         
-        // Se não tiver valor na coluna B, ignora.
         if (!row || !row[1] || String(row[1]).trim() === '') continue;
 
         let parsedDate = parseExcelDate(row[1]);
         
-        // A função blindada vai ignorar textos longos (como o aviso do final da planilha)
         if (!parsedDate) continue; 
 
         rawDataRanhurado.push({
           dateISO: parsedDate, 
           equip: String(row[2] || '').trim() || 'Ranhurado',
-          velLinha: row[3] || '-', // Velocidade da Linha (Col D)
-          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-', // LO
-          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-', // LM
+          velLinha: row[3] || '-',
+          lo_vel: row[5] || '-', lo_acc: row[6] || '-', lo_env: row[7] || '-',
+          lm_vel: row[9] || '-', lm_acc: row[10] || '-', lm_env: row[11] || '-',
           obs: row[12] || ''
         });
       }
@@ -319,8 +351,7 @@
     const container = document.getElementById('app-container');
     container.innerHTML = '';
 
-    let uniqueMonths = [...new Set(rawDataRanhurado.map(d => d.dateISO.substring(0, 7)))];
-    uniqueMonths.sort((a, b) => b.localeCompare(a));
+    const defaults = getDefaultDates();
 
     const secEl = document.createElement('div');
     secEl.className = 'section-block';
@@ -333,14 +364,12 @@
         </div>
         <div class="controls-area">
           <div class="control-group">
-            <label>Mês de Referência</label>
-            <select id="month-select" onchange="updateTable()">
-              ${uniqueMonths.map((m, index) => {
-                const [ano, mes] = m.split('-');
-                const mesNome = mesesNomes[parseInt(mes) - 1];
-                return `<option value="${m}" ${index === 0 ? 'selected' : ''}>${mesNome}/${ano}</option>`;
-              }).join('')}
-            </select>
+            <label>Data Inicial</label>
+            <input type="date" id="start-date" value="${defaults.start}" onchange="updateTable()">
+          </div>
+          <div class="control-group">
+            <label>Data Final</label>
+            <input type="date" id="end-date" value="${defaults.end}" onchange="updateTable()">
           </div>
           <div class="croqui-box">
             <img src="ranhurado.png" alt="Croqui" onerror="this.style.display='none'; this.parentElement.innerHTML='[Croqui]<br>ranhurado.png';">
@@ -374,15 +403,29 @@
   }
 
   function updateTable() {
-    const monthSelect = document.getElementById('month-select');
-    if (!monthSelect) return;
+    const startInput = document.getElementById('start-date');
+    const endInput = document.getElementById('end-date');
+    if (!startInput || !endInput) return;
 
-    const selectedMonth = monthSelect.value;
+    const startDate = startInput.value;
+    const endDate = endInput.value;
+
     const tbody = document.getElementById('tbody-ranhurado');
-
     tbody.innerHTML = '';
 
-    let rowsData = rawDataRanhurado.filter(d => d.dateISO.startsWith(selectedMonth));
+    // Validar se as datas são válidas
+    if (!startDate || !endDate) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Selecione as datas inicial e final.</td></tr>`;
+      return;
+    }
+
+    if (startDate > endDate) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: #ff6b6b; padding: 15px;">A data inicial não pode ser posterior à data final.</td></tr>`;
+      return;
+    }
+
+    // Filtrar por intervalo de datas (inclusivo)
+    let rowsData = rawDataRanhurado.filter(d => d.dateISO >= startDate && d.dateISO <= endDate);
     rowsData.sort((a, b) => b.dateISO.localeCompare(a.dateISO));
 
     if (rowsData.length > 0) {
@@ -404,7 +447,7 @@
       });
     } else {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Nenhuma coleta neste mês.</td>`;
+      tr.innerHTML = `<td colspan="10" style="text-align:center; color: var(--muted); padding: 15px;">Nenhuma coleta no período selecionado.</td>`;
       tbody.appendChild(tr);
     }
   }
