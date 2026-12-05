@@ -293,6 +293,13 @@
             line-height: 1.4;
         }
 
+        .col-produto {
+            min-width: 120px;
+            white-space: normal !important;
+            word-break: break-word;
+            text-align: center;
+        }
+
         .val-verde {
             background-color: #22c55e;
             color: #fff;
@@ -438,8 +445,8 @@
         const SHEETS = ["MDO BMS1", "MDO BMS2", "MDO BMS3"];
 
         const state = {
-            allRows: {},      // { BMS1: [], BMS2: [], BMS3: [] }
-            filteredRows: {}  // { BMS1: [], BMS2: [], BMS3: [] }
+            allRows: {},
+            filteredRows: {}
         };
 
         // Relógio
@@ -513,8 +520,8 @@
 
         // Carrega o Excel
         function loadExcel() {
-            SHEETS.forEach(s => {
-                document.getElementById(`overlay-${s.split(' ')[1] || s}`).classList.add('active');
+            SHEETS.forEach((s, idx) => {
+                document.getElementById(`overlay-BMS${idx+1}`).classList.add('active');
             });
             document.getElementById('statusText').textContent = 'Carregando...';
 
@@ -572,6 +579,18 @@
         }
 
         // Processa linhas brutas de uma aba
+        // Mapeamento corrigido conforme o print do Excel:
+        //  A(0) = Data Coleta
+        //  B(1) = Equipamento
+        //  C(2) = Veloc. Linha
+        //  D(3) = Produto        <-- NOVO
+        //  E(4) = Motor Vel
+        //  F(5) = Motor Acc
+        //  G(6) = Motor Env
+        //  H(7) = Operador Vel
+        //  I(8) = Operador Acc
+        //  J(9) = Operador Env
+        //  K(10) = Diagnóstico
         function processRawData(rawData) {
             const rows = [];
             for (let i = 7; i < rawData.length; i++) {
@@ -582,13 +601,14 @@
                     data: row[0] || '',
                     equipamento: row[1] || '',
                     velocLinha: row[2] || '',
-                    opVel: row[3] || '',
-                    opAcc: row[4] || '',
-                    opEnv: row[5] || '',
-                    motVel: row[6] || '',
-                    motAcc: row[7] || '',
-                    motEnv: row[8] || '',
-                    diagnostico: row[9] || ''
+                    produto: row[3] || '',       // <-- Coluna D
+                    motVel: row[4] || '',        // <-- Coluna E
+                    motAcc: row[5] || '',        // <-- Coluna F
+                    motEnv: row[6] || '',        // <-- Coluna G
+                    opVel: row[7] || '',         // <-- Coluna H
+                    opAcc: row[8] || '',         // <-- Coluna I
+                    opEnv: row[9] || '',         // <-- Coluna J
+                    diagnostico: row[10] || ''   // <-- Coluna K
                 };
 
                 if (typeof obj.data === 'number') {
@@ -677,6 +697,7 @@
                 return;
             }
 
+            // Cabeçalho idêntico ao Excel: Motor primeiro, depois Operador. Produto após Veloc. Linha.
             let html = `
             <table>
                 <thead>
@@ -684,8 +705,9 @@
                         <th rowspan="2">Data Coleta</th>
                         <th rowspan="2">EQUIPTO.</th>
                         <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
-                        <th colspan="3">Lado Operador</th>
+                        <th rowspan="2" class="col-produto">Produto</th>
                         <th colspan="3">Lado Motor</th>
+                        <th colspan="3">Lado Operador</th>
                         <th rowspan="2" class="diag-header">Diagnóstico/observação/Recomendação</th>
                     </tr>
                     <tr>
@@ -708,17 +730,22 @@
                     dataFormatada = `${dia}/${mes}/${ano}`;
                 }
 
+                // Insere na ordem correta: Motor e depois Operador
                 html += `
                     <tr>
                         <td>${dataFormatada}</td>
                         <td>${escapeHtml(row.equipamento)}</td>
                         <td>${escapeHtml(row.velocLinha)}</td>
-                        <td>${getVelocidadeHtml(row.opVel)}</td>
-                        <td>${getAceleracaoHtml(row.opAcc)}</td>
-                        <td>${getAceleracaoHtml(row.opEnv)}</td>
+                        <td class="col-produto">${escapeHtml(row.produto)}</td>
+                        
                         <td>${getVelocidadeHtml(row.motVel)}</td>
                         <td>${getAceleracaoHtml(row.motAcc)}</td>
                         <td>${getAceleracaoHtml(row.motEnv)}</td>
+                        
+                        <td>${getVelocidadeHtml(row.opVel)}</td>
+                        <td>${getAceleracaoHtml(row.opAcc)}</td>
+                        <td>${getAceleracaoHtml(row.opEnv)}</td>
+                        
                         <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
                     </tr>`;
             });
