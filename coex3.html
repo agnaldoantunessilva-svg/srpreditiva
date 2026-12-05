@@ -40,7 +40,6 @@
     object-fit: contain;
   }
 
-  /* Texto Centralizado */
   .header-center {
     position: absolute;
     left: 50%;
@@ -51,11 +50,10 @@
     max-width: 60%;
   }
 
-  /* Estilo do texto (Azul marinho, sublinhado, negrito) */
   .piscante-texto {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #000080; /* Azul Marinho */
+    color: #000080;
     text-decoration: underline;
     letter-spacing: 1px;
     animation: piscar 1.5s infinite;
@@ -313,48 +311,48 @@
   }
 
   /* ============================================================
-     REGRAS DE CORES
+     REGRAS DE CORES  (3 casas decimais)
      ============================================================ */
 
-  // VELOCIDADE (mm/s): < 2,3 verde | 2,31–3,0 amarelo | > 3,1 vermelho
+  // VELOCIDADE (mm/s): <= 3,00 verde | 3,1–4,0 amarelo | > 4,09 vermelho
   function getVelocidadeHtml(val) {
     if (val === '' || val === undefined || val === null) return '';
     let num = parseFloat(String(val).replace(',', '.'));
     if (isNaN(num)) return escapeHtml(val);
 
     let cls = '';
-    if (num < 2.3) {
+    if (num <= 3.00) {
       cls = 'val-verde';
-    } else if (num >= 2.31 && num <= 3.0) {
+    } else if (num >= 3.1 && num <= 4.0) {
       cls = 'val-amarelo';
-    } else if (num > 3.1) {
+    } else if (num > 4.09) {
       cls = 'val-vermelho';
     }
 
-    let formatted = num.toFixed(2);
+    let formatted = num.toFixed(3);
     return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
   }
 
-  // ENV (G´e): < 0,5 verde | 0,51–0,99 amarelo | >= 1,00 vermelho
+  // ENV (G´e): <= 0,99 verde | 1,00–1,70 amarelo | > 1,71 vermelho
   function getEnvHtml(val) {
     if (val === '' || val === undefined || val === null) return '';
     let num = parseFloat(String(val).replace(',', '.'));
     if (isNaN(num)) return escapeHtml(val);
 
     let cls = '';
-    if (num < 0.5) {
+    if (num <= 0.99) {
       cls = 'val-verde';
-    } else if (num >= 0.51 && num <= 0.99) {
+    } else if (num >= 1.00 && num <= 1.70) {
       cls = 'val-amarelo';
-    } else if (num >= 1.00) {
+    } else if (num > 1.71) {
       cls = 'val-vermelho';
     }
 
-    let formatted = num.toFixed(2);
+    let formatted = num.toFixed(3);
     return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
   }
 
-  // ACC (G´s): <= 1,99 verde | 2,00–2,99 amarelo | >= 3,00 vermelho
+  // ACC (G´s): <= 1,99 verde | 2,00–2,99 amarelo | >= 3,00 vermelho  (mantida)
   function getAccHtml(val) {
     if (val === '' || val === undefined || val === null) return '';
     let num = parseFloat(String(val).replace(',', '.'));
@@ -369,7 +367,7 @@
       cls = 'val-vermelho';
     }
 
-    let formatted = num.toFixed(2);
+    let formatted = num.toFixed(3);
     return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
   }
 
