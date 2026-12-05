@@ -543,11 +543,21 @@
                 let num = parseFloat(String(val).replace(',', '.'));
                 if (isNaN(num)) return escapeHtml(val);
                 
-                // Regra para Velocidade: Acima de 2.00 Vermelho, senão Verde
-                let cls = (num >= 2.0) ? 'val-vermelho' : 'val-verde';
-                let formatted = num.toFixed(2);
+                let cls = '';
+                // Regra Velocidade:
+                // abaixo de 1.49 = Verde
+                // 1.50 até 1.98 = Amarelo
+                // maior que 1.99 = Vermelho
+                if (num <= 1.49) {
+                    cls = 'val-verde';
+                } else if (num >= 1.50 && num <= 1.98) {
+                    cls = 'val-amarelo';
+                } else if (num >= 1.99) {
+                    cls = 'val-vermelho';
+                }
 
-                return `<span class="${cls}">${formatted}</span>`;
+                let formatted = num.toFixed(2);
+                return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
             }
 
             // Formata Acc e Env (G's e G'e)
@@ -557,16 +567,15 @@
                 if (isNaN(num)) return escapeHtml(val);
                 
                 let cls = '';
-                
-                // Regra solicitada:
-                // até 0.49 = Verde
-                // 0.50 até 0.99 = Amarelo
-                // >= 1.0 = Vermelho
-                if (num <= 0.49) {
+                // Regra Acc/Env:
+                // até 0.27 = Verde
+                // 0.28 até 0.49 = Amarelo
+                // acima de 0.50 = Vermelho
+                if (num <= 0.27) {
                     cls = 'val-verde';
-                } else if (num >= 0.50 && num <= 0.99) {
+                } else if (num >= 0.28 && num <= 0.49) {
                     cls = 'val-amarelo';
-                } else if (num >= 1.0) {
+                } else if (num >= 0.50) {
                     cls = 'val-vermelho';
                 }
 
