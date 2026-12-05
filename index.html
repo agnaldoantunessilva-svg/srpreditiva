@@ -105,13 +105,12 @@
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
   }
 
-  /* --- BOTÕES DE NAVEGAÇÃO (MOVIDOS PARA CÁ) --- */
+  /* --- BOTÕES DE NAVEGAÇÃO --- */
   .nav-buttons {
     display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; align-items: stretch;
-    justify-content: center; /* Centraliza os botões */
+    justify-content: center;
   }
   
-  /* Animação de destaque (piscar sequencialmente) */
   @keyframes destaquePiscar {
     0%, 100% { box-shadow: 0 0 0 transparent; border-color: rgba(255, 255, 255, 0.1); }
     50% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); border-color: var(--cyan); transform: translateY(-2px); }
@@ -123,10 +122,9 @@
     padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
     border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.2s;
     font-family: var(--font-mono); text-transform: uppercase;
-    animation: destaquePiscar 3s infinite; /* Aplica a animação */
+    animation: destaquePiscar 3s infinite;
   }
   
-  /* Atraso progressivo para piscarem um de cada vez */
   .nav-buttons a:nth-child(1) { animation-delay: 0s; }
   .nav-buttons a:nth-child(2) { animation-delay: 0.6s; }
   .nav-buttons a:nth-child(3) { animation-delay: 1.2s; }
@@ -136,7 +134,7 @@
   .nav-buttons a:hover {
     background: rgba(56, 189, 248, 0.1); border-color: var(--cyan);
     transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
-    animation: none; /* Para a animação ao passar o mouse */
+    animation: none;
   }
   
   .nav-buttons a.crono { border-left: 3px solid var(--amber); }
@@ -314,7 +312,7 @@
       
   </div>
 
-  <!-- BOTÕES DE ACESSO RÁPIDO (MOVIDOS PARA CÁ E COM ANIMAÇÃO) -->
+  <!-- BOTÕES DE ACESSO RÁPIDO -->
   <div class="nav-buttons">
     <a href="cronograma.html" class="crono">📅 Cronograma</a>
     <a href="lista.html" class="lista">📋 Lista Geral</a>
@@ -322,7 +320,8 @@
     <a href="operacional-eletrico.html" class="op-el">Op. Elétrico ⚡</a>
     
     <a href="semanal.html" class="extra-btn">
-      <span class="main-text">Medição Extra Semanal</span>
+      <!-- TEXTO ALTERADO AQUI -->
+      <span class="main-text">Medição Extra Semanal - Equipts. quebras reincidentes</span>
       <span class="sub-text">Estiros BMS's, Ranhurado Slitter 1, Motor Coex.3 - Bms2</span>
     </a>
   </div>
@@ -357,7 +356,8 @@
   </section>
 
   <div class="totais-box">
-    <h3>Telemetria por Categoria</h3>
+    <!-- TEXTO ALTERADO AQUI -->
+    <h3>Categoria selecionáveis - Clique aqui</h3>
     <div class="totais-grid" id="totaisGrid"></div>
   </div>
 </div>
