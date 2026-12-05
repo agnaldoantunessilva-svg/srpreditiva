@@ -123,7 +123,7 @@
         }
 
         .btn-croqui img {
-            height: 55px; /* Tamanho um pouco maior para a imagem ficar nítida */
+            height: 55px;
             width: auto;
             object-fit: contain;
             border-radius: 6px;
@@ -214,12 +214,7 @@
             border: 1px solid #334155;
         }
 
-        /* Alinha o texto do Diagnóstico à esquerda no cabeçalho */
-        th.diag-header {
-            text-align: left !important;
-        }
-
-        /* Borda arredondada no topo */
+        th.diag-header { text-align: left !important; }
         thead tr:first-child th:first-child { border-radius: 8px 0 0 0; }
         thead tr:first-child th:last-child { border-radius: 0 8px 0 0; }
 
@@ -232,15 +227,12 @@
             text-align: center;
         }
 
-        /* Alinha a primeira coluna (Data) e a última (Diagnóstico) à esquerda */
         tbody td:first-child, thead th:first-child { text-align: left; }
         tbody td:last-child { text-align: left; }
-
         tbody tr:nth-child(even) { background: #f8fafc; }
         tbody tr:hover { background: #eef4ff; transition: background 0.15s; }
         tbody tr:last-child td { border-bottom: none; }
 
-        /* Classe específica para a coluna de diagnóstico */
         .col-diag {
             min-width: 300px;
             max-width: 500px;
@@ -250,11 +242,21 @@
             line-height: 1.4;
         }
 
-        /* Classes para pintar APENAS o texto do número */
+        /* Classes de Cores (Badges) */
         .val-verde {
             background-color: #22c55e;
             color: #fff;
-            padding: 2px 8px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block; 
+            min-width: 45px;
+        }
+        .val-amarelo {
+            background-color: #eab308;
+            color: #000;
+            padding: 3px 8px;
             border-radius: 4px;
             font-weight: 600;
             font-size: 0.8rem;
@@ -264,7 +266,7 @@
         .val-vermelho {
             background-color: #ef4444;
             color: #fff;
-            padding: 2px 8px;
+            padding: 3px 8px;
             border-radius: 4px;
             font-weight: 600;
             font-size: 0.8rem;
@@ -278,27 +280,13 @@
             color: #888;
             font-size: 1.05rem;
         }
-
-        .empty-state .icon {
-            font-size: 2.5rem;
-            display: block;
-            margin-bottom: 12px;
-        }
+        .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
 
         /* ===== RESPONSIVO ===== */
         @media (max-width: 768px) {
-            .header, .filters {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 15px 20px;
-            }
-            .header-right, .filters .status-msg {
-                align-items: flex-start;
-                margin-left: 0;
-            }
-            .header-left img, .header-left .logo-polo, .header-left .logo-innova {
-                max-height: 45px;
-            }
+            .header, .filters { flex-direction: column; align-items: flex-start; padding: 15px 20px; }
+            .header-right, .filters .status-msg { align-items: flex-start; margin-left: 0; }
+            .header-left img, .header-left .logo-polo, .header-left .logo-innova { max-height: 45px; }
             .table-wrapper { padding: 12px 10px; }
             table { font-size: 0.75rem; }
             thead th, tbody td { padding: 8px 10px; }
@@ -331,7 +319,6 @@
         
         <!-- Botão Croqui -->
         <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
-            <!-- O "onerror" vai exibir um texto caso a imagem não seja encontrada -->
             <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
         </button>
 
@@ -440,7 +427,6 @@
         function processRawData(rawData) {
             allRows = [];
             
-            // Lendo a partir da linha 8 do Excel (índice 7)
             for (let i = 7; i < rawData.length; i++) {
                 const row = rawData[i];
                 if (!row || row.every(c => String(c).trim() === '')) continue;
@@ -455,7 +441,7 @@
                     motVel: row[6] || '',
                     motAcc: row[7] || '',
                     motEnv: row[8] || '',
-                    diagnostico: row[9] || '' // Coluna J
+                    diagnostico: row[9] || ''
                 };
 
                 if (typeof obj.data === 'number') {
@@ -551,25 +537,41 @@
                 </thead>
                 <tbody>`;
 
-            // Formata apenas a velocidade com as cores
+            // Formata a Velocidade (mm/s)
             function getVelocidadeHtml(val) {
                 if (val === '' || val === undefined || val === null) return '';
                 let num = parseFloat(String(val).replace(',', '.'));
                 if (isNaN(num)) return escapeHtml(val);
                 
-                // Regra: Acima de 2.00 fica Vermelho, senão Verde
+                // Regra para Velocidade: Acima de 2.00 Vermelho, senão Verde
                 let cls = (num >= 2.0) ? 'val-vermelho' : 'val-verde';
                 let formatted = num.toFixed(2);
 
                 return `<span class="${cls}">${formatted}</span>`;
             }
 
-            // Formata os demais valores (Acc, Env) sem cores
-            function getPlainValue(val) {
+            // Formata Acc e Env (G's e G'e)
+            function getAceleracaoHtml(val) {
                 if (val === '' || val === undefined || val === null) return '';
                 let num = parseFloat(String(val).replace(',', '.'));
                 if (isNaN(num)) return escapeHtml(val);
-                return num.toFixed(2);
+                
+                let cls = '';
+                
+                // Regra solicitada:
+                // até 0.49 = Verde
+                // 0.50 até 0.99 = Amarelo
+                // >= 1.0 = Vermelho
+                if (num <= 0.49) {
+                    cls = 'val-verde';
+                } else if (num >= 0.50 && num <= 0.99) {
+                    cls = 'val-amarelo';
+                } else if (num >= 1.0) {
+                    cls = 'val-vermelho';
+                }
+
+                let formatted = num.toFixed(2);
+                return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
             }
 
             filteredRows.forEach(row => {
@@ -588,12 +590,12 @@
                         <td>${escapeHtml(row.velocLinha)}</td>
                         
                         <td>${getVelocidadeHtml(row.opVel)}</td>
-                        <td>${getPlainValue(row.opAcc)}</td>
-                        <td>${getPlainValue(row.opEnv)}</td>
+                        <td>${getAceleracaoHtml(row.opAcc)}</td>
+                        <td>${getAceleracaoHtml(row.opEnv)}</td>
                         
                         <td>${getVelocidadeHtml(row.motVel)}</td>
-                        <td>${getPlainValue(row.motAcc)}</td>
-                        <td>${getPlainValue(row.motEnv)}</td>
+                        <td>${getAceleracaoHtml(row.motAcc)}</td>
+                        <td>${getAceleracaoHtml(row.motEnv)}</td>
                         
                         <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
                     </tr>
