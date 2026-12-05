@@ -246,24 +246,15 @@
 
         tbody td {
             padding: 10px 14px;
-            /* Linhas suaves de borda na listagem */
-            border-bottom: 1px solid #e2e8f0; 
-            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #eef1f5;
             color: #333;
             vertical-align: middle;
             white-space: nowrap; 
             text-align: center;
         }
 
-        /* Remove a borda da última coluna para não duplicar com a borda da tabela */
-        tbody td:last-child { 
-            border-right: none; 
-            text-align: left; 
-        }
-        
         tbody td:first-child, thead th:first-child { text-align: left; }
-
-        /* Linhas Zebradas */
+        tbody td:last-child { text-align: left; }
         tbody tr:nth-child(even) { background: #f8fafc; }
         tbody tr:hover { background: #eef4ff; transition: background 0.15s; }
         tbody tr:last-child td { border-bottom: none; }
@@ -275,9 +266,6 @@
             word-break: break-word;
             font-size: 0.8rem;
             line-height: 1.4;
-            /* Estilo do texto de diagnóstico */
-            color: #b91c1c !important; 
-            font-weight: bold !important;
         }
 
         /* Classes de Cores (Badges) */
@@ -375,8 +363,8 @@
         </div>
         
         <!-- Botão Croqui -->
-        <button class="btn-croqui" id="btnRefresh" title="Clique no croqui para atualizar os dados">
-            <img src="ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
+        <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
+            <img src="croqui ranhurado.png" alt="Atualizar" onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
         </button>
 
         <div class="status-msg">
@@ -424,7 +412,7 @@
         function setDefaultDates() {
             const hoje = new Date();
             const inicial = new Date();
-            inicial.setDate(hoje.getDate() - 21);
+            inicial.setDate(hoje.getDate() - 30);
 
             const fmt = (d) => {
                 const y = d.getFullYear();
