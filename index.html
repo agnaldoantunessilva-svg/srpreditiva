@@ -55,58 +55,6 @@
     font-size: 0.9rem; color: var(--txt); white-space: nowrap;
   }
 
-  /* --- BOTÕES DE NAVEGAÇÃO --- */
-  .nav-buttons {
-    display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; align-items: stretch;
-  }
-  .nav-buttons a {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(15, 23, 42, 0.8); color: var(--txt); text-decoration: none;
-    padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
-    border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.2s;
-    font-family: var(--font-mono); text-transform: uppercase;
-  }
-  .nav-buttons a:hover {
-    background: rgba(56, 189, 248, 0.1); border-color: var(--cyan);
-    transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
-  }
-  .nav-buttons a.crono { border-left: 3px solid var(--amber); }
-  .nav-buttons a.lista { border-left: 3px solid var(--cyan); }
-  .nav-buttons a.op-el { border-left: 3px solid #3b82f6; }
-  .nav-buttons a.op-mec { border-left: 3px solid #8b5cf6; }
-
-  .nav-buttons .extra-btn {
-    display: flex; flex-direction: column; justify-content: center; gap: 4px;
-    background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);
-    border-left: 3px solid #f43f5e; padding: 10px 16px; border-radius: 8px;
-    text-decoration: none; transition: all 0.2s; font-family: var(--font-mono);
-  }
-  .nav-buttons .extra-btn:hover {
-    background: rgba(244, 63, 94, 0.1); border-color: #f43f5e;
-    transform: translateY(-2px); box-shadow: 0 4px 15px rgba(244, 63, 94, 0.2);
-  }
-  .nav-buttons .extra-btn .main-text {
-    color: var(--txt); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .nav-buttons .extra-btn .sub-text {
-    color: var(--muted); font-size: 0.65rem; text-transform: none; letter-spacing: 0.02em;
-  }
-
-  /* --- STATUS DE ATUALIZAÇÃO --- */
-  .status-box {
-    background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 8px; padding: 14px 20px; margin-bottom: 32px;
-    display: flex; justify-content: center; align-items: center;
-    font-family: var(--font-mono); font-size: 0.85rem;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-  .status-box.hidden { opacity: 0; pointer-events: none; transform: translateY(-10px); position: absolute; }
-  .status-box .msg { display: flex; align-items: center; gap: 10px; }
-  .status-box .msg.success { color: #4ade80; }
-  .status-box .msg.error { color: #f87171; }
-  .status-box .msg.loading { color: var(--cyan); }
-
   /* =======================================================
      NOVA ÁREA: LOGOS + TÍTULO CENTRALIZADO
      ======================================================= */
@@ -115,12 +63,12 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    margin: 10px 0 30px 0;
+    margin: 10px 0 20px 0;
     padding: 0 10px;
   }
 
   .logo-container {
-    width: 140px; /* Tamanho do container que segura a imagem */
+    width: 140px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -130,12 +78,10 @@
     justify-content: flex-end;
   }
 
-  /* --- ESTILO DA LOGO (Agora que a imagem tem fundo transparente) --- */
   .logo-img {
     max-width: 100%;
     height: auto;
     object-fit: contain;
-    /* Efeito de brilho para destacar a logo no fundo escuro */
     filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
     transition: transform 0.3s ease, filter 0.3s ease;
   }
@@ -158,6 +104,80 @@
     font-weight: 700;
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
   }
+
+  /* --- BOTÕES DE NAVEGAÇÃO (MOVIDOS PARA CÁ) --- */
+  .nav-buttons {
+    display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; align-items: stretch;
+    justify-content: center; /* Centraliza os botões */
+  }
+  
+  /* Animação de destaque (piscar sequencialmente) */
+  @keyframes destaquePiscar {
+    0%, 100% { box-shadow: 0 0 0 transparent; border-color: rgba(255, 255, 255, 0.1); }
+    50% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); border-color: var(--cyan); transform: translateY(-2px); }
+  }
+
+  .nav-buttons a {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.8); color: var(--txt); text-decoration: none;
+    padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.2s;
+    font-family: var(--font-mono); text-transform: uppercase;
+    animation: destaquePiscar 3s infinite; /* Aplica a animação */
+  }
+  
+  /* Atraso progressivo para piscarem um de cada vez */
+  .nav-buttons a:nth-child(1) { animation-delay: 0s; }
+  .nav-buttons a:nth-child(2) { animation-delay: 0.6s; }
+  .nav-buttons a:nth-child(3) { animation-delay: 1.2s; }
+  .nav-buttons a:nth-child(4) { animation-delay: 1.8s; }
+  .nav-buttons a:nth-child(5) { animation-delay: 2.4s; }
+
+  .nav-buttons a:hover {
+    background: rgba(56, 189, 248, 0.1); border-color: var(--cyan);
+    transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+    animation: none; /* Para a animação ao passar o mouse */
+  }
+  
+  .nav-buttons a.crono { border-left: 3px solid var(--amber); }
+  .nav-buttons a.lista { border-left: 3px solid var(--cyan); }
+  .nav-buttons a.op-el { border-left: 3px solid #3b82f6; }
+  .nav-buttons a.op-mec { border-left: 3px solid #8b5cf6; }
+
+  .nav-buttons .extra-btn {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #f43f5e; padding: 10px 16px; border-radius: 8px;
+    text-decoration: none; transition: all 0.2s; font-family: var(--font-mono);
+    animation: destaquePiscar 3s infinite;
+  }
+
+  .nav-buttons .extra-btn:hover {
+    background: rgba(244, 63, 94, 0.1); border-color: #f43f5e;
+    transform: translateY(-2px); box-shadow: 0 4px 15px rgba(244, 63, 94, 0.2);
+    animation: none;
+  }
+  .nav-buttons .extra-btn .main-text {
+    color: var(--txt); font-weight: 600; font-size: 0.85rem; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-buttons .extra-btn .sub-text {
+    color: var(--muted); font-size: 0.65rem; text-transform: none; letter-spacing: 0.02em;
+  }
+
+  /* --- STATUS DE ATUALIZAÇÃO --- */
+  .status-box {
+    background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px; padding: 14px 20px; margin-bottom: 32px;
+    display: flex; justify-content: center; align-items: center;
+    font-family: var(--font-mono); font-size: 0.85rem;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .status-box.hidden { opacity: 0; pointer-events: none; transform: translateY(-10px); position: absolute; }
+  .status-box .msg { display: flex; align-items: center; gap: 10px; }
+  .status-box .msg.success { color: #4ade80; }
+  .status-box .msg.error { color: #f87171; }
+  .status-box .msg.loading { color: var(--cyan); }
 
   /* --- CARTÕES --- */
   .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -272,25 +292,12 @@
     <div class="clock" id="currentDateTime">Carregando data e hora...</div>
   </div>
 
-  <!-- BOTÕES DE ACESSO RÁPIDO -->
-  <div class="nav-buttons">
-    <a href="cronograma.html" class="crono">📅 Cronograma</a>
-    <a href="lista.html" class="lista">📋 Lista Geral</a>
-    <a href="operacional-mecanico.html" class="op-mec">Op. Mecânico 🔧</a>
-    <a href="operacional-eletrico.html" class="op-el">Op. Elétrico ⚡</a>
-    
-    <a href="semanal.html" class="extra-btn">
-      <span class="main-text">Medição Extra Semanal</span>
-      <span class="sub-text">Estiros BMS's, Ranhurado Slitter 1, Motor Coex.3 - Bms2</span>
-    </a>
-  </div>
-
   <!-- ======================================================= -->
-  <!-- NOVA ÁREA: LOGOS + TÍTULO CENTRALIZADO                  -->
+  <!-- ÁREA: LOGOS + TÍTULO CENTRALIZADO                       -->
   <!-- ======================================================= -->
   <div class="header-painel-preditivo">
       
-      <!-- Logo Esquerda (Polo Films) - Certifique-se de que o arquivo tem fundo transparente -->
+      <!-- Logo Esquerda (Polo Films) -->
       <div class="logo-container esquerda">
           <img src="polo.png" alt="Polo Films" class="logo-img" onerror="this.style.display='none'">
       </div>
@@ -306,7 +313,19 @@
       </div>
       
   </div>
-  <!-- ======================================================= -->
+
+  <!-- BOTÕES DE ACESSO RÁPIDO (MOVIDOS PARA CÁ E COM ANIMAÇÃO) -->
+  <div class="nav-buttons">
+    <a href="cronograma.html" class="crono">📅 Cronograma</a>
+    <a href="lista.html" class="lista">📋 Lista Geral</a>
+    <a href="operacional-mecanico.html" class="op-mec">Op. Mecânico 🔧</a>
+    <a href="operacional-eletrico.html" class="op-el">Op. Elétrico ⚡</a>
+    
+    <a href="semanal.html" class="extra-btn">
+      <span class="main-text">Medição Extra Semanal</span>
+      <span class="sub-text">Estiros BMS's, Ranhurado Slitter 1, Motor Coex.3 - Bms2</span>
+    </a>
+  </div>
 
   <!-- STATUS -->
   <div class="status-box" id="statusBox">
