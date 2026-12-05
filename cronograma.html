@@ -82,11 +82,11 @@
   .year-tabs button:hover{color:var(--cyan); background:rgba(6, 182, 212, 0.1);}
   .year-tabs button.active{color:var(--cyan); border-bottom:2px solid var(--cyan); background:transparent;}
 
-  /* Reduzido em 40%: minmax 110px -> 66px, gap .75rem -> .45rem, padding .75rem -> .45rem, fonte .85rem -> .51rem */
-  .month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:.45rem;margin-bottom:2rem}
+  /* Aumentado 15% sobre o valor reduzido: minmax 66px -> 76px, gap .45rem -> .52rem, padding .45rem -> .52rem, fonte .51rem -> .59rem, radius 6px -> 7px */
+  .month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:.52rem;margin-bottom:2rem}
   .month-btn{
-    background:var(--panel); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px;
-    padding:.45rem; font-weight:700; font-size:.51rem; font-family: var(--font-mono);
+    background:var(--panel); border:1px solid rgba(255, 255, 255, 0.08); border-radius:7px;
+    padding:.52rem; font-weight:700; font-size:.59rem; font-family: var(--font-mono);
     cursor:pointer; color:var(--txt); transition:.2s;
   }
   .month-btn:hover:not(.disabled){
