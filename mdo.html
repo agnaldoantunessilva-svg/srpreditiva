@@ -114,7 +114,8 @@
             font-size: 0.9rem;
         }
 
-        .filters input[type="date"] {
+        .filters input[type="date"],
+        .filters select {
             padding: 8px 14px;
             border: 1px solid #d0d5dd;
             border-radius: 8px;
@@ -123,9 +124,11 @@
             background: #fafbfc;
             outline: none;
             transition: border-color 0.2s;
+            cursor: pointer;
         }
 
-        .filters input[type="date"]:focus {
+        .filters input[type="date"]:focus,
+        .filters select:focus {
             border-color: #4f6ef7;
             box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
         }
@@ -184,6 +187,11 @@
             margin-bottom: 20px;
             overflow-x: auto;
             position: relative;
+            display: none; /* Oculto por padrão, controlado via JS */
+        }
+
+        .linha-section.active {
+            display: block;
         }
 
         .linha-titulo {
@@ -308,7 +316,7 @@
             font-weight: 600;
             font-size: 0.8rem;
             display: inline-block;
-            min-width: 45px;
+            min-width: 55px; /* Ajustado para caber 3 decimais */
         }
         .val-amarelo {
             background-color: #eab308;
@@ -318,7 +326,7 @@
             font-weight: 600;
             font-size: 0.8rem;
             display: inline-block;
-            min-width: 45px;
+            min-width: 55px;
         }
         .val-vermelho {
             background-color: #ef4444;
@@ -328,7 +336,7 @@
             font-weight: 600;
             font-size: 0.8rem;
             display: inline-block;
-            min-width: 45px;
+            min-width: 55px;
         }
 
         .empty-state {
@@ -384,6 +392,15 @@
     <!-- ===== FILTROS ===== -->
     <section class="filters">
         <div class="filter-group">
+            <label for="selectAba">Selecione a Linha:</label>
+            <select id="selectAba">
+                <option value="BMS1">MDO BMS1</option>
+                <option value="BMS2">MDO BMS2</option>
+                <option value="BMS3">MDO BMS3</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
             <label for="dataInicial">Data Inicial:</label>
             <input type="date" id="dataInicial">
         </div>
@@ -404,7 +421,7 @@
     </section>
 
     <!-- ===== SEÇÕES DAS LINHAS ===== -->
-    <section class="linha-section" id="section-BMS1">
+    <section class="linha-section active" id="section-BMS1">
         <div class="loading-overlay" id="overlay-BMS1"><div class="spinner"></div></div>
         <div class="linha-titulo">
             <span>MDO BMS1</span>
@@ -579,11 +596,11 @@
         }
 
         // Processa linhas brutas de uma aba
-        // Mapeamento corrigido conforme o print do Excel:
+        // Mapeamento idêntico ao Excel:
         //  A(0) = Data Coleta
         //  B(1) = Equipamento
         //  C(2) = Veloc. Linha
-        //  D(3) = Produto        <-- NOVO
+        //  D(3) = Produto
         //  E(4) = Motor Vel
         //  F(5) = Motor Acc
         //  G(6) = Motor Env
@@ -601,14 +618,14 @@
                     data: row[0] || '',
                     equipamento: row[1] || '',
                     velocLinha: row[2] || '',
-                    produto: row[3] || '',       // <-- Coluna D
-                    motVel: row[4] || '',        // <-- Coluna E
-                    motAcc: row[5] || '',        // <-- Coluna F
-                    motEnv: row[6] || '',        // <-- Coluna G
-                    opVel: row[7] || '',         // <-- Coluna H
-                    opAcc: row[8] || '',         // <-- Coluna I
-                    opEnv: row[9] || '',         // <-- Coluna J
-                    diagnostico: row[10] || ''   // <-- Coluna K
+                    produto: row[3] || '',
+                    motVel: row[4] || '',
+                    motAcc: row[5] || '',
+                    motEnv: row[6] || '',
+                    opVel: row[7] || '',
+                    opAcc: row[8] || '',
+                    opEnv: row[9] || '',
+                    diagnostico: row[10] || ''
                 };
 
                 if (typeof obj.data === 'number') {
@@ -655,7 +672,7 @@
             document.getElementById('statusText').textContent = `${total} registro(s) no total`;
         }
 
-        // Helpers de formatação
+        // Helpers de formatação (Agora com 3 casas decimais)
         function getVelocidadeHtml(val) {
             if (val === '' || val === undefined || val === null) return '';
             let num = parseFloat(String(val).replace(',', '.'));
@@ -666,7 +683,7 @@
             else if (num >= 1.50 && num <= 1.98) cls = 'val-amarelo';
             else if (num >= 1.99) cls = 'val-vermelho';
 
-            let formatted = num.toFixed(2);
+            let formatted = num.toFixed(3); // <-- 3 casas decimais
             return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
         }
 
@@ -680,7 +697,7 @@
             else if (num >= 0.28 && num <= 0.49) cls = 'val-amarelo';
             else if (num >= 0.50) cls = 'val-vermelho';
 
-            let formatted = num.toFixed(2);
+            let formatted = num.toFixed(3); // <-- 3 casas decimais
             return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
         }
 
@@ -697,7 +714,7 @@
                 return;
             }
 
-            // Cabeçalho idêntico ao Excel: Motor primeiro, depois Operador. Produto após Veloc. Linha.
+            // Ordem idêntica ao Excel: Motor e depois Operador. Produto após Veloc. Linha.
             let html = `
             <table>
                 <thead>
@@ -730,7 +747,7 @@
                     dataFormatada = `${dia}/${mes}/${ano}`;
                 }
 
-                // Insere na ordem correta: Motor e depois Operador
+                // Ordem correta mapeada: Produto -> Motor -> Operador
                 html += `
                     <tr>
                         <td>${dataFormatada}</td>
@@ -754,6 +771,19 @@
             container.innerHTML = html;
         }
 
+        // Controle de exibição das seções (abas)
+        function switchTab() {
+            const selected = document.getElementById('selectAba').value;
+            
+            // Esconde todas as seções
+            document.getElementById('section-BMS1').classList.remove('active');
+            document.getElementById('section-BMS2').classList.remove('active');
+            document.getElementById('section-BMS3').classList.remove('active');
+
+            // Mostra apenas a selecionada
+            document.getElementById('section-' + selected).classList.add('active');
+        }
+
         // Eventos
         document.getElementById('btnRefresh').addEventListener('click', () => {
             applyDateFilter();
@@ -761,9 +791,12 @@
 
         document.getElementById('dataInicial').addEventListener('change', applyDateFilter);
         document.getElementById('dataFinal').addEventListener('change', applyDateFilter);
+        document.getElementById('selectAba').addEventListener('change', switchTab);
 
         // Inicialização
         (function init() {
+            switchTab(); // Define a aba inicial como BMS1
+
             if (typeof XLSX === 'undefined') {
                 const script = document.createElement('script');
                 script.src = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
