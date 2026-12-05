@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDO - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            z-index: 1;
+        }
+
+        .header-left img {
+            height: 130%;
+            width: auto;
+            max-height: 65px;
+            object-fit: contain;
+        }
+
+        .header-left .logo-polo,
+        .header-left .logo-innova {
+            height: 65px;
+        }
+
+        .header-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 0;
+        }
+
+        .piscante-texto {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000080;
+            text-decoration: underline;
+            letter-spacing: 1px;
+            animation: piscar 1.5s infinite;
+        }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            color: #333;
+            z-index: 1;
+        }
+
+        .header-right .datetime {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1a1a2e;
+        }
+
+        /* ===== FILTROS ===== */
+        .filters {
+            background: #ffffff;
+            padding: 18px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filters .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filters label {
+            font-weight: 600;
+            color: #444;
+            font-size: 0.9rem;
+        }
+
+        .filters input[type="date"] {
+            padding: 8px 14px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #333;
+            background: #fafbfc;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .filters input[type="date"]:focus {
+            border-color: #4f6ef7;
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+        }
+
+        .btn-croqui {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .btn-croqui:hover {
+            transform: scale(1.05);
+            filter: brightness(0.9);
+        }
+
+        .btn-croqui img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .filters .status-msg {
+            font-size: 0.85rem;
+            color: #666;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filters .status-msg .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ===== SEÇÕES DAS LINHAS ===== */
+        .linha-section {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .linha-titulo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .linha-titulo .badge {
+            background: #4f6ef7;
+            color: #fff;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .linha-titulo .count {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            z-index: 10;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #4f6ef7;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            table-layout: auto;
+        }
+
+        thead th {
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 14px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            white-space: nowrap;
+            border: 1px solid #334155;
+        }
+
+        th.diag-header { text-align: left !important; }
+        thead tr:first-child th:first-child { border-radius: 8px 0 0 0; }
+        thead tr:first-child th:last-child { border-radius: 0 8px 0 0; }
+
+        tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #eef1f5;
+            color: #333;
+            vertical-align: middle;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        tbody td:first-child, thead th:first-child { text-align: left; }
+        tbody td:last-child { text-align: left; }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tbody tr:hover { background: #eef4ff; transition: background 0.15s; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .col-diag {
+            min-width: 300px;
+            max-width: 500px;
+            white-space: normal !important;
+            word-break: break-word;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .val-verde {
+            background-color: #22c55e;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            min-width: 45px;
+        }
+        .val-amarelo {
+            background-color: #eab308;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            min-width: 45px;
+        }
+        .val-vermelho {
+            background-color: #ef4444;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            min-width: 45px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+            font-size: 1.05rem;
+        }
+        .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 900px) {
+            .header-center {
+                position: static;
+                transform: none;
+                width: 100%;
+                order: 3;
+                margin-top: 10px;
+            }
+            .piscante-texto {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header, .filters { flex-direction: column; align-items: flex-start; padding: 15px 20px; }
+            .header-right, .filters .status-msg { align-items: flex-start; margin-left: 0; }
+            .header-left img, .header-left .logo-polo, .header-left .logo-innova { max-height: 45px; }
+            .linha-section { padding: 12px 10px; }
+            table { font-size: 0.75rem; }
+            thead th, tbody td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <div class="header-left">
+            <img class="logo-polo" src="polo.png" alt="Polo" onerror="this.style.display='none'">
+            <img class="logo-innova" src="innova.png" alt="Innova" onerror="this.style.display='none'">
+        </div>
+
+        <div class="header-center">
+            <span class="piscante-texto">MDO - BMS</span>
+        </div>
+
+        <div class="header-right">
+            <span class="datetime" id="datetimeDisplay">--/--/---- --:--:--</span>
+        </div>
+    </header>
+
+    <!-- ===== FILTROS ===== -->
+    <section class="filters">
+        <div class="filter-group">
+            <label for="dataInicial">Data Inicial:</label>
+            <input type="date" id="dataInicial">
+        </div>
+        <div class="filter-group">
+            <label for="dataFinal">Data Final:</label>
+            <input type="date" id="dataFinal">
+        </div>
+
+        <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
+            <img src="croqui ranhurado.png" alt="Atualizar"
+                 onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
+        </button>
+
+        <div class="status-msg">
+            <span class="dot"></span>
+            <span id="statusText">Carregando...</span>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÕES DAS LINHAS ===== -->
+    <section class="linha-section" id="section-BMS1">
+        <div class="loading-overlay" id="overlay-BMS1"><div class="spinner"></div></div>
+        <div class="linha-titulo">
+            <span>MDO BMS1</span>
+            <span class="badge">Linha 1</span>
+            <span class="count" id="count-BMS1"></span>
+        </div>
+        <div id="table-BMS1">
+            <div class="empty-state"><span class="icon">📋</span>Carregando dados...</div>
+        </div>
+    </section>
+
+    <section class="linha-section" id="section-BMS2">
+        <div class="loading-overlay" id="overlay-BMS2"><div class="spinner"></div></div>
+        <div class="linha-titulo">
+            <span>MDO BMS2</span>
+            <span class="badge">Linha 2</span>
+            <span class="count" id="count-BMS2"></span>
+        </div>
+        <div id="table-BMS2">
+            <div class="empty-state"><span class="icon">📋</span>Carregando dados...</div>
+        </div>
+    </section>
+
+    <section class="linha-section" id="section-BMS3">
+        <div class="loading-overlay" id="overlay-BMS3"><div class="spinner"></div></div>
+        <div class="linha-titulo">
+            <span>MDO BMS3</span>
+            <span class="badge">Linha 3</span>
+            <span class="count" id="count-BMS3"></span>
+        </div>
+        <div id="table-BMS3">
+            <div class="empty-state"><span class="icon">📋</span>Carregando dados...</div>
+        </div>
+    </section>
+
+    <script>
+        const EXCEL_FILE = "Coleta Semanal.xlsx";
+        const SHEETS = ["MDO BMS1", "MDO BMS2", "MDO BMS3"];
+
+        const state = {
+            allRows: {},      // { BMS1: [], BMS2: [], BMS3: [] }
+            filteredRows: {}  // { BMS1: [], BMS2: [], BMS3: [] }
+        };
+
+        // Relógio
+        function updateClock() {
+            const now = new Date();
+            const dia = String(now.getDate()).padStart(2, '0');
+            const mes = String(now.getMonth() + 1).padStart(2, '0');
+            const ano = now.getFullYear();
+            const horas = String(now.getHours()).padStart(2, '0');
+            const minutos = String(now.getMinutes()).padStart(2, '0');
+            const segundos = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('datetimeDisplay').textContent =
+                `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Datas padrão
+        function setDefaultDates() {
+            const hoje = new Date();
+            const inicial = new Date();
+            inicial.setDate(hoje.getDate() - 21);
+
+            const fmt = (d) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+
+            document.getElementById('dataInicial').value = fmt(inicial);
+            document.getElementById('dataFinal').value = fmt(hoje);
+        }
+        setDefaultDates();
+
+        // Escapa HTML
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Parse de data
+        function parseDate(val) {
+            if (val instanceof Date) return val;
+            if (typeof val === 'number') {
+                const d = XLSX.SSF.parse_date_code(val);
+                if (d) return new Date(d.y, d.m - 1, d.d);
+            }
+            const s = String(val).trim();
+            if (!s) return null;
+            const datePart = s.split(/[\sT]/)[0];
+            let m = datePart.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (m) {
+                let dia = parseInt(m[1], 10);
+                let mes = parseInt(m[2], 10) - 1;
+                let ano = parseInt(m[3], 10);
+                if (ano < 100) ano += 2000;
+                return new Date(ano, mes, dia);
+            }
+            m = datePart.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+            if (m) return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) return d;
+            return null;
+        }
+
+        // Carrega o Excel
+        function loadExcel() {
+            SHEETS.forEach(s => {
+                document.getElementById(`overlay-${s.split(' ')[1] || s}`).classList.add('active');
+            });
+            document.getElementById('statusText').textContent = 'Carregando...';
+
+            if (typeof XLSX === 'undefined') {
+                SHEETS.forEach((s, i) => {
+                    const key = `BMS${i+1}`;
+                    document.getElementById(`overlay-${key}`).classList.remove('active');
+                    document.getElementById(`table-${key}`).innerHTML =
+                        `<div class="empty-state"><span class="icon">⚠️</span>Biblioteca XLSX não carregada.</div>`;
+                });
+                document.getElementById('statusText').textContent = 'Erro: XLSX não disponível';
+                return;
+            }
+
+            fetch(EXCEL_FILE)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Arquivo não encontrado: ${EXCEL_FILE}`);
+                    return response.arrayBuffer();
+                })
+                .then(buffer => {
+                    const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+
+                    SHEETS.forEach((sheetName, idx) => {
+                        const key = `BMS${idx+1}`;
+                        const overlay = document.getElementById(`overlay-${key}`);
+                        const container = document.getElementById(`table-${key}`);
+
+                        if (!workbook.SheetNames.includes(sheetName)) {
+                            overlay.classList.remove('active');
+                            container.innerHTML =
+                                `<div class="empty-state"><span class="icon">📭</span>Aba "${sheetName}" não encontrada.</div>`;
+                            state.allRows[key] = [];
+                            return;
+                        }
+
+                        const worksheet = workbook.Sheets[sheetName];
+                        const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                        state.allRows[key] = processRawData(rawData);
+                        overlay.classList.remove('active');
+                    });
+
+                    applyDateFilter();
+                })
+                .catch(err => {
+                    console.error('Erro:', err);
+                    document.getElementById('statusText').textContent = 'Erro ao carregar';
+                    SHEETS.forEach((s, idx) => {
+                        const key = `BMS${idx+1}`;
+                        document.getElementById(`overlay-${key}`).classList.remove('active');
+                        document.getElementById(`table-${key}`).innerHTML =
+                            `<div class="empty-state"><span class="icon">❌</span>${escapeHtml(err.message)}</div>`;
+                    });
+                });
+        }
+
+        // Processa linhas brutas de uma aba
+        function processRawData(rawData) {
+            const rows = [];
+            for (let i = 7; i < rawData.length; i++) {
+                const row = rawData[i];
+                if (!row || row.every(c => String(c).trim() === '')) continue;
+
+                const obj = {
+                    data: row[0] || '',
+                    equipamento: row[1] || '',
+                    velocLinha: row[2] || '',
+                    opVel: row[3] || '',
+                    opAcc: row[4] || '',
+                    opEnv: row[5] || '',
+                    motVel: row[6] || '',
+                    motAcc: row[7] || '',
+                    motEnv: row[8] || '',
+                    diagnostico: row[9] || ''
+                };
+
+                if (typeof obj.data === 'number') {
+                    const d = XLSX.SSF.parse_date_code(obj.data);
+                    if (d) obj.data = new Date(d.y, d.m - 1, d.d);
+                } else {
+                    obj.data = parseDate(obj.data);
+                }
+
+                if (obj.data) rows.push(obj);
+            }
+            return rows;
+        }
+
+        // Filtro de data aplicado a todas as abas
+        function applyDateFilter() {
+            const iniVal = document.getElementById('dataInicial').value;
+            const fimVal = document.getElementById('dataFinal').value;
+
+            let ini = iniVal ? new Date(iniVal + 'T00:00:00') : null;
+            let fim = fimVal ? new Date(fimVal + 'T23:59:59') : null;
+
+            let total = 0;
+
+            SHEETS.forEach((sheetName, idx) => {
+                const key = `BMS${idx+1}`;
+                const all = state.allRows[key] || [];
+
+                const filtered = all.filter(row => {
+                    const d = row.data;
+                    if (!d || isNaN(d.getTime())) return false;
+                    if (ini && d < ini) return false;
+                    if (fim && d > fim) return false;
+                    return true;
+                });
+
+                filtered.sort((a, b) => b.data.getTime() - a.data.getTime());
+                state.filteredRows[key] = filtered;
+                total += filtered.length;
+
+                renderTable(key, sheetName);
+            });
+
+            document.getElementById('statusText').textContent = `${total} registro(s) no total`;
+        }
+
+        // Helpers de formatação
+        function getVelocidadeHtml(val) {
+            if (val === '' || val === undefined || val === null) return '';
+            let num = parseFloat(String(val).replace(',', '.'));
+            if (isNaN(num)) return escapeHtml(val);
+
+            let cls = '';
+            if (num <= 1.49) cls = 'val-verde';
+            else if (num >= 1.50 && num <= 1.98) cls = 'val-amarelo';
+            else if (num >= 1.99) cls = 'val-vermelho';
+
+            let formatted = num.toFixed(2);
+            return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
+        }
+
+        function getAceleracaoHtml(val) {
+            if (val === '' || val === undefined || val === null) return '';
+            let num = parseFloat(String(val).replace(',', '.'));
+            if (isNaN(num)) return escapeHtml(val);
+
+            let cls = '';
+            if (num <= 0.27) cls = 'val-verde';
+            else if (num >= 0.28 && num <= 0.49) cls = 'val-amarelo';
+            else if (num >= 0.50) cls = 'val-vermelho';
+
+            let formatted = num.toFixed(2);
+            return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
+        }
+
+        // Renderiza uma tabela específica
+        function renderTable(key, sheetName) {
+            const container = document.getElementById(`table-${key}`);
+            const countEl = document.getElementById(`count-${key}`);
+            const rows = state.filteredRows[key] || [];
+
+            if (countEl) countEl.textContent = `${rows.length} registro(s)`;
+
+            if (!rows.length) {
+                container.innerHTML = `<div class="empty-state"><span class="icon">📭</span>Nenhum registro encontrado.</div>`;
+                return;
+            }
+
+            let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2">Data Coleta</th>
+                        <th rowspan="2">EQUIPTO.</th>
+                        <th rowspan="2">Veloc. Linha<br>(Mts/min)</th>
+                        <th colspan="3">Lado Operador</th>
+                        <th colspan="3">Lado Motor</th>
+                        <th rowspan="2" class="diag-header">Diagnóstico/observação/Recomendação</th>
+                    </tr>
+                    <tr>
+                        <th>Vel<br>(mm/s)</th>
+                        <th>Acc<br>(G's)</th>
+                        <th>Env<br>(G'e)</th>
+                        <th>Vel<br>(mm/s)</th>
+                        <th>Acc<br>(G's)</th>
+                        <th>Env<br>(G'e)</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            rows.forEach(row => {
+                let dataFormatada = '';
+                if (row.data instanceof Date && !isNaN(row.data.getTime())) {
+                    const dia = String(row.data.getDate()).padStart(2, '0');
+                    const mes = String(row.data.getMonth() + 1).padStart(2, '0');
+                    const ano = row.data.getFullYear();
+                    dataFormatada = `${dia}/${mes}/${ano}`;
+                }
+
+                html += `
+                    <tr>
+                        <td>${dataFormatada}</td>
+                        <td>${escapeHtml(row.equipamento)}</td>
+                        <td>${escapeHtml(row.velocLinha)}</td>
+                        <td>${getVelocidadeHtml(row.opVel)}</td>
+                        <td>${getAceleracaoHtml(row.opAcc)}</td>
+                        <td>${getAceleracaoHtml(row.opEnv)}</td>
+                        <td>${getVelocidadeHtml(row.motVel)}</td>
+                        <td>${getAceleracaoHtml(row.motAcc)}</td>
+                        <td>${getAceleracaoHtml(row.motEnv)}</td>
+                        <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
+                    </tr>`;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // Eventos
+        document.getElementById('btnRefresh').addEventListener('click', () => {
+            applyDateFilter();
+        });
+
+        document.getElementById('dataInicial').addEventListener('change', applyDateFilter);
+        document.getElementById('dataFinal').addEventListener('change', applyDateFilter);
+
+        // Inicialização
+        (function init() {
+            if (typeof XLSX === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+                script.onload = () => loadExcel();
+                script.onerror = () => {
+                    document.getElementById('statusText').textContent = 'Erro: biblioteca';
+                    SHEETS.forEach((s, idx) => {
+                        const key = `BMS${idx+1}`;
+                        document.getElementById(`table-${key}`).innerHTML =
+                            `<div class="empty-state"><span class="icon">⚠️</span>Erro ao carregar SheetJS.</div>`;
+                    });
+                };
+                document.head.appendChild(script);
+            } else {
+                loadExcel();
+            }
+        })();
+
+        // Atualização automática a cada 5 min
+        setInterval(() => {
+            const temDados = Object.values(state.allRows).some(arr => arr.length > 0);
+            if (temDados) applyDateFilter();
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
