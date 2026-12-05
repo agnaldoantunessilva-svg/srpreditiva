@@ -30,6 +30,7 @@
             margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 15px;
+            position: relative;
         }
 
         .header-left {
@@ -37,6 +38,7 @@
             align-items: center;
             gap: 25px;
             flex-wrap: wrap;
+            z-index: 1;
         }
 
         .header-left img {
@@ -51,11 +53,35 @@
             height: 65px;
         }
 
+        /* Texto Centralizado Piscante */
+        .header-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 0;
+        }
+
+        .piscante-texto {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000080; /* Azul Marinho */
+            text-decoration: underline;
+            letter-spacing: 1px;
+            animation: piscar 1.5s infinite;
+        }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
         .header-right {
             display: flex;
             align-items: center;
             font-size: 1rem;
             color: #333;
+            z-index: 1;
         }
 
         .header-right .datetime {
@@ -283,6 +309,19 @@
         .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
 
         /* ===== RESPONSIVO ===== */
+        @media (max-width: 900px) {
+            .header-center {
+                position: static;
+                transform: none;
+                width: 100%;
+                order: 3;
+                margin-top: 10px;
+            }
+            .piscante-texto {
+                font-size: 1.2rem;
+            }
+        }
+
         @media (max-width: 768px) {
             .header, .filters { flex-direction: column; align-items: flex-start; padding: 15px 20px; }
             .header-right, .filters .status-msg { align-items: flex-start; margin-left: 0; }
@@ -301,6 +340,12 @@
             <img class="logo-polo" src="polo.png" alt="Polo" onerror="this.style.display='none'">
             <img class="logo-innova" src="innova.png" alt="Innova" onerror="this.style.display='none'">
         </div>
+        
+        <!-- Texto Piscante Centralizado -->
+        <div class="header-center">
+            <span class="piscante-texto">CORTE- SLITTER 1</span>
+        </div>
+
         <div class="header-right">
             <span class="datetime" id="datetimeDisplay">--/--/---- --:--:--</span>
         </div>
