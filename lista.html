@@ -41,7 +41,6 @@
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
   }
   .header-left{display:flex;align-items:center;gap:1rem}
-  /* Logo no canto superior esquerdo */
   .header-left img.logo{
     height: 42px; object-fit: contain;
     mix-blend-mode: screen;
@@ -159,17 +158,104 @@
     .toolbar input{width:100%}
   }
 
+  /* ========== IMPRESSÃO ========== */
   @media print {
-    body { background: #fff; margin: 0; padding: 0; font-size: 10px; color: #000; font-family: sans-serif; }
-    header, .toolbar, .contador-box, .btn-upload, .global-legend, #statusBar, #filtroUrlBar { display: none !important; }
-    main { padding: 0; max-width: 100%; }
-    h2 { display: none; }
+    /* Força orientação paisagem para caber todas as colunas */
+    @page { size: A4 landscape; margin: 10mm 8mm; }
+
+    body {
+      background: #fff !important;
+      margin: 0; padding: 0;
+      font-size: 8.5px;
+      color: #000;
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Oculta tudo que não é tabela */
+    header, .toolbar, .contador-box, .btn-upload, .global-legend,
+    #statusBar, #filtroUrlBar, h2 { display: none !important; }
+
+    main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+
+    /* Garante que colunas ocultas apareçam na impressão */
     .hide-col { display: table-cell !important; }
-    table.data { border-collapse: collapse; width: 100%; border: 1px solid #000; background: #fff; box-shadow: none; }
-    table.data th, table.data td { border: 1px solid #000 !important; padding: 4px; color: #000; }
-    table.data thead { background: #fff; color: #000; }
-    table.data th { border-bottom: 2px solid #000 !important; }
-    .status { border: 1px solid #000 !important; background: transparent !important; color: #000 !important; border-radius: 0; }
+
+    /* Tabela ocupa 100% da página, com layout fixo para não estourar */
+    table.data {
+      border-collapse: collapse !important;
+      width: 100% !important;
+      table-layout: fixed !important;
+      border: 1px solid #000 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      font-size: 8px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    table.data th, table.data td {
+      border: 1px solid #000 !important;
+      padding: 3px 4px !important;
+      color: #000 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+      vertical-align: top !important;
+      font-size: 8px !important;
+      line-height: 1.25 !important;
+    }
+
+    /* Cabeçalho fixo repetindo em TODAS as páginas */
+    table.data thead { display: table-header-group !important; }
+    table.data thead tr { page-break-inside: avoid !important; page-break-after: avoid !important; }
+    table.data thead th {
+      background: #e5e7eb !important;
+      color: #000 !important;
+      font-weight: bold !important;
+      border-bottom: 2px solid #000 !important;
+      text-transform: uppercase;
+      font-size: 8px !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* Evita quebra de linha no meio de um registro */
+    table.data tbody tr { page-break-inside: avoid !important; }
+
+    /* Larguras proporcionais fixas para todas as colunas caberem em A4 paisagem */
+    table.data th:nth-child(1),  table.data td:nth-child(1)  { width: 7%;  }  /* Área */
+    table.data th:nth-child(2),  table.data td:nth-child(2)  { width: 9%;  }  /* Local */
+    table.data th:nth-child(3),  table.data td:nth-child(3)  { width: 12%; }  /* TAG */
+    table.data th:nth-child(4),  table.data td:nth-child(4)  { width: 6%;  }  /* Insp. */
+    table.data th:nth-child(5),  table.data td:nth-child(5)  { width: 4%;  }  /* St-2 */
+    table.data th:nth-child(6),  table.data td:nth-child(6)  { width: 4%;  }  /* St-1 */
+    table.data th:nth-child(7),  table.data td:nth-child(7)  { width: 4%;  }  /* St-0 */
+    table.data th:nth-child(8),  table.data td:nth-child(8)  { width: 6%;  }  /* Dta St-0 */
+    table.data th:nth-child(9),  table.data td:nth-child(9)  { width: 18%; }  /* Diagnósticos */
+    table.data th:nth-child(10), table.data td:nth-child(10) { width: 18%; }  /* Recomendações */
+    table.data th:nth-child(11), table.data td:nth-child(11) { width: 6%;  }  /* N.Relatório */
+    table.data th:nth-child(12), table.data td:nth-child(12) { width: 6%;  }  /* N. SAP */
+
+    /* min-width do desktop não deve empurrar a tabela na impressão */
+    table.data th.col-wide, table.data td.col-wide,
+    table.data th.col-tag,  table.data td.col-tag {
+      min-width: 0 !important;
+      width: auto !important;
+    }
+
+    /* Badges de status viram texto puro preto e branco */
+    .status {
+      border: 1px solid #000 !important;
+      background: transparent !important;
+      color: #000 !important;
+      border-radius: 0 !important;
+      padding: 0 2px !important;
+      font-weight: bold !important;
+      font-size: 7.5px !important;
+    }
+
+    /* Se houver muitas linhas, o thead se repete automaticamente */
+    tbody { display: table-row-group !important; }
   }
 </style>
 </head>
