@@ -133,21 +133,34 @@
             box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
         }
 
-        /* Container da Imagem Dinâmica do Croqui */
+        /* Container da Imagem Dinâmica do Croqui com Efeito Lupa */
         .croqui-container {
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 55px;
-            min-width: 100px;
+            height: 117px;
+            width: 272px;
+            z-index: 100;
+            position: relative;
         }
 
         .croqui-container img {
             height: 100%;
-            width: auto;
+            width: 100%;
             object-fit: contain;
             border-radius: 6px;
-            transition: opacity 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: zoom-in;
+        }
+
+        /* Efeito Lupa */
+        .croqui-container img:hover {
+            transform: scale(2.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 999;
+            background: #fff;
+            padding: 5px;
+            border: 1px solid #ccc;
         }
 
         .filters .status-msg {
@@ -348,6 +361,8 @@
             thead th { font-size: 0.5rem; padding: 6px; }
             tbody td { padding: 6px; }
             .col-diag { min-width: 150px; }
+            .croqui-container { width: 100%; height: auto; min-height: 117px; margin-top: 10px; }
+            .croqui-container img:hover { transform: scale(1.5); } 
         }
     </style>
 </head>
@@ -461,11 +476,11 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // Datas padrão
+        // Datas padrão (Inicial = 30 dias atrás | Final = Hoje)
         function setDefaultDates() {
             const hoje = new Date();
             const inicial = new Date();
-            inicial.setDate(hoje.getDate() - 21);
+            inicial.setDate(hoje.getDate() - 30); // Alterado de 21 para 30 dias
 
             const fmt = (d) => {
                 const y = d.getFullYear();
@@ -737,7 +752,7 @@
                 </thead>
                 <tbody>`;
 
-            rows.forEach(row => {
+            rows.forEach((row, index) => {
                 let dataFormatada = '';
                 if (row.data instanceof Date && !isNaN(row.data.getTime())) {
                     const dia = String(row.data.getDate()).padStart(2, '0');
@@ -746,8 +761,21 @@
                     dataFormatada = `${dia}/${mes}/${ano}`;
                 }
 
+                // Lógica para aplicar borda grossa entre Estiro 6 e Estiro 1
+                let isSeparator = false;
+                if (index < rows.length - 1) {
+                    const currentEquip = row.equipamento;
+                    const nextEquip = rows[index + 1].equipamento;
+                    
+                    if (currentEquip.toLowerCase().includes('estiro 6') && nextEquip.toLowerCase().includes('estiro 1')) {
+                        isSeparator = true;
+                    }
+                }
+                
+                const trStyle = isSeparator ? 'style="border-bottom: 3px solid #1e293b;"' : '';
+
                 html += `
-                    <tr>
+                    <tr ${trStyle}>
                         <td>${dataFormatada}</td>
                         <td>${escapeHtml(row.equipamento)}</td>
                         <td>${escapeHtml(row.velocLinha)}</td>
