@@ -98,7 +98,7 @@
             margin-bottom: 20px;
             display: flex;
             align-items: center;
-            gap: 30px;
+            gap: 20px;
             flex-wrap: wrap;
         }
 
@@ -111,15 +111,15 @@
         .filters label {
             font-weight: 600;
             color: #444;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
         }
 
         .filters input[type="date"],
         .filters select {
-            padding: 8px 14px;
+            padding: 6px 12px;
             border: 1px solid #d0d5dd;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             color: #333;
             background: #fafbfc;
             outline: none;
@@ -133,27 +133,21 @@
             box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
         }
 
-        .btn-croqui {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
+        /* Container da Imagem Dinâmica do Croqui */
+        .croqui-container {
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.2s, filter 0.2s;
-        }
-
-        .btn-croqui:hover {
-            transform: scale(1.05);
-            filter: brightness(0.9);
-        }
-
-        .btn-croqui img {
             height: 55px;
+            min-width: 100px;
+        }
+
+        .croqui-container img {
+            height: 100%;
             width: auto;
             object-fit: contain;
             border-radius: 6px;
+            transition: opacity 0.3s ease;
         }
 
         .filters .status-msg {
@@ -183,11 +177,11 @@
             background: #ffffff;
             border-radius: 12px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            padding: 20px 25px;
+            padding: 15px 20px;
             margin-bottom: 20px;
             overflow-x: auto;
             position: relative;
-            display: none; /* Oculto por padrão, controlado via JS */
+            display: none;
         }
 
         .linha-section.active {
@@ -195,7 +189,7 @@
         }
 
         .linha-titulo {
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 700;
             color: #1e293b;
             margin-bottom: 15px;
@@ -209,15 +203,15 @@
         .linha-titulo .badge {
             background: #4f6ef7;
             color: #fff;
-            font-size: 0.75rem;
-            padding: 4px 10px;
+            font-size: 0.7rem;
+            padding: 3px 8px;
             border-radius: 20px;
             font-weight: 600;
         }
 
         .linha-titulo .count {
             margin-left: auto;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             color: #64748b;
             font-weight: 500;
         }
@@ -250,22 +244,23 @@
             to { transform: rotate(360deg); }
         }
 
+        /* ===== TABELA ===== */
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.85rem;
+            font-size: 0.6rem;
             table-layout: auto;
         }
 
         thead th {
             background: #1e293b;
             color: #fff;
-            padding: 10px 14px;
+            padding: 8px 10px;
             text-align: center;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.55rem;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
             position: sticky;
             top: 0;
             z-index: 2;
@@ -278,7 +273,7 @@
         thead tr:first-child th:last-child { border-radius: 0 8px 0 0; }
 
         tbody td {
-            padding: 10px 14px;
+            padding: 8px 10px;
             border-bottom: 1px solid #eef1f5;
             color: #333;
             vertical-align: middle;
@@ -293,59 +288,42 @@
         tbody tr:last-child td { border-bottom: none; }
 
         .col-diag {
-            min-width: 300px;
-            max-width: 500px;
+            min-width: 200px;
+            max-width: 400px;
             white-space: normal !important;
             word-break: break-word;
-            font-size: 0.8rem;
-            line-height: 1.4;
+            font-size: 0.6rem;
+            line-height: 1.3;
         }
 
         .col-produto {
-            min-width: 120px;
+            min-width: 80px;
             white-space: normal !important;
             word-break: break-word;
             text-align: center;
         }
 
-        .val-verde {
-            background-color: #22c55e;
-            color: #fff;
-            padding: 3px 8px;
+        /* Badges de Cores */
+        .val-verde, .val-amarelo, .val-vermelho {
+            padding: 2px 6px;
             border-radius: 4px;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.6rem;
             display: inline-block;
-            min-width: 55px; /* Ajustado para caber 3 decimais */
+            min-width: 45px;
         }
-        .val-amarelo {
-            background-color: #eab308;
-            color: #000;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 0.8rem;
-            display: inline-block;
-            min-width: 55px;
-        }
-        .val-vermelho {
-            background-color: #ef4444;
-            color: #fff;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 0.8rem;
-            display: inline-block;
-            min-width: 55px;
-        }
+
+        .val-verde { background-color: #22c55e; color: #fff; }
+        .val-amarelo { background-color: #eab308; color: #000; }
+        .val-vermelho { background-color: #ef4444; color: #fff; }
 
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 40px 20px;
             color: #888;
-            font-size: 1.05rem;
+            font-size: 0.9rem;
         }
-        .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+        .empty-state .icon { font-size: 2rem; display: block; margin-bottom: 12px; }
 
         /* ===== RESPONSIVO ===== */
         @media (max-width: 900px) {
@@ -362,12 +340,14 @@
         }
 
         @media (max-width: 768px) {
-            .header, .filters { flex-direction: column; align-items: flex-start; padding: 15px 20px; }
+            .header, .filters { flex-direction: column; align-items: flex-start; padding: 15px; }
             .header-right, .filters .status-msg { align-items: flex-start; margin-left: 0; }
             .header-left img, .header-left .logo-polo, .header-left .logo-innova { max-height: 45px; }
-            .linha-section { padding: 12px 10px; }
-            table { font-size: 0.75rem; }
-            thead th, tbody td { padding: 8px 10px; }
+            .linha-section { padding: 10px; }
+            table { font-size: 0.55rem; }
+            thead th { font-size: 0.5rem; padding: 6px; }
+            tbody td { padding: 6px; }
+            .col-diag { min-width: 150px; }
         }
     </style>
 </head>
@@ -409,10 +389,10 @@
             <input type="date" id="dataFinal">
         </div>
 
-        <button class="btn-croqui" id="btnRefresh" title="Clique para atualizar os dados">
-            <img src="croqui ranhurado.png" alt="Atualizar"
-                 onerror="this.style.display='none'; this.parentElement.innerText='Atualizar'; this.parentElement.style.background='#4f6ef7'; this.parentElement.style.color='#fff'; this.parentElement.style.padding='10px 20px'; this.parentElement.style.borderRadius='8px'; this.parentElement.style.fontWeight='bold';">
-        </button>
+        <!-- Imagem Dinâmica do Croqui -->
+        <div class="croqui-container">
+            <img id="croquiImg" src="mdobms1.png" alt="Croqui MDO" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'font-size:0.7rem;color:#888;\'>Croqui Indisponível</span>';">
+        </div>
 
         <div class="status-msg">
             <span class="dot"></span>
@@ -596,18 +576,6 @@
         }
 
         // Processa linhas brutas de uma aba
-        // Mapeamento idêntico ao Excel:
-        //  A(0) = Data Coleta
-        //  B(1) = Equipamento
-        //  C(2) = Veloc. Linha
-        //  D(3) = Produto
-        //  E(4) = Motor Vel
-        //  F(5) = Motor Acc
-        //  G(6) = Motor Env
-        //  H(7) = Operador Vel
-        //  I(8) = Operador Acc
-        //  J(9) = Operador Env
-        //  K(10) = Diagnóstico
         function processRawData(rawData) {
             const rows = [];
             for (let i = 7; i < rawData.length; i++) {
@@ -640,7 +608,7 @@
             return rows;
         }
 
-        // Filtro de data aplicado a todas as abas
+        // Filtro de data
         function applyDateFilter() {
             const iniVal = document.getElementById('dataInicial').value;
             const fimVal = document.getElementById('dataFinal').value;
@@ -672,18 +640,26 @@
             document.getElementById('statusText').textContent = `${total} registro(s) no total`;
         }
 
-        // Helpers de formatação (Agora com 3 casas decimais)
+        // ==========================================
+        // REGRAS DE FORMATAÇÃO E CORES
+        // ==========================================
+        
         function getVelocidadeHtml(val) {
             if (val === '' || val === undefined || val === null) return '';
             let num = parseFloat(String(val).replace(',', '.'));
             if (isNaN(num)) return escapeHtml(val);
 
             let cls = '';
-            if (num <= 1.49) cls = 'val-verde';
-            else if (num >= 1.50 && num <= 1.98) cls = 'val-amarelo';
-            else if (num >= 1.99) cls = 'val-vermelho';
+            // VEL: < 2.599 = Verde | 2.600 a 3.000 = Amarelo | > 3.001 = Vermelho
+            if (num <= 2.599) {
+                cls = 'val-verde';
+            } else if (num >= 2.600 && num <= 3.000) {
+                cls = 'val-amarelo';
+            } else if (num >= 3.001) {
+                cls = 'val-vermelho';
+            }
 
-            let formatted = num.toFixed(3); // <-- 3 casas decimais
+            let formatted = num.toFixed(3);
             return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
         }
 
@@ -693,11 +669,35 @@
             if (isNaN(num)) return escapeHtml(val);
 
             let cls = '';
-            if (num <= 0.27) cls = 'val-verde';
-            else if (num >= 0.28 && num <= 0.49) cls = 'val-amarelo';
-            else if (num >= 0.50) cls = 'val-vermelho';
+            // ACC: < 0.699 = Verde | 0.700 a 1.199 = Amarelo | > 1.200 = Vermelho
+            if (num <= 0.699) {
+                cls = 'val-verde';
+            } else if (num >= 0.700 && num <= 1.199) {
+                cls = 'val-amarelo';
+            } else if (num >= 1.200) {
+                cls = 'val-vermelho';
+            }
 
-            let formatted = num.toFixed(3); // <-- 3 casas decimais
+            let formatted = num.toFixed(3);
+            return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
+        }
+
+        function getEnvHtml(val) {
+            if (val === '' || val === undefined || val === null) return '';
+            let num = parseFloat(String(val).replace(',', '.'));
+            if (isNaN(num)) return escapeHtml(val);
+
+            let cls = '';
+            // ENV: < 0.299 = Verde | 0.300 a 0.999 = Amarelo | > 1.000 = Vermelho
+            if (num <= 0.299) {
+                cls = 'val-verde';
+            } else if (num >= 0.300 && num <= 0.999) {
+                cls = 'val-amarelo';
+            } else if (num >= 1.000) {
+                cls = 'val-vermelho';
+            }
+
+            let formatted = num.toFixed(3);
             return cls ? `<span class="${cls}">${formatted}</span>` : formatted;
         }
 
@@ -714,7 +714,6 @@
                 return;
             }
 
-            // Ordem idêntica ao Excel: Motor e depois Operador. Produto após Veloc. Linha.
             let html = `
             <table>
                 <thead>
@@ -747,7 +746,6 @@
                     dataFormatada = `${dia}/${mes}/${ano}`;
                 }
 
-                // Ordem correta mapeada: Produto -> Motor -> Operador
                 html += `
                     <tr>
                         <td>${dataFormatada}</td>
@@ -757,11 +755,11 @@
                         
                         <td>${getVelocidadeHtml(row.motVel)}</td>
                         <td>${getAceleracaoHtml(row.motAcc)}</td>
-                        <td>${getAceleracaoHtml(row.motEnv)}</td>
+                        <td>${getEnvHtml(row.motEnv)}</td>
                         
                         <td>${getVelocidadeHtml(row.opVel)}</td>
                         <td>${getAceleracaoHtml(row.opAcc)}</td>
-                        <td>${getAceleracaoHtml(row.opEnv)}</td>
+                        <td>${getEnvHtml(row.opEnv)}</td>
                         
                         <td class="col-diag">${escapeHtml(row.diagnostico)}</td>
                     </tr>`;
@@ -771,31 +769,37 @@
             container.innerHTML = html;
         }
 
-        // Controle de exibição das seções (abas)
+        // Controle de exibição das seções (abas) e troca da imagem
         function switchTab() {
             const selected = document.getElementById('selectAba').value;
             
-            // Esconde todas as seções
             document.getElementById('section-BMS1').classList.remove('active');
             document.getElementById('section-BMS2').classList.remove('active');
             document.getElementById('section-BMS3').classList.remove('active');
 
-            // Mostra apenas a selecionada
             document.getElementById('section-' + selected).classList.add('active');
+
+            const imgCroqui = document.getElementById('croquiImg');
+            if (selected === 'BMS1') {
+                imgCroqui.src = 'mdobms1.png';
+                imgCroqui.style.display = 'block';
+            } else if (selected === 'BMS2') {
+                imgCroqui.src = 'mdobms2.png';
+                imgCroqui.style.display = 'block';
+            } else if (selected === 'BMS3') {
+                imgCroqui.src = 'mdobms3.png';
+                imgCroqui.style.display = 'block';
+            }
         }
 
         // Eventos
-        document.getElementById('btnRefresh').addEventListener('click', () => {
-            applyDateFilter();
-        });
-
         document.getElementById('dataInicial').addEventListener('change', applyDateFilter);
         document.getElementById('dataFinal').addEventListener('change', applyDateFilter);
         document.getElementById('selectAba').addEventListener('change', switchTab);
 
         // Inicialização
         (function init() {
-            switchTab(); // Define a aba inicial como BMS1
+            switchTab();
 
             if (typeof XLSX === 'undefined') {
                 const script = document.createElement('script');
