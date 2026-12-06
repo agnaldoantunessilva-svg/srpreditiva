@@ -18,13 +18,18 @@
     --red: #ef4444;
     --purple: #a855f7;
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Roboto Mono', monospace;
-    /* Variável para o fundo temático */
+    
+    /* Variáveis para o fundo temático */
     --bg-theme: 
       linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
       linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
       radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08) 0%, transparent 60%);
     --bg-size-theme: 40px 40px, 40px 40px, 100% 100%;
     --bg-color-theme: #070a13;
+    
+    /* Variáveis para a marca d'água */
+    --watermark-image: none;
+    --watermark-color: rgba(255, 255, 255, 0.03);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,8 +43,33 @@
     min-height: 100vh;
     padding: 30px 20px;
     transition: background 1s ease;
+    position: relative;
+    overflow-x: hidden;
   }
-  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  /* --- MARCA D'ÁGUA TEMÁTICA --- */
+  .watermark-layer {
+    position: fixed;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    pointer-events: none; /* Não interfere nos cliques */
+    z-index: -1;
+    background-image: var(--watermark-image);
+    background-repeat: repeat;
+    background-size: 120px 120px; /* Tamanho de cada símbolo */
+    opacity: 0.6; /* Opacidade geral da camada */
+    animation: flutuarFundo 60s linear infinite;
+  }
+
+  @keyframes flutuarFundo {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(10px); }
+    100% { transform: translateY(0) translateX(0); }
+  }
+
+  .wrap { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
 
   /* --- TOPO (Barra do sistema e relógio) --- */
   .top-bar {
@@ -287,6 +317,10 @@
 </style>
 </head>
 <body>
+
+<!-- CAMADA DE MARCA D'ÁGUA -->
+<div class="watermark-layer" id="watermarkLayer"></div>
+
 <div class="wrap">
 
   <!-- TOPO -->
@@ -366,40 +400,55 @@
 </div>
 
 <script>
-  // --- TEMAS DE FERIADOS NACIONAIS ---
-  // Mapeamento: mês (1-12) -> objeto com configurações de fundo
+  // --- TEMAS DE FERIADOS NACIONAIS E MARCAS D'ÁGUA ---
+  // svgBase64 é uma função auxiliar para transformar o emoji em uma imagem repetível
+  function svgBase64(emoji, color) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="60" fill="${color}">${emoji}</text>
+    </svg>`;
+    return `url("data:image/svg+xml;base64,${btoa(svg)}")`;
+  }
+
   const HOLIDAY_THEMES = {
-    1: { // Janeiro - Confraternização Universal (Ano Novo)
+    1: { // Janeiro - Ano Novo (Fogos / Confetes)
       bg: 'radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.15) 0%, transparent 70%), linear-gradient(180deg, #1a1a2e 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🎉', 'rgba(255, 215, 0, 0.05)')
     },
-    2: { // Fevereiro - Carnaval (cores festivas)
+    2: { // Fevereiro - Carnaval (Máscaras)
       bg: 'radial-gradient(circle at 30% 20%, rgba(255, 0, 128, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 80%, rgba(0, 255, 200, 0.15) 0%, transparent 50%), linear-gradient(135deg, #1a0b2e 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🎭', 'rgba(255, 0, 128, 0.06)')
     },
-    4: { // Abril - Páscoa / Tiradentes (tons sóbrios)
+    4: { // Abril - Páscoa (Coelhos e Ovos)
       bg: 'radial-gradient(circle at 50% 0%, rgba(139, 69, 19, 0.12) 0%, transparent 60%), linear-gradient(180deg, #0f0f1a 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🐰', 'rgba(139, 69, 19, 0.08)')
     },
-    5: { // Maio - Dia do Trabalho
+    5: { // Maio - Dia do Trabalho (Ferramentas)
       bg: 'radial-gradient(circle at 50% 0%, rgba(255, 69, 0, 0.1) 0%, transparent 60%), linear-gradient(180deg, #12121a 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🛠️', 'rgba(255, 69, 0, 0.06)')
     },
-    9: { // Setembro - Independência do Brasil
+    9: { // Setembro - Independência (Bandeira / Pombo)
       bg: 'radial-gradient(circle at 20% 30%, rgba(0, 150, 0, 0.12) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(255, 215, 0, 0.1) 0%, transparent 50%), linear-gradient(180deg, #0a1a0a 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🇧🇷', 'rgba(0, 150, 0, 0.06)')
     },
-    10: { // Outubro - Nossa Senhora Aparecida (azul mariano)
+    10: { // Outubro - N. Sra Aparecida (Criança / Anjo / Azul)
       bg: 'radial-gradient(circle at 50% 0%, rgba(0, 100, 255, 0.12) 0%, transparent 60%), linear-gradient(180deg, #0a0f1a 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('👼', 'rgba(0, 100, 255, 0.06)')
     },
-    11: { // Novembro - Finados / República / Consciência Negra
+    11: { // Novembro - Finados / República (Pomba da paz / Bandeira)
       bg: 'radial-gradient(circle at 50% 0%, rgba(100, 100, 100, 0.1) 0%, transparent 60%), linear-gradient(180deg, #101010 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🕊️', 'rgba(200, 200, 200, 0.05)')
     },
-    12: { // Dezembro - Natal
+    12: { // Dezembro - Natal (Bolinhas de Natal, Árvore, Presente)
       bg: 'radial-gradient(circle at 20% 20%, rgba(255, 0, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(0, 255, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%), linear-gradient(180deg, #0a1a0a 0%, #070a13 100%)',
-      size: '100% 100%'
+      size: '100% 100%',
+      watermark: svgBase64('🎄', 'rgba(255, 255, 255, 0.05)') // Pode trocar por '🎅' ou '🎁'
     }
   };
 
@@ -408,14 +457,18 @@
     const theme = HOLIDAY_THEMES[month];
     
     const root = document.documentElement;
+    const watermarkLayer = document.getElementById('watermarkLayer');
     
     if (theme) {
-      root.style.setProperty('--bg-color-theme', '#070a13'); // Cor base mantida
+      // Aplica o fundo
+      root.style.setProperty('--bg-color-theme', '#070a13');
       root.style.setProperty('--bg-theme', theme.bg);
       root.style.setProperty('--bg-size-theme', theme.size);
-    } else {
-      // Mês sem feriado nacional: mantém o fundo padrão original
-      // (A variável já está definida no :root, então não precisa fazer nada)
+      
+      // Aplica a marca d'água
+      if (theme.watermark) {
+        watermarkLayer.style.backgroundImage = theme.watermark;
+      }
     }
   }
 
@@ -567,7 +620,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    applyHolidayTheme(); // Aplica o tema do feriado
+    applyHolidayTheme(); // Aplica o tema e a marca d'água do feriado
     fetchData();         // Busca os dados
   });
 </script>
