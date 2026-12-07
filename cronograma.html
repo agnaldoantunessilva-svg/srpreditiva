@@ -43,8 +43,8 @@
   .header-left{display:flex;align-items:center;gap:1rem}
   .header-left img.logo{
     height: 100px; object-fit: contain;
-    mix-blend-mode: screen;
-    filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.8));
+    mix-blend-mode: multiply;
+    filter: brightness(1.2) contrast(1.1);
   }
   header h1{font-size:1.2rem; display:flex; align-items:center; gap:.5rem; font-weight: 700; letter-spacing: 0.05em;}
   header .badge{
@@ -87,7 +87,6 @@
   .year-tabs button:hover{color:var(--cyan); background:rgba(6, 182, 212, 0.1);}
   .year-tabs button.active{color:var(--cyan); border-bottom:2px solid var(--cyan); background:transparent;}
 
-  /* Aumentado 15% sobre o valor reduzido: minmax 66px -> 76px, gap .45rem -> .52rem, padding .45rem -> .52rem, fonte .51rem -> .59rem, radius 6px -> 7px */
   .month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:.52rem;margin-bottom:2rem}
   .month-btn{
     background:var(--panel); border:1px solid rgba(255, 255, 255, 0.08); border-radius:7px;
@@ -168,7 +167,6 @@ const DB = {
 
 const MESES = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
 
-// Inicializa com o ano e mês vigentes
 let activeYear = new Date().getFullYear().toString();
 let activeMonth = MESES[new Date().getMonth()];
 
