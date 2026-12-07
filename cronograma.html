@@ -41,6 +41,11 @@
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
   }
   .header-left{display:flex;align-items:center;gap:1rem}
+  .header-left img.logo{
+    height: 100px; object-fit: contain;
+    mix-blend-mode: screen;
+    filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.8));
+  }
   header h1{font-size:1.2rem; display:flex; align-items:center; gap:.5rem; font-weight: 700; letter-spacing: 0.05em;}
   header .badge{
     background:rgba(6, 182, 212, 0.15); color: var(--cyan);
@@ -125,6 +130,7 @@
   @media(max-width:768px){
     main{padding:1rem} header{padding:.75rem 1rem}
     header h1{display:none}
+    .header-left img.logo{height: 60px;}
     .week-table th, .week-table td { padding: 0.5rem; font-size: 0.75rem; }
   }
 </style>
@@ -133,6 +139,7 @@
 
 <header>
   <div class="header-left">
+    <img src="sr.png" alt="SR Soluções Industriais" class="logo" onerror="this.style.display='none'">
     <h1>🔧 Preditiva SR <span class="badge">Montenegro RS</span></h1>
   </div>
   <div class="header-right">
