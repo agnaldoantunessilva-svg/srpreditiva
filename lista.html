@@ -104,32 +104,45 @@
   /* Caixas de digitação e selects com fundo branco */
   .toolbar{display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
   .toolbar input,.toolbar select{
-    padding:.6rem .75rem; border:1px solid rgba(0, 0, 0, 0.15); border-radius:6px;
+    padding:.6rem .75rem; border:1px solid rgba(0, 0, 0, 0.12); border-radius:6px;
     font-size:.9rem; font-family: var(--font-mono); background: #ffffff; color: #000000;
-    outline: none; transition: border-color 0.2s;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .toolbar input:focus,.toolbar select:focus{border-color: var(--cyan)}
+  .toolbar input:focus,.toolbar select:focus{border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(6,182,212,0.15);}
   .toolbar input{flex:1;min-width:150px}
   .toolbar select option { background: #ffffff; color: #000000; }
   .toolbar select:disabled { opacity: 0.35; cursor: not-allowed; }
   .toolbar select option:disabled { color: #4a5568; }
 
+  /* Contador com fundo branco e bordas suaves */
   .contador-box {
-    font-size: 0.9rem; font-weight: bold; color: var(--cyan);
-    background: rgba(6, 182, 212, 0.1); padding: 0.5rem 1rem; border-radius: 6px;
+    font-size: 0.9rem; font-weight: bold; color: #0f172a;
+    background: #ffffff; padding: 0.6rem 1rem; border-radius: 8px;
     display: inline-block; margin-top: 1rem; margin-bottom: 1rem;
-    border-left: 3px solid var(--cyan); font-family: var(--font-mono);
+    border: 1px solid rgba(0,0,0,0.08); border-left: 4px solid var(--cyan);
+    font-family: var(--font-mono);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   }
 
+  /* Tabela com fundo branco e bordas suaves */
   table.data{
-    width:100%; border-collapse:collapse; background:var(--panel); border-radius:12px; overflow:hidden;
-    border:1px solid var(--panel-border); box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-    font-size:11px; table-layout: auto; font-family: var(--font-mono);
+    width:100%; border-collapse:separate; border-spacing:0;
+    background: #ffffff; border-radius:12px; overflow:hidden;
+    border:1px solid rgba(0,0,0,0.08); box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    font-size:11px; table-layout: auto; font-family: var(--font-mono); color: #0f172a;
   }
-  table.data thead{background:rgba(0,0,0,0.4); color:var(--cyan); border-bottom: 1px solid var(--panel-border);}
-  table.data th{padding:.75rem .5rem;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em; white-space: nowrap; border: 1px solid rgba(255,255,255,0.05);}
-  table.data td{padding:.65rem .5rem; vertical-align:top; white-space: normal; word-break: break-word; border: 1px solid rgba(255,255,255,0.05); color: var(--txt);}
-  table.data tbody tr:hover{background:rgba(6, 182, 212, 0.05)}
+  table.data thead{background:#f1f5f9; color:#0e7490; border-bottom: 1px solid rgba(0,0,0,0.08);}
+  table.data th{
+    padding:.75rem .5rem; text-align:left; font-weight:700; font-size:11px;
+    text-transform:uppercase; letter-spacing:.05em; white-space: nowrap;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  table.data td{
+    padding:.65rem .5rem; vertical-align:top; white-space: normal; word-break: break-word;
+    border-bottom: 1px solid rgba(0,0,0,0.05); color: #0f172a; background: #ffffff;
+  }
+  table.data tbody tr:nth-child(even) td{ background: #f8fafc; }
+  table.data tbody tr:hover td{ background: #e0f2fe; }
 
   table.data th:not(.col-wide):not(.col-tag), table.data td:not(.col-wide):not(.col-tag) { white-space: nowrap; }
   table.data th.col-wide, table.data td.col-wide { min-width: 250px; width: 30%; white-space: normal; }
@@ -140,14 +153,14 @@
     display:inline-block; padding:.2rem .5rem; border-radius:4px; font-size:10px; font-weight:700; white-space:nowrap;
     font-family: var(--font-mono); border: 1px solid transparent;
   }
-  .status.N  { background:rgba(16, 185, 129, 0.15); color:#34d399; border-color: rgba(16, 185, 129, 0.3); }
-  .status.A1 { background:rgba(234, 179, 8, 0.15); color:#fbbf24; border-color: rgba(234, 179, 8, 0.3); }
-  .status.A2 { background:rgba(249, 115, 22, 0.15); color:#fb923c; border-color: rgba(249, 115, 22, 0.3); }
-  .status.A3 { background:rgba(239, 68, 68, 0.15); color:#f87171; border-color: rgba(239, 68, 68, 0.3); }
-  .status.A4 { background:rgba(127, 29, 29, 0.5); color:#fca5a5; border-color: rgba(239, 68, 68, 0.5); }
-  .status.P  { background:rgba(100, 116, 139, 0.15); color:#94a3b8; border-color: rgba(100, 116, 139, 0.3); }
-  .status.M  { background:rgba(139, 92, 246, 0.15); color:#a78bfa; border-color: rgba(139, 92, 246, 0.3); }
-  .status.NM { background:rgba(255, 255, 255, 0.05); color:#cbd5e1; border-color: rgba(255, 255, 255, 0.1); }
+  .status.N  { background:rgba(16, 185, 129, 0.15); color:#059669; border-color: rgba(16, 185, 129, 0.3); }
+  .status.A1 { background:rgba(234, 179, 8, 0.18); color:#b45309; border-color: rgba(234, 179, 8, 0.35); }
+  .status.A2 { background:rgba(249, 115, 22, 0.15); color:#c2410c; border-color: rgba(249, 115, 22, 0.3); }
+  .status.A3 { background:rgba(239, 68, 68, 0.15); color:#b91c1c; border-color: rgba(239, 68, 68, 0.3); }
+  .status.A4 { background:rgba(127, 29, 29, 0.15); color:#7f1d1d; border-color: rgba(127, 29, 29, 0.3); }
+  .status.P  { background:rgba(100, 116, 139, 0.15); color:#475569; border-color: rgba(100, 116, 139, 0.3); }
+  .status.M  { background:rgba(139, 92, 246, 0.15); color:#6d28d9; border-color: rgba(139, 92, 246, 0.3); }
+  .status.NM { background:rgba(148, 163, 184, 0.2); color:#475569; border-color: rgba(148, 163, 184, 0.4); }
 
   @media(max-width:768px){
     main{padding:1rem} header{padding:.75rem 1rem}
@@ -161,7 +174,6 @@
 
   /* ========== IMPRESSÃO ========== */
   @media print {
-    /* Força orientação paisagem para caber todas as colunas */
     @page { size: A4 landscape; margin: 10mm 8mm; }
 
     body {
@@ -174,16 +186,13 @@
       print-color-adjust: exact;
     }
 
-    /* Oculta tudo que não é tabela */
     header, .toolbar, .contador-box, .btn-upload, .global-legend,
     #statusBar, #filtroUrlBar, h2 { display: none !important; }
 
     main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
 
-    /* Garante que colunas ocultas apareçam na impressão */
     .hide-col { display: table-cell !important; }
 
-    /* Tabela ocupa 100% da página, com layout fixo para não estourar */
     table.data {
       border-collapse: collapse !important;
       width: 100% !important;
@@ -193,12 +202,14 @@
       box-shadow: none !important;
       font-size: 8px !important;
       font-family: Arial, Helvetica, sans-serif !important;
+      border-radius: 0 !important;
     }
 
     table.data th, table.data td {
       border: 1px solid #000 !important;
       padding: 3px 4px !important;
       color: #000 !important;
+      background: #fff !important;
       white-space: normal !important;
       word-break: break-word !important;
       overflow-wrap: anywhere !important;
@@ -207,7 +218,6 @@
       line-height: 1.25 !important;
     }
 
-    /* Cabeçalho fixo repetindo em TODAS as páginas */
     table.data thead { display: table-header-group !important; }
     table.data thead tr { page-break-inside: avoid !important; page-break-after: avoid !important; }
     table.data thead th {
@@ -220,31 +230,28 @@
       page-break-inside: avoid !important;
     }
 
-    /* Evita quebra de linha no meio de um registro */
     table.data tbody tr { page-break-inside: avoid !important; }
+    table.data tbody tr:nth-child(even) td { background: #fff !important; }
 
-    /* Larguras proporcionais fixas para todas as colunas caberem em A4 paisagem */
-    table.data th:nth-child(1),  table.data td:nth-child(1)  { width: 7%;  }  /* Área */
-    table.data th:nth-child(2),  table.data td:nth-child(2)  { width: 9%;  }  /* Local */
-    table.data th:nth-child(3),  table.data td:nth-child(3)  { width: 12%; }  /* TAG */
-    table.data th:nth-child(4),  table.data td:nth-child(4)  { width: 6%;  }  /* Insp. */
-    table.data th:nth-child(5),  table.data td:nth-child(5)  { width: 4%;  }  /* St-2 */
-    table.data th:nth-child(6),  table.data td:nth-child(6)  { width: 4%;  }  /* St-1 */
-    table.data th:nth-child(7),  table.data td:nth-child(7)  { width: 4%;  }  /* St-0 */
-    table.data th:nth-child(8),  table.data td:nth-child(8)  { width: 6%;  }  /* Dta St-0 */
-    table.data th:nth-child(9),  table.data td:nth-child(9)  { width: 18%; }  /* Diagnósticos */
-    table.data th:nth-child(10), table.data td:nth-child(10) { width: 18%; }  /* Recomendações */
-    table.data th:nth-child(11), table.data td:nth-child(11) { width: 6%;  }  /* N.Relatório */
-    table.data th:nth-child(12), table.data td:nth-child(12) { width: 6%;  }  /* N. SAP */
+    table.data th:nth-child(1),  table.data td:nth-child(1)  { width: 7%;  }
+    table.data th:nth-child(2),  table.data td:nth-child(2)  { width: 9%;  }
+    table.data th:nth-child(3),  table.data td:nth-child(3)  { width: 12%; }
+    table.data th:nth-child(4),  table.data td:nth-child(4)  { width: 6%;  }
+    table.data th:nth-child(5),  table.data td:nth-child(5)  { width: 4%;  }
+    table.data th:nth-child(6),  table.data td:nth-child(6)  { width: 4%;  }
+    table.data th:nth-child(7),  table.data td:nth-child(7)  { width: 4%;  }
+    table.data th:nth-child(8),  table.data td:nth-child(8)  { width: 6%;  }
+    table.data th:nth-child(9),  table.data td:nth-child(9)  { width: 18%; }
+    table.data th:nth-child(10), table.data td:nth-child(10) { width: 18%; }
+    table.data th:nth-child(11), table.data td:nth-child(11) { width: 6%;  }
+    table.data th:nth-child(12), table.data td:nth-child(12) { width: 6%;  }
 
-    /* min-width do desktop não deve empurrar a tabela na impressão */
     table.data th.col-wide, table.data td.col-wide,
     table.data th.col-tag,  table.data td.col-tag {
       min-width: 0 !important;
       width: auto !important;
     }
 
-    /* Badges de status viram texto puro preto e branco */
     .status {
       border: 1px solid #000 !important;
       background: transparent !important;
@@ -255,7 +262,6 @@
       font-size: 7.5px !important;
     }
 
-    /* Se houver muitas linhas, o thead se repete automaticamente */
     tbody { display: table-row-group !important; }
   }
 </style>
@@ -584,7 +590,7 @@ function renderGeral(){
       <td class="col-wide">${esc(x.rec)}</td>
       <td>${esc(rel)}</td>
       <td>${esc(x.sap)}</td>
-    </tr>`}).join('') : `<tr><td colspan="12" style="text-align:center;padding:2rem;color:#94a3b8">Nenhum registro encontrado com os filtros atuais.</td></tr>`;
+    </tr>`}).join('') : `<tr><td colspan="12" style="text-align:center;padding:2rem;color:#475569;background:#fff">Nenhum registro encontrado com os filtros atuais.</td></tr>`;
 }
 
 document.getElementById('filterGeral').addEventListener('change', () => {
